@@ -48,9 +48,9 @@ Updated from 1.99.4. For details, see the [LiteLLM 1.101.6 Release Notes ↗](ht
 
 <h4>LiteLLM Spend Logs</h4>
 
-1. **LiteLLM spend logs enabled by default** — the `disable_spend_logs: true` setting has been removed from the LiteLLM proxy configuration (`litellm/config/litellm-*-config.yaml`). LiteLLM now writes a row to the `LiteLLM_SpendLogs` table for every request. The spend uploader copies these rows into the CodeMie [spend ledger](#v2-65-0), so spend, budget, and analytics figures depend on them.
+1. **LiteLLM spend logs enabled by default** — the `disable_spend_logs: true` setting has been removed from the LiteLLM proxy configuration (`litellm/config/litellm-*-config.yaml`).
 
-   If your LiteLLM configuration still contains `disable_spend_logs: true`, remove it (or set it to `false`) and restart the LiteLLM proxy pods.
+   If the LiteLLM configuration still contains `disable_spend_logs: true`, remove it (or set it to `false`) and restart the LiteLLM proxy pods.
 
    :::warning Database growth
    Spend logs increase the write load and the size of the LiteLLM database. Keep `maximum_spend_logs_retention_period` and `maximum_spend_logs_cleanup_cron` configured, and make sure the retention period is long enough for the spend uploader to copy rows before they are deleted. See [Spend Logs Retention](../../configuration/extensions/litellm-proxy/spend-logs-retention.md).
