@@ -48,7 +48,7 @@ Updated from 1.99.4. For details, see the [LiteLLM 1.101.6 Release Notes ↗](ht
 
 <h4>LiteLLM Spend Logs</h4>
 
-1. **LiteLLM spend logs enabled by default** — the `disable_spend_logs: true` setting has been removed from the LiteLLM proxy configuration (`litellm/config/litellm-*-config.yaml`).
+1. **LiteLLM spend logs enabled by default** — the `disable_spend_logs: true` setting has been removed from the LiteLLM proxy configuration (`litellm/config/litellm-*-config.yaml`). The CodeMie spend ledger is filled from LiteLLM spend logs, so spend, budget, and limit figures require them.
 
    If the LiteLLM configuration still contains `disable_spend_logs: true`, remove it (or set it to `false`) and restart the LiteLLM proxy pods.
 
