@@ -53,7 +53,7 @@ Updated from 1.99.4. For details, see the [LiteLLM 1.101.6 Release Notes ↗](ht
    If the LiteLLM configuration still contains `disable_spend_logs: true`, remove it (or set it to `false`) and restart the LiteLLM proxy pods.
 
    :::warning Database growth
-   Spend logs increase the write load and the size of the LiteLLM database. Keep `maximum_spend_logs_retention_period` and `maximum_spend_logs_cleanup_cron` configured, and make sure the retention period is long enough for the spend uploader to copy rows before they are deleted. See [Spend Logs Retention](../../configuration/extensions/litellm-proxy/spend-logs-retention.md).
+   Spend logs increase the write load and the size of the LiteLLM database. The default LiteLLM configuration keeps spend logs for 30 days (`maximum_spend_logs_retention_period: "30d"`) and deletes older rows daily at 02:00 (`maximum_spend_logs_cleanup_cron: "0 2 * * *"`). Without a retention period, LiteLLM keeps spend logs indefinitely. Keep both settings configured, and make sure the retention period is long enough for the spend uploader to copy rows before they are deleted. See [Spend Logs Retention](../../configuration/extensions/litellm-proxy/spend-logs-retention.md).
    :::
 
 </details>
