@@ -488,9 +488,9 @@ retry_policy:
 
 :::note
 The node that raises a runtime input or output contract failure never retries it, in any mode,
-regardless of its `retry_policy`. Execution errors follow the retry conditions above. One case
-differs: a strict failure inside a Sub-Workflow reaches the parent as an ordinary Sub-Workflow
-error, so the parent's `retry_policy` can re-run the child workflow. See
+regardless of its `retry_policy`. Execution errors follow the retry conditions above. A strict
+contract failure inside a Sub-Workflow also fails the parent's Sub-Workflow node without a retry,
+while ordinary child failures keep the parent's `retry_policy`. See
 [Runtime contract checks](./workflow-states.md#runtime-contract-checks).
 :::
 

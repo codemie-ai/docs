@@ -491,8 +491,9 @@ failing.
 :::
 
 :::note
-A strict failure inside a Sub-Workflow reaches the parent workflow as an ordinary Sub-Workflow
-error. The parent's retry policy can therefore re-run the child workflow.
+A strict contract failure inside a Sub-Workflow also fails the parent's Sub-Workflow node, at any
+nesting depth, and the parent does not retry it. Ordinary child failures keep the parent's
+`retry_policy`.
 :::
 
 ##### Contract failures are never retried
@@ -500,8 +501,8 @@ error. The parent's retry policy can therefore re-run the child workflow.
 The node that raises an input or output contract failure never retries it, in either mode,
 whatever the node's `retry_policy` says. Execution errors, such as tool errors, timeouts, and
 model errors, keep the node's `retry_policy`. The output check is skipped on a failed attempt.
-The one exception is a strict failure inside a Sub-Workflow: the parent's `retry_policy` can
-re-run the child workflow, as described in the note above. See
+This also holds for a strict failure inside a Sub-Workflow: the parent's Sub-Workflow node fails
+without a retry, as described in the note above. See
 [Retry Policies](./advanced-features.md#73-retry-policies).
 
 ##### Existing workflows
