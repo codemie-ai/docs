@@ -56,6 +56,7 @@ const sidebars: SidebarsConfig = {
             'user-guide/assistants/assistant-categories-management',
             'user-guide/assistants/clone-assistant-from-marketplace',
             'user-guide/assistants/sub-assistants-multi-assistant-orchestrator',
+            'user-guide/assistants/context-compression',
             {
               type: 'category',
               label: 'Organizing and Managing Communication with Assistants',
@@ -231,6 +232,7 @@ const sidebars: SidebarsConfig = {
                     'user-guide/tools_integrations/tools/mcp/mcp-integration-credentials',
                     'user-guide/tools_integrations/tools/mcp/clone-mcp-server',
                     'user-guide/tools_integrations/tools/mcp/mcp-server-instructions',
+                    'user-guide/tools_integrations/tools/mcp/mcp-generated-files',
                   ],
                 },
               ],
@@ -314,11 +316,23 @@ const sidebars: SidebarsConfig = {
           },
           collapsed: true,
           items: [
+            'user-guide/codemie-cli/enable-analytics',
             'user-guide/codemie-cli/assistants-integration',
             'user-guide/codemie-cli/skills-integration',
-            'user-guide/codemie-cli/codemie-claude-skills',
-            'user-guide/codemie-cli/sdk-cli-reference',
-            'user-guide/codemie-cli/claude-desktop',
+            {
+              type: 'category',
+              label: 'Claude',
+              link: {
+                type: 'doc',
+                id: 'user-guide/codemie-cli/claude/codemie-claude',
+              },
+              collapsed: true,
+              items: [
+                'user-guide/codemie-cli/claude/codemie-claude-skills',
+                'user-guide/codemie-cli/claude/sdk-cli-reference',
+                'user-guide/codemie-cli/claude/claude-desktop',
+              ],
+            },
           ],
         },
         {
@@ -453,6 +467,7 @@ const sidebars: SidebarsConfig = {
           items: [
             'user-guide/budget-management/project-budgets',
             'user-guide/budget-management/chargeback-cost-centers',
+            'user-guide/budget-management/budget-attribution',
           ],
         },
       ],
@@ -675,6 +690,7 @@ const sidebars: SidebarsConfig = {
                 'admin/configuration/codemie/hosted-applications',
                 'admin/configuration/codemie/dynamic-customer-configuration',
                 'admin/configuration/codemie/code-executor-configuration',
+                'admin/configuration/codemie/headroom-configuration',
                 'admin/configuration/codemie/scaling-configuration',
                 {
                   type: 'category',
@@ -703,6 +719,7 @@ const sidebars: SidebarsConfig = {
                 'admin/configuration/codemie/api-configuration',
                 'admin/configuration/codemie/speech-to-text-configuration',
                 'admin/configuration/codemie/platform-administration',
+                'admin/configuration/codemie/global-model-management',
                 'admin/configuration/codemie/marketplace-management',
                 'admin/configuration/codemie/project-budget-management',
                 'admin/configuration/codemie/provisioning-clients',
@@ -880,6 +897,10 @@ const sidebars: SidebarsConfig = {
                       },
                       collapsed: true,
                       items: [
+                        'admin/update/3rd-party-components/keycloak/keycloak-upgrade/keycloak-26-7-to-26-8',
+                        'admin/update/3rd-party-components/keycloak/keycloak-upgrade/keycloak-26-6-to-26-7',
+                        'admin/update/3rd-party-components/keycloak/keycloak-upgrade/keycloak-26-5-to-26-6',
+                        'admin/update/3rd-party-components/keycloak/keycloak-upgrade/keycloak-26-4-to-26-5',
                         'admin/update/3rd-party-components/keycloak/keycloak-upgrade/keycloak-24-to-26',
                       ],
                     },
