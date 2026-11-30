@@ -34,7 +34,7 @@ Do not upgrade LiteLLM beyond this version until it has been verified with CodeM
 ## November 2026 {#2026-11}
 
 <details className="release" id="v2-72-0">
-<summary><span className="release__version">CodeMie 2.72.0</span><span className="release__date">TBD</span><span className="badge badge--info">Component updates</span></summary>
+<summary><span className="release__version">CodeMie 2.72.0</span><span className="release__date">TBD</span><span className="badge badge--warning">Config changes</span><span className="badge badge--info">Component updates</span></summary>
 
 **Release Date:** TBD
 
@@ -46,7 +46,15 @@ Updated from 1.99.4. For details, see the [LiteLLM 1.101.6 Release Notes ↗](ht
 
 <h3>Configuration Changes</h3>
 
-No breaking configuration changes were introduced in this release.
+<h4>LiteLLM Spend Logs</h4>
+
+1. **LiteLLM spend logs enabled by default** — the `disable_spend_logs: true` setting has been removed from the LiteLLM proxy configuration (`litellm/config/litellm-*-config.yaml`). LiteLLM now writes a row to the `LiteLLM_SpendLogs` table for every request. The spend uploader copies these rows into the CodeMie [spend ledger](#v2-65-0), so spend, budget, and analytics figures depend on them.
+
+   If your LiteLLM configuration still contains `disable_spend_logs: true`, remove it (or set it to `false`) and restart the LiteLLM proxy pods.
+
+   :::warning Database growth
+   Spend logs increase the write load and the size of the LiteLLM database. Keep `maximum_spend_logs_retention_period` and `maximum_spend_logs_cleanup_cron` configured, and make sure the retention period is long enough for the spend uploader to copy rows before they are deleted. See [Spend Logs Retention](../../configuration/extensions/litellm-proxy/spend-logs-retention.md).
+   :::
 
 </details>
 
@@ -252,6 +260,10 @@ NATS upgraded from 2.11.0
    :::
 
 2. **Enable the spend uploader and activate the ledger** — required for deployments that route requests through LiteLLM.
+
+   :::warning LiteLLM spend logs must be enabled
+   The spend ledger is filled from the LiteLLM `LiteLLM_SpendLogs` table. If LiteLLM spend logs are disabled (`disable_spend_logs: true` in `general_settings`), the table stays empty and spend, budget, and limit figures are missing. Remove `disable_spend_logs: true` from the LiteLLM configuration (or set it to `false`) and restart the LiteLLM proxy pods before enabling the spend uploader. See [Spend Logs Retention](../../configuration/extensions/litellm-proxy/spend-logs-retention.md#enabling-spend-logs).
+   :::
    1. Set `LITELLM_SPEND_UPLOADER_ENABLED: "true"` and configure the LiteLLM database connection (`LITELLM_SPEND_UPLOADER_LITELLM_DB_URL`, or `LITELLM_SPEND_UPLOADER_LITELLM_DB_HOST` and `LITELLM_SPEND_UPLOADER_LITELLM_DB_USER` with the related variables).
    2. Wait for the first run to finish loading the historical spend logs.
    3. Set `SPEND_LEDGER_COVERAGE_FLOOR` to the timestamp of the earliest request in the completed load and restart the API pods.
