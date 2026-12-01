@@ -125,7 +125,7 @@ If the full reindex fails, including when a temporary error occurs while fetchin
 :::
 
 :::note Additional fields
-The switches control the separate comment and attachment documents only. If **Comment** or **Attachment** is listed in the data source's additional fields, that field's content is still added to the issue document, even when the matching switch is off.
+If **Comment** or **Attachment** is listed in the data source's additional fields, the matching switch also controls that field: when the switch is off, the field's content is not added to the issue document. Data sources created before the switches existed keep indexing the field as before, until the switch is changed. To stop indexing it on such a data source, remove the field from the additional fields.
 :::
 
 ## Error Handling for Jira Data Sources
