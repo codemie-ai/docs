@@ -124,7 +124,7 @@ The **Include attachments** and **Include comments** switches are independent an
 :::info Changing a switch triggers a full reindex
 Changing either switch on an existing data source starts a full reindex automatically, even on a plain **Save**. Turning a switch off removes the already indexed comment or attachment documents. Turning it on adds them for all work items.
 
-If the full reindex fails, including when a temporary error occurs while fetching comments or attachments, it is forced again on the next run, scheduled runs included, until one succeeds.
+If the full reindex fails, it is forced again on the next run, scheduled runs included, until one succeeds. Comments or attachments that cannot be fetched are skipped, and the reindex still completes. Run a full reindex again to pick them up.
 :::
 
 ## Using the Azure DevOps Work Items Data Source in Assistants
