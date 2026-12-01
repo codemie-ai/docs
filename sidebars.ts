@@ -467,6 +467,7 @@ const sidebars: SidebarsConfig = {
           items: [
             'user-guide/budget-management/project-budgets',
             'user-guide/budget-management/chargeback-cost-centers',
+            'user-guide/budget-management/budget-attribution',
           ],
         },
       ],
@@ -736,6 +737,7 @@ const sidebars: SidebarsConfig = {
               items: [
                 'admin/configuration/access-control/initial-realm-setup',
                 'admin/configuration/access-control/platform-managed-mode-configuration',
+                'admin/configuration/access-control/idp-managed-mode-configuration',
                 {
                   type: 'category',
                   label: 'User Provisioning',
