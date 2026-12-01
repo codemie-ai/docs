@@ -230,13 +230,21 @@ A budget that is no longer needed can be deleted by a user with the Maintainer r
 
 1. Open **Profile → Settings → Administration → Budgets**.
 2. Open the actions menu of the budget row and select **Delete**.
+
+   ![Budget row actions menu with View details, Edit and Delete](./images/budget-row-actions-delete.png)
+
 3. Review the confirmation message, `Delete budget "<name>" (<budget_id>)? This cannot be undone.`, and click **Delete**.
+
+   ![Delete budget confirmation dialog](./images/delete-budget-confirmation.png)
 
 After the budget is deleted, the **Budget deleted successfully** notification appears and the budget disappears from the list.
 
 The following rules apply:
 
 - The **Delete** action is disabled while at least one user is assigned to the budget. Hovering over it shows how many users are assigned. The **Users** column of the budget list shows the same count. All assignments must be removed first, as described in [Assigning a Personal Budget to a User](#assigning-a-personal-budget-to-a-user). Assignments that belong to deleted users do not block deletion.
+
+  ![Disabled Delete action with a tooltip showing that a user is assigned to the budget](./images/delete-budget-disabled-tooltip.png)
+
 - Deletion is permanent. There is no undo, and the budget cannot be restored.
 - The budget is deleted in LiteLLM as well as in CodeMie, so a later budget sync does not re-create it. A budget that no longer exists in LiteLLM is treated as already deleted.
 - Deleting a budget does not change any other budget or any existing budget allocation.
