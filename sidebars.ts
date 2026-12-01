@@ -583,6 +583,7 @@ const sidebars: SidebarsConfig = {
                         'admin/deployment/platform-deployment/manual/kubernetes/k8s-components',
                         'admin/deployment/platform-deployment/manual/kubernetes/data-layer',
                         'admin/deployment/platform-deployment/manual/kubernetes/security-and-identity',
+                        'admin/deployment/platform-deployment/manual/kubernetes/platform-config',
                         'admin/deployment/platform-deployment/manual/kubernetes/plugin-engine',
                         'admin/deployment/platform-deployment/manual/kubernetes/core-components',
                         'admin/deployment/platform-deployment/manual/kubernetes/observability',
@@ -867,6 +868,18 @@ const sidebars: SidebarsConfig = {
               collapsed: true,
               items: [
                 'admin/update/codemie-platform/update-core-components',
+                {
+                  type: 'category',
+                  label: 'CodeMie Platform Config',
+                  link: {
+                    type: 'doc',
+                    id: 'admin/update/codemie-platform/codemie-platform-config/codemie-platform-config',
+                  },
+                  collapsed: true,
+                  items: [
+                    'admin/update/codemie-platform/codemie-platform-config/codemie-platform-config-1.0.0',
+                  ],
+                },
                 'admin/update/codemie-platform/update-image-pull-secret',
               ],
             },

@@ -1,0 +1,23 @@
+---
+id: platform-config
+title: Platform Configuration
+sidebar_label: Platform Configuration
+sidebar_position: 5
+pagination_prev: admin/deployment/platform-deployment/manual/kubernetes/security-and-identity
+pagination_next: admin/deployment/platform-deployment/manual/kubernetes/plugin-engine
+---
+
+import PlatformConfigOverview from '../../../common/deployment/components-deployment/manual-deployment/platform-config/_platform-config-overview.mdx';
+import PlatformConfigKeycloak from '../../../common/deployment/components-deployment/manual-deployment/platform-config/_platform-config-keycloak.mdx';
+import PlatformConfigInstall from '../../../common/deployment/components-deployment/manual-deployment/platform-config/_platform-config-install.mdx';
+
+<PlatformConfigOverview />
+
+## Configuration
+
+Each sub-component below can be enabled or disabled by changing respective value in `codemie-platform-config/values-<cloud-provider>.yaml` file.
+Disabling sub-component means removing it from installation - all resources created by it will be removed.
+
+<PlatformConfigKeycloak />
+
+<PlatformConfigInstall />
