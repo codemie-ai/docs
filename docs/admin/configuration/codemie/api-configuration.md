@@ -1146,6 +1146,43 @@ Configure LiteLLM proxy for unified LLM access, budget management, and usage tra
 | `LLM_PROXY_TRACK_USAGE`                                 | boolean | `true`       | Track token usage for requests going through the LiteLLM proxy; disable to skip usage recording                                                                                                                                                                                                                                                        |
 | `LLM_PROXY_SHARED_ASSET_PROJECT_BUDGET_ROUTING_ENABLED` | boolean | `true`       | Route requests for shared assets (assistants, workflows not owned by a personal project) to the project budget instead of the user's personal budget                                                                                                                                                                                                   |
 
+### Reasoning Replay
+
+When a model returns its reasoning (Claude thinking blocks, GPT reasoning items) together with a tool call, CodeMie stores it with the tool call. By default it sends that stored reasoning back to the same model on the next request in the tool loop and when a saved conversation is reopened. Replay needs the LiteLLM proxy (`LLM_PROXY_MODE=lite_llm`). Storing the reasoning is not affected by the settings below; they only decide whether it is sent back.
+
+| Parameter                                  | Type    | Default | Description                                                                                                                                                                                                                                                                      |
+| ------------------------------------------ | ------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LLM_PROXY_REASONING_REPLAY_ENABLED`       | boolean | `true`  | Global switch for reasoning replay. When `false`, no stored reasoning is sent to any model and requests behave as before reasoning continuity. This is the default for the dynamic configuration key of the same name, see [Change replay at runtime](#change-replay-at-runtime) |
+| `LLM_PROXY_DROP_REDACTED_THINKING_BUNDLES` | boolean | `true`  | Temporary. A stored reasoning bundle that contains a `redacted_thinking` block is not replayed. Set to `false` where the LiteLLM proxy runs 1.108 or later; keep `true` for older proxies, which drop those blocks and make the provider reject the request                      |
+
+#### Change replay at runtime
+
+The global switch is also a dynamic configuration key named `LLM_PROXY_REASONING_REPLAY_ENABLED`. It is read on every model call, so a change applies to the next request without a restart. While the key does not exist, the environment variable above is used. Managing dynamic configuration requires an administrator or maintainer.
+
+```bash
+# Turn replay off for everyone (emergency switch)
+curl -X POST "$CODEMIE_URL/v1/dynamic-config/"   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json"   -d '{"key": "LLM_PROXY_REASONING_REPLAY_ENABLED", "value": "false", "value_type": "bool"}'
+
+# Turn it back on (the key already exists, so update it)
+curl -X PUT "$CODEMIE_URL/v1/dynamic-config/LLM_PROXY_REASONING_REPLAY_ENABLED"   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json"   -d '{"value": "true"}'
+
+# Remove the key and return to the environment variable default
+curl -X DELETE "$CODEMIE_URL/v1/dynamic-config/LLM_PROXY_REASONING_REPLAY_ENABLED"   -H "Authorization: Bearer $TOKEN"
+```
+
+#### Per-assistant override
+
+An assistant can set `reasoning_replay_enabled` through the API. See [Reasoning Replay](../../../user-guide/assistants/create-assistant.md#reasoning-replay) in the assistant guide. The global switch is checked first:
+
+| Global switch | Assistant `reasoning_replay_enabled` | Replay                      |
+| ------------- | ------------------------------------ | --------------------------- |
+| `false`       | any value                            | Off                         |
+| `true`        | `false`                              | Off for this assistant only |
+| `true`        | `true`                               | On                          |
+| `true`        | not set                              | On                          |
+
+An assistant cannot turn replay on while the global switch is `false`.
+
 ### LiteLLM Connection
 
 Connect to external LiteLLM proxy for advanced features like load balancing and fallbacks.
