@@ -54,9 +54,9 @@ service are **external dependencies**: they run outside the image and are owned 
 | Capability                                    | Default standalone                      | Requirement to enable                                                          |
 | --------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------ |
 | Local login, user management                  | Available                               | `SUPERADMIN_*` variables                                                       |
-| Chats, Assistants, Workflows, Skills          | Off until an LLM provider is configured | One LLM provider block; restart after setting                                  |
+| Chats, Assistants, Workflows, Skills          | Off until an LLM provider is configured | One LLM provider block; recreate the container after setting                   |
 | Knowledge Bases, Data Sources, code indexing  | Unavailable                             | `ELASTIC_URL` pointing to Elasticsearch                                        |
-| CLI Analytics                                 | Available                               | Stored in the application PostgreSQL; needs `features:cliAnalytics`            |
+| CLI Analytics                                 | Off by default                          | `FEATURE_CLI_ANALYTICS=true` or `features:cliAnalytics` in customer config     |
 | AI Champions Leaderboard                      | Incomplete data                         | Elasticsearch; otherwise disable it, see the repository `standalone/README.md` |
 | Budget Management                             | Unavailable                             | LiteLLM is not part of standalone; disable the feature                         |
 | Google integration OAuth, webhook rate limits | Disabled                                | `REDIS_HOST` (and `GOOGLE_OAUTH_ENABLED=true` for OAuth)                       |
@@ -83,7 +83,7 @@ capability logs one warning at startup that names the setting that would enable 
 Standalone is intended for proof of concept, demos, and local development. The CodeMie team owns
 the published image and its deployment files. The operator owns PostgreSQL, Elasticsearch, Redis,
 the LLM provider account, credentials, backups, and the host runtime. When reporting an issue,
-include the image tag, the output of `/api/v1/info`, and the `codemie` container logs.
+include the image tag and the `codemie` container logs.
 See [Troubleshooting](./troubleshooting.md).
 
 ## Repository

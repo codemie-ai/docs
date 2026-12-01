@@ -19,7 +19,7 @@ docker compose -f standalone/docker-compose.standalone.yml logs codemie
 | Symptom                                                                                                                      | Cause                                                                                                                       | Resolution                                                                                                                        |
 | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | Container exits immediately with `ENV is not set`                                                                            | `ENV` missing from an older `.env.standalone`                                                                               | Copy `ENV`, `FRONTEND_URL`, and `RATE_LIMIT_LOGIN` from `.env.standalone.example`, then recreate the container                    |
-| Container exits with `... is not writable by uid`                                                                            | The `codemie-storage` or `codemie-repos` volume is owned by another user, for example after migration from a root-run image | Change the volume ownership to `1001:1001`, see the Windows bind-mount note in the [Run Guide](./run-guide.md#managing-the-stack) |
+| Container exits with `... is not writable by uid`                                                                            | The `codemie-storage` or `codemie-repos` volume is owned by another user, for example after migration from a root-run image | Reset the volume ownership to `1001:1001`, see [Fixing Volume Ownership](./run-guide.md#fixing-volume-ownership) in the Run Guide |
 | `uvicorn did not become healthy within 120s`                                                                                 | Backend failed to start, commonly because PostgreSQL is unreachable or `ELASTIC_URL` is wrong                               | Check `PG_URL` and database reachability, and the `ELASTIC_URL` value; read the traceback above the message                       |
 | Chats, Assistants, and Workflows missing; log shows `Core gating: missing settings`                                          | No complete LLM provider block, or placeholder values left in `.env.standalone`                                             | Provide exactly one provider block with real values, then recreate the container                                                  |
 | Knowledge Bases, Data Sources, and code indexing absent; log shows `Retrieval capability unavailable (ELASTIC_URL is empty)` | Expected without Elasticsearch                                                                                              | Set `ELASTIC_URL`, or leave the features off                                                                                      |
@@ -31,9 +31,8 @@ docker compose -f standalone/docker-compose.standalone.yml logs codemie
 ## Collecting Information for a Support Request
 
 1. Image tag: `docker inspect codemie --format '{{.Config.Image}}'`
-2. Application version: `curl -s http://localhost:8080/api/v1/info`
-3. Logs from the first start of the container, with secrets removed.
-4. Whether PostgreSQL is the Compose-managed container or an external server.
+2. Logs from the first start of the container, with secrets removed.
+3. Whether PostgreSQL is the Compose-managed container or an external server.
 
 ## See Also
 
