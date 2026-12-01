@@ -215,6 +215,22 @@ docker run --rm -v ./codemie-repos:/src -v codemie_repos:/dst docker.io/library/
 
 :::
 
+### Fixing Volume Ownership
+
+The container runs as uid `1001` and stops at startup with `... is not writable by uid` when
+the storage or repos volume belongs to another user, for example after migrating from an image
+that ran as root. Compose prefixes volume names with the project name
+(`codemie-standalone_codemie_storage`, `codemie-standalone_codemie_repos`). Stop the stack,
+change the ownership, and start it again:
+
+```bash
+docker compose -f standalone/docker-compose.standalone.yml down
+for v in codemie-standalone_codemie_storage codemie-standalone_codemie_repos; do
+  docker run --rm -v "$v":/data docker.io/library/alpine:latest chown -R 1001:1001 /data
+done
+docker compose -f standalone/docker-compose.standalone.yml up -d
+```
+
 ## Quick Start
 
 The shortest path to a running instance, using the published image and a PostgreSQL database.
@@ -326,7 +342,7 @@ Configuration is read once at container start.
 
 Missing LLM settings do not stop the container. The backend logs a `Core gating` warning, and
 Chats, Assistants, and Workflows stay off until the settings are provided and the container is
-restarted.
+recreated.
 
 ## Identifying the Version
 
@@ -335,15 +351,6 @@ restarted.
   ```bash
   docker inspect codemie --format '{{.Config.Image}}'
   ```
-
-- **Running application.** The backend reports its version at the info endpoint:
-
-  ```bash
-  curl -s http://localhost:8080/api/v1/info
-  ```
-
-  The `version` field contains the backend application version. Include it, together with the
-  image tag, when reporting an issue.
 
 - **Startup logs.** `docker compose -f standalone/docker-compose.standalone.yml logs codemie` shows
   the effective configuration (secrets masked) and the capability warnings described in
