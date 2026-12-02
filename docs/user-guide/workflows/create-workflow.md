@@ -139,23 +139,28 @@ Categories are managed centrally and shared with assistants. See [Assistant Cate
 - **Summarization Settings**: Token and message limits for automatic summarization
 - **Performance Settings**: Parallel task execution and recursion depth limits
 - **Retry Policy**: Configure retry attempts and backoff strategy for failed operations
-- **Contracts**: Select the workflow **Save validation** mode and whether input-contract coverage is required
+- **Contracts**: Set workflow validation modes and input-contract coverage, depending on the platform settings.
 - **Context compression (Headroom)**: Compress the context of every assistant node to reduce token usage. Shown only when context compression is enabled for the instance. See [Context Compression (Headroom)](../assistants/context-compression.md#set-compression-for-the-whole-workflow)
 
 #### Workflow contract settings
 
-Expand **Contracts** to configure save-time validation. In this example, **Save validation** is
-set to **Default (warn)** and **Require input contracts** is on. **Save validation** applies at
-save time only: Save, Check, and dry-run. Declared or derived input contracts can provide
-coverage. The switch does not require an explicit declaration on every state. Runtime checks use a
-separate `runtime_validation` setting. See
-[Runtime contract checks](./configuration/workflow-states.md#runtime-contract-checks).
+Open **Workflow Config → Advanced** and expand **Contracts**:
 
-![Advanced settings with the Contracts section outlined](./images/workflow-contract-settings.png)
+- With save-time linking enabled, **Save validation** governs Save, Check, and dry-run. Turn on
+  **Require input contracts** to require declared or derived input coverage on every reachable
+  state.
+- With runtime checks enabled, select **Runtime validation**. **Default (warn)** records
+  violations and lets the node continue. Select **strict** to fail a node on a violation when
+  the checker successfully records it. Save the settings and use the page-level **Save** to
+  update the workflow.
+
+When only runtime checks are enabled, **Contracts** shows **Runtime validation**. Edit
+`input_schema` in the YAML editor in that configuration.
+
+![Advanced settings with the save-time contract controls outlined](./images/workflow-contract-settings.png)
 
 See [Validation modes and required coverage](./configuration/workflow-states.md#validation-modes-and-required-coverage)
-for the rules and [Platform prerequisite](./configuration/workflow-states.md#platform-prerequisite)
-for the platform setting that enables contract linking.
+and [Runtime contract checks](./configuration/workflow-states.md#runtime-contract-checks).
 
 :::info Configuration Sync
 Changes made in the Visual Editor are automatically reflected in the YAML configuration, and vice versa. Both views stay synchronized in real-time.
@@ -181,6 +186,12 @@ Select `warn` or `strict` to override that setting for this node.
 In this example, the producer has an empty input contract and an example-form output contract.
 The output declares the name `value`, but it does not establish its type. A Transform node uses
 its own **Output Schema** field in **Transform Configuration**.
+
+When runtime checks are enabled, a node shows **Runtime validation** in **Contracts** if it has
+an input contract field with text or a schema-shaped state output contract. Keep **Use workflow default**
+to inherit the workflow mode, or select **warn** or **strict**. Save the node, then use the
+page-level **Save**. For a Transform node’s runtime output check, set the state-level
+`output_schema` in YAML. See [Output check details](./configuration/workflow-states.md#when-each-check-runs-and-what-it-reports).
 
 #### Smart Configuration Validation
 

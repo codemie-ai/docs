@@ -38,7 +38,9 @@ When save-time contract validation is enabled, workflows that do not opt into de
 
 The feature is controlled by the platform setting `WORKFLOW_CONTRACT_LINKING_ENABLED`, which defaults to `false`. See [Workflow States](../../../user-guide/workflows/configuration/workflow-states.md#platform-prerequisite).
 
-Runtime checks are a separate platform setting. See [Runtime contract checks](../../../user-guide/workflows/configuration/workflow-states.md#runtime-contract-checks).
+CodeMie 2.72.0 includes save-time contract validation. The separate runtime contract checks are
+available in the 2.73.0-RC.2 release candidate. See
+[Runtime check prerequisites](../../configuration/codemie/api-configuration.md#runtime-check-prerequisites).
 :::
 
 <details className="release" id="v2-72-0">
