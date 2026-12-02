@@ -228,6 +228,11 @@ open an execution from **Execution History** or the
 3. Use the provenance in a missing-input finding to see the expected producers, the node that
    removed the field, or the sources checked. Select a linked source to open that node's details.
 
+In this run, `review-topic` is missing the required `topic` field. The finding links to
+`prepare-topic` as its expected producer.
+
+![Execution graph and findings drawer showing the missing topic and its linked expected producer](./images/workflows-overview/runtime-findings-provenance.jpg)
+
 If the summary shows a count such as **3 not shown**, those findings exceeded the per-execution
 storage cap. See [Runtime findings](./configuration/workflow-states.md#runtime-findings) for
 response fields and counting rules.

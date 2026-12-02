@@ -160,10 +160,10 @@ Open **Workflow Config → Advanced** and expand **Contracts**:
   the checker successfully records it. Save the settings and use the page-level **Save** to
   update the workflow.
 
+![Workflow Contracts settings with Runtime validation set to warn](./images/workflow-runtime-validation.jpg)
+
 When only runtime checks are enabled, **Contracts** shows **Runtime validation**. Edit
 `input_schema` in the YAML editor in that configuration.
-
-![Advanced settings with the save-time contract controls outlined](./images/workflow-contract-settings.png)
 
 See [Validation modes and required coverage](./configuration/workflow-states.md#validation-modes-and-required-coverage)
 and [Runtime contract checks](./configuration/workflow-states.md#runtime-contract-checks).
@@ -183,21 +183,18 @@ Changes made in the Visual Editor are automatically reflected in the YAML config
 
 #### Node contract fields
 
-Select an action node. Its **Contracts** section is expanded by default. The Assistant node below shows **Input contract**,
-**Output contract**, and **Save validation**. **Use workflow default** follows the workflow setting.
-Select `warn` or `strict` to override that setting for this node.
+Select an action node. Its **Contracts** section is expanded by default. The Assistant node below
+declares an optional `topic` input and an example-form `reply` output. It inherits **Save validation**
+from the workflow and overrides **Runtime validation** with **strict**.
 
-![Assistant node with input contract, output contract, and Save validation outlined](./images/node-contract-fields.png)
-
-In this example, the producer has an empty input contract and an example-form output contract.
-The output declares the name `value`, but it does not establish its type. A Transform node uses
-its own **Output Schema** field in **Transform Configuration**.
+![Assistant node Contracts section with Save validation inherited and Runtime validation set to strict](./images/node-runtime-validation.jpg)
 
 When runtime checks are enabled, a node shows **Runtime validation** in **Contracts** if it has
 an input contract field with text or a schema-shaped state output contract. Keep **Use workflow default**
 to inherit the workflow mode, or select **warn** or **strict**. Save the node, then use the
 page-level **Save**. For a Transform node’s runtime output check, set the state-level
-`output_schema` in YAML. See [Output check details](./configuration/workflow-states.md#when-each-check-runs-and-what-it-reports).
+`output_schema` in YAML. The **Output Schema** field in **Transform Configuration** controls the
+transform's own output validation. See [Output check details](./configuration/workflow-states.md#when-each-check-runs-and-what-it-reports).
 
 #### Smart Configuration Validation
 
