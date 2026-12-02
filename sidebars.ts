@@ -424,6 +424,7 @@ const sidebars: SidebarsConfig = {
                 'user-guide/applications/hosted-applications/share',
                 'user-guide/applications/hosted-applications/open-and-view',
                 'user-guide/applications/hosted-applications/manage',
+                'user-guide/applications/hosted-applications/usage-analytics',
               ],
             },
             'user-guide/applications/integration-guide',

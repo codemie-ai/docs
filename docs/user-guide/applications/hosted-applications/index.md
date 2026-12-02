@@ -110,3 +110,4 @@ Managers see a next-step button on the card: **Upload version**, **Activate vers
 4. [Share](./share.md) the application.
 5. [Open](./open-and-view.md) the application.
 6. [Edit, move, or delete](./manage.md) the application later.
+7. Review [usage analytics](./usage-analytics.md): opens and unique users.
