@@ -667,6 +667,35 @@ const sidebars: SidebarsConfig = {
                 'admin/deployment/extensions/ai-code-explorer/ai-code-explorer',
                 'admin/deployment/extensions/mf-lens/mf-lens',
                 'admin/deployment/extensions/control-plane/control-plane',
+                {
+                  type: 'category',
+                  label: '✨ CodeMinions',
+                  link: {
+                    type: 'doc',
+                    id: 'admin/deployment/extensions/codeminions/codeminions',
+                  },
+                  collapsed: true,
+                  items: [
+                    'admin/deployment/extensions/codeminions/cluster-requirements',
+                    'admin/deployment/extensions/codeminions/cloud-resources',
+                    'admin/deployment/extensions/codeminions/certificates',
+                    'admin/deployment/extensions/codeminions/configure-values',
+                    {
+                      type: 'category',
+                      label: 'Deployment',
+                      link: {
+                        type: 'doc',
+                        id: 'admin/deployment/extensions/codeminions/deployment/deployment-overview',
+                      },
+                      collapsed: true,
+                      items: [
+                        'admin/deployment/extensions/codeminions/deployment/automated-deployment',
+                        'admin/deployment/extensions/codeminions/deployment/manual-deployment',
+                      ],
+                    },
+                    'admin/deployment/extensions/codeminions/enable-and-verify',
+                  ],
+                },
               ],
             },
           ],
