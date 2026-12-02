@@ -1316,23 +1316,8 @@ Compress the messages sent to the model with Headroom. Compression also requires
 | `WORKFLOW_DEFAULT_CONCURRENCY`             | integer | `2`     | Default concurrency when not specified by workflow                                                                                                                                                                                                                                                        |
 | `WORKFLOW_GENERATION_ENABLED`              | boolean | `false` | Enable AI-assisted workflow generation feature                                                                                                                                                                                                                                                            |
 | `WORKFLOW_CONTRACT_LINKING_ENABLED`        | boolean | `false` | Enable save-time contract warnings, coverage, and **Check**. The `input_schema` structure checks apply with either flag value. Changes require a restart of the `codemie-api` service. See [Platform prerequisite](../../../user-guide/workflows/configuration/workflow-states.md#platform-prerequisite). |
-| `WORKFLOW_CONTRACT_RUNTIME_CHECKS_ENABLED` | boolean | `false` | Enable conformance checks and findings for declared contracts during execution. Independent of `WORKFLOW_CONTRACT_LINKING_ENABLED`. The workflow or state `runtime_validation` sets the mode. See [Runtime check prerequisites](#runtime-check-prerequisites).                                            |
+| `WORKFLOW_CONTRACT_RUNTIME_CHECKS_ENABLED` | boolean | `false` | Enable conformance checks and findings for declared contracts during execution. Independent of `WORKFLOW_CONTRACT_LINKING_ENABLED`. The workflow or state `runtime_validation` sets the mode.                                                                                                             |
 | `WORKFLOW_GENERATOR_LLM_MODEL`             | string  | `""`    | LLM model used for workflow generation; falls back to global default model when empty                                                                                                                                                                                                                     |
-
-#### Runtime check prerequisites
-
-CodeMie 2.72.0 includes save-time contract linking. Runtime contract checks are available in
-the 2.73.0-RC.2 release candidate.
-
-1. Complete the application database upgrade for the target release. Runtime checks require
-   Alembic revision `0ca7253bbad6`, which adds the `workflow_execution_state_findings` table
-   and the `findings_total` column on `workflow_executions`.
-2. Set `WORKFLOW_CONTRACT_RUNTIME_CHECKS_ENABLED=true` and restart the `codemie-api` service.
-   The service reads this setting at startup.
-
-If all writes for a check fail, even a `strict` violation lets the node continue. Findings read
-errors can leave the runtime fields absent from execution responses. See
-[Runtime contract checks](../../../user-guide/workflows/configuration/workflow-states.md#runtime-contract-checks).
 
 ### Sub-workflows
 

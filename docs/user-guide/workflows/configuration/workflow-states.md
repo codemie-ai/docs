@@ -424,8 +424,7 @@ comparison, see
 Runtime checks run only when the platform setting `WORKFLOW_CONTRACT_RUNTIME_CHECKS_ENABLED` is
 enabled. When it is off, no runtime check runs regardless of the contracts a workflow declares,
 and no findings are recorded. The setting is independent of `WORKFLOW_CONTRACT_LINKING_ENABLED`.
-See [Runtime check prerequisites](../../../admin/configuration/codemie/api-configuration.md#runtime-check-prerequisites)
-for release availability and database setup.
+See [Workflow Configuration](../../../admin/configuration/codemie/api-configuration.md#workflow-configuration).
 :::
 
 Declared contracts can also be checked while a workflow runs. A check can produce one or more
