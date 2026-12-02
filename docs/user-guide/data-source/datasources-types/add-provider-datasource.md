@@ -109,11 +109,41 @@ Click **+ Create Datasource** button.
 - **Graph Database URL**: Connection URL for graph database (if required by provider)
 - **Code Analysis Datasources**: Select existing datasources to analyze with provider tools (optional)
 
+#### Step 4: Configure Reindex Schedule (Optional)
+
+In the **Reindex Type** section, configure automatic reindexing:
+
+- **No schedule (manual only)** — Default, requires manual reindexing
+- **Every hour** — For data that changes frequently
+- **Daily at midnight** — For data with regular daily changes
+- **Weekly on Sunday at midnight** — For less active data
+- **Monthly on the 1st at midnight** — For rarely changing data
+- **Custom cron expression** — Enter a custom schedule (e.g., `0 */4 * * *` for every 4 hours)
+
+See [Scheduled Reindexing](#scheduled-reindexing) for how scheduled runs behave.
+
 ### 3. Index Provider Data Source
 
 Select **Provider** as the data source type and index the data:
 
 ![Provider Data Sources List](./add-provider-datasource/add-provider-datasource-list.png)
+
+#### Scheduled Reindexing
+
+Provider data sources support the same built-in scheduler as other data source types. The schedule can be set when the data source is created, or changed later on the data source update form. Manual create, update and reindex continue to work as before.
+
+How scheduled reindexing works:
+
+- CodeMie acts as a coordinator. At each scheduled time, it sends a reindex request to the provider, and the provider performs the indexing itself.
+- A scheduled run is recorded as completed when the provider acknowledges the request, not when the provider finishes indexing. This matches the behavior of a manual reindex.
+- Only one reindex per data source runs at a time. If a reindex is already in progress, the scheduled run is skipped.
+- Changing the schedule applies to future runs only. Selecting **No schedule (manual only)** removes the schedule, so no further automatic reindexing occurs.
+- An invalid cron expression is rejected with a validation message, and the data source is not saved with that schedule.
+- If the provider cannot be reached or returns an error, the run is recorded as failed and the data source shows an error status in the **STATUS** column of the data sources list.
+
+:::warning Administrator Setup Required
+Scheduled runs have no signed-in user, so CodeMie requests its own access token from the identity provider (OAuth2 client credentials). Until administrators configure the scheduler credentials, scheduled Provider reindexing fails with the error "No credential available for the scheduled provider call". See [Provider Scheduler Credentials](../../../admin/configuration/codemie/api-configuration.md#provider-scheduler-credentials).
+:::
 
 ### 4. Use Provider Tools with Assistants
 

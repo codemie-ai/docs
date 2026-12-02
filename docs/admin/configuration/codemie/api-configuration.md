@@ -681,6 +681,56 @@ Configure Git provider detection for repository indexing and code analysis.
 | `BITBUCKET_IDENTIFIERS`          | list[string] | `["bitbucket"]`     | URL patterns identifying Bitbucket repositories    |
 | `AZURE_DEVOPS_REPOS_IDENTIFIERS` | list[string] | `["dev.azure.com"]` | URL patterns identifying Azure DevOps repositories |
 
+### Provider Scheduler Credentials
+
+Scheduled reindexing of Provider datasources runs without a signed-in user. CodeMie therefore requests its own access token from the identity provider (IdP) using the OAuth2 client credentials grant. All three variables are required on every environment that uses scheduled Provider reindexing. They replace the former `PROVIDER_SCHEDULER_SERVICE_TOKEN`, which no longer exists.
+
+| Parameter                          | Type   | Default | Description                                                                                              |
+| ---------------------------------- | ------ | ------- | -------------------------------------------------------------------------------------------------------- |
+| `PROVIDER_SCHEDULER_TOKEN_URL`     | string | `""`    | IdP token endpoint. For Keycloak: `https://<keycloak-host>/realms/<realm>/protocol/openid-connect/token` |
+| `PROVIDER_SCHEDULER_CLIENT_ID`     | string | `""`    | ID of a service client in the realm that the Provider API trusts                                         |
+| `PROVIDER_SCHEDULER_CLIENT_SECRET` | string | `""`    | Secret of that service client                                                                            |
+
+If any variable is empty, scheduled Provider reindex runs fail with "No credential available for the scheduled provider call". Creating a Provider datasource and manual reindex are not affected.
+
+**Setup**
+
+1. **Prepare the IdP client.** Use an existing client or create one in the realm that the Provider API trusts, with **Client authentication** and **Service accounts roles** enabled (client credentials grant). The realm, audience and roles required are defined by the Provider API owners.
+2. **Verify the values** before deploying. The response must contain `access_token`:
+
+   ```bash
+   curl -s -X POST "<token-url>" -d grant_type=client_credentials \
+     -d client_id=<client-id> -d client_secret=<client-secret>
+   ```
+
+3. **Create the Kubernetes secret** in the CodeMie namespace before deploying. A missing `secretKeyRef` prevents the pods from starting:
+
+   ```bash
+   kubectl -n <namespace> create secret generic codemie-provider-scheduler-secrets \
+     --from-literal=PROVIDER_SCHEDULER_TOKEN_URL='<token-url>' \
+     --from-literal=PROVIDER_SCHEDULER_CLIENT_ID='<client-id>' \
+     --from-literal=PROVIDER_SCHEDULER_CLIENT_SECRET='<client-secret>'
+   ```
+
+4. **Add the variables to `extraEnv`** in the Helm values. The chart passes `extraEnv` to the API deployment and to the ds-pool and proxy-pool deployments:
+
+   ```yaml
+   extraEnv:
+     - name: PROVIDER_SCHEDULER_TOKEN_URL
+       valueFrom: { secretKeyRef: { name: codemie-provider-scheduler-secrets, key: PROVIDER_SCHEDULER_TOKEN_URL } }
+     - name: PROVIDER_SCHEDULER_CLIENT_ID
+       valueFrom: { secretKeyRef: { name: codemie-provider-scheduler-secrets, key: PROVIDER_SCHEDULER_CLIENT_ID } }
+     - name: PROVIDER_SCHEDULER_CLIENT_SECRET
+       valueFrom: { secretKeyRef: { name: codemie-provider-scheduler-secrets, key: PROVIDER_SCHEDULER_CLIENT_SECRET } }
+   ```
+
+5. **Deploy** with the usual Helm upgrade. The pods restart.
+6. **Verify.** Confirm the variables are set in the pod, then run a scheduled Provider reindex. If it still fails, the API logs contain "Scheduler credential is not available: ...", which names the reason, such as an HTTP status from the token endpoint.
+
+:::warning
+The client secret must not be placed in tickets or chat. Store it only in the Kubernetes secret.
+:::
+
 ### SharePoint OAuth
 
 Enable delegated authentication for SharePoint datasources using Authorization Code + PKCE flow.
