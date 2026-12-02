@@ -3,14 +3,14 @@ id: global-model-management
 title: Global Model Management
 sidebar_label: Global Model Management
 sidebar_position: 6
-description: Manage platform-wide model availability, statuses, and the global default chat model from the administration UI.
+description: Manage platform-wide model availability, statuses, model retirement, and the global default chat model from the administration UI.
 pagination_prev: admin/configuration/index
 pagination_next: null
 ---
 
 # Global Model Management
 
-The **Global model management** page lets platform administrators control which AI models are available across the entire platform, set their status (enabled, deprecated, or disabled), and choose the global default chat model. Changes are staged in the UI and take effect only after clicking **Apply changes**.
+The **Global model management** page lets platform administrators control which AI models are available across the entire platform, set their status (enabled, deprecated, or disabled), retire deprecated models, and choose the global default chat model. Status and default changes are staged in the UI and take effect only after clicking **Apply changes**. Retiring a model is an immediate action.
 
 The model catalog is read from whatever LLM integration is configured for the deployment — LiteLLM Proxy or a native provider. Administrators see all models regardless of their personal project membership.
 
@@ -34,6 +34,7 @@ The table on the page lists every chat and embedding model available on the plat
 | **Capabilities**     | Capability chips for multimodal input, tool use, and image generation (chat models only).              |
 | **Cost / 1M tokens** | Input and output cost in USD per million tokens, where declared in the model configuration.            |
 | **Status**           | Current model status. See [Model statuses](#model-statuses) below.                                     |
+| **...** (actions)    | Row actions menu. Shown only for deprecated chat models. See [Retiring a model](#retiring-a-model).    |
 
 Rows with a faint amber background are **premium models**. Their cost is highlighted in amber in the **Cost** column.
 
@@ -41,13 +42,16 @@ Synthetic switchyard routers have a computed, read-only status. Their status ref
 
 ## Model Statuses
 
-Each model carries one of three statuses. Status changes are stored in the platform database as overrides on top of the deployment configuration, so they survive restarts and proxy reloads.
+Each model carries one of four statuses. Status changes are stored in the platform database as overrides on top of the deployment configuration, so they survive restarts and proxy reloads.
 
-| Status         | Effect on new work                                                                | Effect on existing work                                                                                       |
-| -------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| **Enabled**    | Available for selection in assistants, workflows, and chat.                       | Continues to work normally.                                                                                   |
-| **Deprecated** | Cannot be selected for new assistants, new workflows, or as a new global default. | Existing assistants and workflows continue to use the model and can still run.                                |
-| **Disabled**   | Cannot be used. Any new request specifying this model is rejected.                | Existing work is redirected to an available replacement model. If no replacement is available, requests fail. |
+| Status         | Effect on new work                                                                | Effect on existing work                                                                                                                            |
+| -------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Enabled**    | Available for selection in assistants, workflows, and chat.                       | Continues to work normally.                                                                                                                        |
+| **Deprecated** | Cannot be selected for new assistants, new workflows, or as a new global default. | Existing assistants and workflows continue to use the model and can still run.                                                                     |
+| **Disabled**   | Cannot be used. Any new request specifying this model is rejected.                | Existing work is redirected to an available replacement model. If no replacement is available, requests fail.                                      |
+| **Retired**    | Cannot be used and is hidden from every model list outside this page.             | Assistants and workflows were moved to a replacement model when the model was retired. Any remaining reference is handled as for a disabled model. |
+
+Retired is a final status. It is set only by [retiring a model](#retiring-a-model), and a retired model's status cannot be changed afterwards.
 
 :::warning
 Disabling a model that is actively used in production assistants or workflows will redirect those requests to an available replacement. Verify that a suitable replacement exists and that dependent assistants and workflows will continue to function before disabling.
@@ -75,13 +79,13 @@ The status summary line below the section heading reflects the filtered count. F
 ### Single Model
 
 1. Locate the model in the table.
-2. Use the status selector in the **Status** column to choose **Enabled**, **Deprecated**, or **Disabled**.
+2. Use the status selector in the **Status** column to choose **Enabled**, **Deprecated**, or **Disabled**. Retired rows show a read-only **Retired** badge instead of a selector.
 3. The row shows an **Unsaved Changes** badge.
 4. Click **Apply changes** to persist all pending edits.
 
 ### Bulk Update
 
-1. Use the checkboxes to select one or more models. The header checkbox selects all visible and editable models. Switchyard routers cannot be selected.
+1. Use the checkboxes to select one or more models. The header checkbox selects all visible and editable models. Switchyard routers and retired models cannot be selected.
 2. The **Bulk actions** control appears above the table.
 3. Choose the target status from the **Bulk actions** menu.
 4. Click **Apply changes** to persist.
@@ -127,25 +131,96 @@ If the saved default model is later disabled or becomes unavailable, the platfor
 
 Selecting **Use configured default** from the dropdown and then clicking **Apply changes** removes the admin override and returns to the deployment-level default.
 
-## Model Retirement (API)
+## Retiring a Model
 
-When a deprecated model needs to be fully removed from the platform, the retirement API replaces all references to it across assistants, assistant configurations, and workflows with a nominated replacement.
+Retiring a model moves every assistant and workflow that uses it to a replacement model and marks the model **Retired** in a single step. Either everything succeeds or nothing changes: if any part fails, the model stays deprecated and no assistant or workflow is modified.
 
-Retirement is available via the platform API only; there is no UI for it in the current release. All affected records keep their original update timestamps.
+:::danger
+Retirement cannot be undone. A retired model cannot be enabled, deprecated, or disabled again, and migrated assistants and workflows are not moved back.
+:::
 
+### Requirements
+
+- The model is a chat model, is not a switchyard router, and has the **Deprecated** status. Deprecate the model first and apply the change.
+- The replacement is an enabled chat model that is not a switchyard router.
+- The row has no unsaved edits. While it has a pending status change, **Retire model** is disabled until the change is applied or discarded.
+
+### Steps
+
+1. Locate the deprecated model in the table.
+2. Open the **...** menu at the end of the row and select **Retire model**.
+3. In the **Replacement model** list, choose the model that assistants and workflows move to. Only enabled chat models are listed.
+4. Click **Retire model** to confirm.
+
+When the call completes, the dialog shows how many assistants and workflows were migrated and how many workflows were skipped. The table reloads, and the row shows the **Retired** badge. Unsaved edits on other rows are kept.
+
+### What Gets Migrated
+
+| Asset                       | Change                                                                                                                                                                                                                                |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Assistants**              | References to the retired model, by base name or deployment name, are updated. The chat model moves to the replacement. The image generation model moves to the replacement if it supports image generation and is cleared otherwise. |
+| **Assistant configuration** | Only the latest version of each assistant's configuration is updated. Earlier versions in the history are left as they were.                                                                                                          |
+| **Workflows**               | Model references in workflow assistants, custom nodes, and the workflow YAML are moved to the replacement.                                                                                                                            |
+
+If the retired model supports image generation and the replacement does not, the dialog shows a warning before confirmation. Assistants that use the retired model as their image generation model then fall back to the platform default image model.
+
+A workflow whose YAML cannot be parsed is skipped and keeps referencing the retired model. The dialog reports the number of skipped workflows, and those workflows need to be updated manually.
+
+:::warning
+In a deployment with several CodeMie API pods, retire models only after every pod runs a release that supports the **Retired** status. A pod on an earlier release does not recognize the status.
+:::
+
+### Retirement API
+
+The same operation is available through the platform API for users with the admin or maintainer role:
+
+```http
+POST /v1/admin/llm/{base_name}/retire
 ```
+
+```json
+{
+  "target_model": "gpt-5-2025-08-07"
+}
+```
+
+`{base_name}` is the base name of the deprecated model, and `target_model` is the base name of the replacement. A successful call returns the migration counts:
+
+```json
+{
+  "message": "Successfully retired model 'gpt-4.1-mini' -> 'gpt-5-2025-08-07'",
+  "data": {
+    "assistants_updated": 3,
+    "assistant_configurations_updated": 3,
+    "workflows_updated": 2,
+    "workflows_skipped": 1
+  }
+}
+```
+
+| Status code | Cause                                                                                                              |
+| ----------- | ------------------------------------------------------------------------------------------------------------------ |
+| `400`       | The source or the replacement is not a chat model or is a switchyard router, or both name the same model.          |
+| `404`       | The source or the replacement model does not exist in the catalog.                                                 |
+| `409`       | The source model is not deprecated (including a model that is already retired), or the replacement is not enabled. |
+
+### Migrating References Without Retiring
+
+The earlier endpoints replace references to a model across assistants, assistant configurations, and workflows without changing any model status. All affected records keep their original update timestamps.
+
+```http
 POST /v1/admin/llm/retire
 ```
 
 | Field                    | Type    | Description                                                                     |
 | ------------------------ | ------- | ------------------------------------------------------------------------------- |
-| `deprecated_model`       | string  | Base name of the model to retire.                                               |
+| `deprecated_model`       | string  | Base name of the model whose references are replaced.                           |
 | `replacement_model`      | string  | Base name of the model that replaces it.                                        |
 | `check_models_existence` | boolean | When `true`, validates that both models exist in the catalog before proceeding. |
 
-For bulk retirement of multiple model pairs in a single call:
+For several model pairs in a single call:
 
-```
+```http
 POST /v1/admin/llm/retire/bulk
 ```
 
