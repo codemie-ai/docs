@@ -170,6 +170,16 @@ A workflow whose YAML cannot be parsed is skipped and keeps referencing the reti
 In a deployment with several CodeMie API pods, retire models only after every pod runs a release that supports the **Retired** status. A pod on an earlier release does not recognize the status.
 :::
 
+### Rolling Back After a Retirement
+
+A release without the **Retired** status cannot read it: the Global model management page fails to load, and retired models are treated as enabled again. Before rolling back the CodeMie API to such a release, convert retired models to **Disabled**, which keeps them unavailable:
+
+```sql
+UPDATE codemie.llm_model_status SET status = 'disabled' WHERE status = 'retired';
+```
+
+Then roll back the CodeMie API, and the CodeMie UI if it was updated in the same release. Migrated assistants and workflows stay on their replacement models.
+
 ### Retirement API
 
 The same operation is available through the platform API for users with the admin or maintainer role:
