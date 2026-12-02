@@ -10,8 +10,8 @@ pagination_next: null
 
 # Step 6: Enable and Verify
 
-After the deployment, CodeMinions are installed but switched off. On this step you check the components, switch
-CodeMinions on, enable them for a project and run the first session.
+After the deployment, CodeMinions are installed but switched off. This step checks the components, switches
+CodeMinions on, enables them for a project and runs the first session.
 
 ## Check the Components
 
@@ -106,7 +106,7 @@ CodeMinions on, enable them for a project and run the first session.
 :::warning Switching off
 
 When CodeMinions are switched off, the backend stops managing the sessions, but the running sandboxes keep running and
-holding their workers. Stop the sessions before you switch CodeMinions off.
+holding their workers. Stop the sessions before switching CodeMinions off.
 
 :::
 

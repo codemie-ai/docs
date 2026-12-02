@@ -22,7 +22,7 @@ integrations and models.
 
 ### General Requirements
 
-Before you begin, ensure you have:
+Prerequisites before the installation:
 
 - **kubectl**: the Kubernetes command line tool, configured to access the target cluster
 - **helm**: the Kubernetes package manager

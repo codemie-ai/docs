@@ -25,7 +25,7 @@ but do not create them.
 [Step 5: Deployment](./deployment/index.md) and keeps the existing ones, so a repeated run does not replace the keys.
 Read this page to know what the Secrets hold and what to back up.
 
-**Manual deployment:** create the Secrets with the commands below before you install the Helm charts.
+**Manual deployment:** create the Secrets with the commands below before installing the Helm charts.
 
 :::
 

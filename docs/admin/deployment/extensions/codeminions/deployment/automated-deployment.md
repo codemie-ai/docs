@@ -22,7 +22,7 @@ The trust bundle of the backend is built by hand between two runs of the script,
 
 ## Pre-Deployment Checklist
 
-Before running the script, ensure you have completed the following steps:
+Before running the script, complete the following steps:
 
 1. **Clone the Repository:** Clone the [codemie-helm-charts](https://gitbud.epam.com/epm-cdme/codemie-helm-charts)
    repository and navigate to its root directory.

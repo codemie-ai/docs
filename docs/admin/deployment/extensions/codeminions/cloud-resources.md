@@ -65,8 +65,7 @@ Keep both values for [Step 4: Configure Values](./configure-values.md).
 
 - The roles and the schema of Agent Substrate are created by the deployment script in
   [Step 5: Deployment](./deployment/index.md). No manual SQL is needed.
-- PostgreSQL 16 or later is required: the RDS master user is not a superuser, and the script grants it the schema owner
-  role with `WITH SET TRUE`, available from PostgreSQL 16 on.
+- PostgreSQL 16 or later is required.
 - `ate-api-server` connects with a password over TLS. RDS IAM authentication is not supported.
 
 ## Network Policy Enforcement

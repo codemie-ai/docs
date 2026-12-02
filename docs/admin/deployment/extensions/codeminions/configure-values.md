@@ -189,7 +189,7 @@ codeminions:
   published through the ingress: the Service stays `ClusterIP`.
 - `codeminions.backend`: the internal listener of the CodeMie backend and the Secret of the gateway client certificate,
   see [Integration Gateway Certificates](./certificates.md#integration-gateway-certificates).
-- `codeminions.upstreams`: the hosts a sandbox may reach through `/i/`, as `host:port`. Add the hosts of your
+- `codeminions.upstreams`: the hosts a sandbox may reach through `/i/`, as `host:port`. Add the hosts of the
   integrations here, for example GitLab or GitHub Enterprise.
 
 :::warning Add a host before it is used

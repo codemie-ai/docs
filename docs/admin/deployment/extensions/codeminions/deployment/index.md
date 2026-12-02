@@ -60,7 +60,7 @@ For detailed instructions, see [Automated Deployment](./automated-deployment.md)
 
 ### Option B: Manual Deployment
 
-Manual deployment gives you control over each step and is recommended if you need to integrate it into custom
+Manual deployment gives control over each step and is recommended for integration into custom
 automation pipelines.
 
 For step-by-step instructions, see [Manual Deployment](./manual-deployment.md).

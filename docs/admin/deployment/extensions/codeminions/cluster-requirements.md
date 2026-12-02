@@ -10,14 +10,14 @@ pagination_next: admin/deployment/extensions/codeminions/cloud-resources
 
 # Step 1: Cluster Requirements
 
-CodeMinions run on Agent Substrate v1.0.1. Before you install it, check that the Kubernetes cluster meets the
+CodeMinions run on Agent Substrate v1.0.1. Before the installation, check that the Kubernetes cluster meets the
 requirements below.
 
 ## Check Cluster Capabilities
 
 Agent Substrate depends on the `PodCertificateRequest` and `ClusterTrustBundle` APIs and on their Pod volume
 projections. Kubernetes 1.37 makes them generally available (GA) and serves them at `certificates.k8s.io/v1` by
-default, so you do not need to change the API server configuration.
+default: no change of the API server configuration is needed.
 
 1. Check the API server version:
 
@@ -68,8 +68,6 @@ default, so you do not need to change the API server configuration.
 
    `clustertrustbundles` and `podcertificaterequests` must be listed.
 
-These checks confirm only that the APIs are available. Certificate issuance is checked after the deployment.
-
 ## Install kubectl-ate
 
 The deployment script creates the Agent Substrate key pools and the atespace of the CodeMie backend with `kubectl-ate`
@@ -88,9 +86,6 @@ curl -fsSL "$ATE_RELEASE/$ATE_CLI.sha256" -o "bin/$ATE_CLI.sha256"
 export PATH="$PWD/bin:$PATH"
 kubectl ate --help
 ```
-
-The script picks the build for the current operating system (`darwin` or `linux`) and architecture (`amd64` or `arm64`) and
-checks its SHA-256 checksum before the install.
 
 ## Next Steps
 
