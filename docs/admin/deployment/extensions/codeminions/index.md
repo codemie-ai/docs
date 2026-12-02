@@ -73,8 +73,8 @@ the session template is built. Suspended sessions hold no worker: their state is
 This guide provides a complete workflow for installing CodeMinions. The process is divided into the following parts:
 
 1. **[Cluster Requirements](./cluster-requirements.md)**: cluster capabilities and the `kubectl-ate` CLI.
-2. **[Cloud Resources](./cloud-resources.md)**: PostgreSQL database, Object Storage bucket and IAM role for Agent
-   Substrate, network policy enforcement.
+2. **[Cloud Resources](./cloud-resources.md)**: database on the CodeMie RDS instance, Object Storage bucket and IAM role
+   for Agent Substrate, network policy enforcement.
 3. **[Certificates and Keys](./certificates.md)**: Agent Substrate key pools, RDS CA bundle, integration gateway
    certificates.
 4. **[Configure Values](./configure-values.md)**: `values.yaml` files for Agent Substrate, agentgateway and CodeMie API.

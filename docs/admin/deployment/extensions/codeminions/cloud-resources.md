@@ -3,33 +3,36 @@ id: cloud-resources
 sidebar_label: Cloud Resources
 sidebar_position: 2
 title: Step 2 - Cloud Resources
-description: PostgreSQL database, Object Storage bucket, IAM role and network policy enforcement for Agent Substrate
+description: Database, Object Storage bucket, IAM role and network policy enforcement for Agent Substrate
 pagination_prev: admin/deployment/extensions/codeminions/cluster-requirements
 pagination_next: admin/deployment/extensions/codeminions/certificates
 ---
 
 # Step 2: Cloud Resources
 
-Agent Substrate keeps its state and the session snapshots outside the cluster. Before the installation, create the
-following cloud resources:
+Agent Substrate keeps its state and the session snapshots outside the cluster, in the following cloud resources:
 
-| Resource                         | Used for                                                     | Used by                    |
-| -------------------------------- | ------------------------------------------------------------ | -------------------------- |
-| PostgreSQL database, 16 or later | State of Agent Substrate                                     | `ate-api-server`           |
-| Object Storage bucket            | Golden snapshots of session templates and suspended sessions | `ate-api-server`, `atelet` |
-| IAM role                         | Access to the bucket through IRSA                            | `ate-api-server`, `atelet` |
+| Resource                    | Used for                                                     | Used by                    |
+| --------------------------- | ------------------------------------------------------------ | -------------------------- |
+| CodeMie PostgreSQL instance | State of Agent Substrate, in its own database `substrate`    | `ate-api-server`           |
+| Object Storage bucket       | Golden snapshots of session templates and suspended sessions | `ate-api-server`, `atelet` |
+| IAM role                    | Access to the bucket through IRSA                            | `ate-api-server`, `atelet` |
 
-On AWS, the `codemie-terraform-aws-platform` repository creates all of them.
+Agent Substrate shares the PostgreSQL instance of AI/Run CodeMie and needs no instance of its own. On AWS, the
+`codemie-terraform-aws-platform` repository creates the bucket and the IAM role.
+
+![CodeMinions cloud resources](./images/codeminions-cloud-resources.drawio.png)
 
 ## Apply Terraform
 
-1. In `deployment.conf` of `codemie-terraform-aws-platform`, turn on the Agent Substrate resources:
+1. In `deployment.conf` of `codemie-terraform-aws-platform`, turn on the snapshot bucket and its IAM role:
 
    ```bash
-   # Agent Substrate: snapshot bucket, its IAM role, and a dedicated RDS instance
+   # Agent Substrate: snapshot bucket and its IAM role
    TF_VAR_enable_substrate_snapshots_s3=true
-   TF_VAR_substrate_db_config='{"enabled":true}'
    ```
+
+   Keep `substrate_db_config` turned off: Agent Substrate uses the CodeMie RDS instance.
 
 2. Run the deployment script, as described in
    [Kubernetes Infrastructure Deployment](../../infrastructure-deployment/kubernetes.mdx):
@@ -40,16 +43,16 @@ On AWS, the `codemie-terraform-aws-platform` repository creates all of them.
 
 ## Collect the Outputs
 
-The script writes the database connection to `deployment_outputs.env`. Copy the file into the root of the
-`codemie-helm-charts` repository: the deployment script reads the database connection and `AWS_DEFAULT_REGION` from it.
+Copy `deployment_outputs.env` into the root of the `codemie-helm-charts` repository. The deployment script reads
+`AWS_DEFAULT_REGION` and the connection of the CodeMie RDS instance from it:
 
 ```bash title="Example from deployment_outputs.env"
-# Agent Substrate database
-SUBSTRATE_POSTGRES_DATABASE_HOST=...
-SUBSTRATE_POSTGRES_DATABASE_PORT=...
-SUBSTRATE_POSTGRES_DATABASE_NAME=...
-SUBSTRATE_POSTGRES_DATABASE_USER=...
-SUBSTRATE_POSTGRES_DATABASE_PASSWORD="..."
+# Database Outputs
+CODEMIE_POSTGRES_DATABASE_HOST=...
+CODEMIE_POSTGRES_DATABASE_PORT=...
+CODEMIE_POSTGRES_DATABASE_NAME=...
+CODEMIE_POSTGRES_DATABASE_USER=...
+CODEMIE_POSTGRES_DATABASE_PASSWORD="..."
 ```
 
 The bucket and the IAM role are Terraform outputs. Run in the `platform` directory of `codemie-terraform-aws-platform`:
@@ -63,9 +66,8 @@ Keep both values for [Step 4: Configure Values](./configure-values.md).
 
 ## Database Notes
 
-- The roles and the schema of Agent Substrate are created by the deployment script in
-  [Step 5: Deployment](./deployment/index.md). No manual SQL is needed.
-- PostgreSQL 16 or later is required.
+- The deployment script in [Step 5: Deployment](./deployment/index.md) creates the database `substrate` on the CodeMie
+  RDS instance, with its roles and schema. The CodeMie database stays untouched. No manual SQL is needed.
 - `ate-api-server` connects with a password over TLS. RDS IAM authentication is not supported.
 
 ## Network Policy Enforcement

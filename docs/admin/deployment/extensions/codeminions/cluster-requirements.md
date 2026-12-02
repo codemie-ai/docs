@@ -70,8 +70,12 @@ default: no change of the API server configuration is needed.
 
 ## Install kubectl-ate
 
-The deployment script creates the Agent Substrate key pools and the atespace of the CodeMie backend with `kubectl-ate`
-**v1.0.1**, the Agent Substrate CLI. To install `kubectl-ate` into `bin/` of the `codemie-helm-charts` repository:
+Install `kubectl-ate` **v1.0.1**, the Agent Substrate CLI. The deployment script uses it to create:
+
+- the Agent Substrate key pools
+- the atespace of the CodeMie backend
+
+To install `kubectl-ate` into `bin/` of the `codemie-helm-charts` repository:
 
 ```bash
 ATE_VERSION=v1.0.1
