@@ -907,7 +907,7 @@ A workflow can expose its own run to its steps, for example so that a tool can p
 
 The metadata is off by default. It is enabled per workflow in either of two ways:
 
-- **Visual editor**: open **Workflow Config**, go to the **Advanced** tab, expand **Execution** and turn on **Expose CodeMie execution**.
+- **Visual editor**: open **Workflow Config**, go to the **Advanced** tab, expand **Execution** and turn on **Expose execution metadata**.
 - **YAML**: set the top-level key:
 
 ```yaml
