@@ -82,12 +82,16 @@ Users with the **Admin**, **Maintainer**, or **Auditor** role can view the budge
 
 Budget management is a unique role. Project Admin cannot manage budgets in any project — neither their own nor others'. Regular users and Project Admins are redirected away from the Budgets section; Auditors have direct read-only access.
 
-| Action                              | Maintainer | Admin | Project admin | Auditor   |
-| ----------------------------------- | ---------- | ----- | ------------- | --------- |
-| Create / update / delete any budget | Yes        | No    | No            | No        |
-| View budget list                    | Yes        | Yes   | No            | Yes       |
-| View own project budget             | Yes        | Yes   | Yes           | Yes (all) |
-| Override a member's allocation      | Yes        | No    | No            | No        |
+The one exception is the **Enforce member spend limits** toggle in **Edit Project**. It can be changed by a Project Admin for their own project, and by an Admin or Maintainer for any project. Every change requires confirmation. See [Confirming an Enforcement Change](./project-budgets.md#confirming-an-enforcement-change).
+
+| Action                                 | Maintainer | Admin | Project admin     | Auditor   |
+| -------------------------------------- | ---------- | ----- | ----------------- | --------- |
+| Create / update / delete any budget    | Yes        | No    | No                | No        |
+| View budget list                       | Yes        | Yes   | No                | Yes       |
+| View budget details                    | Yes        | Yes   | No                | Yes       |
+| View own project budget                | Yes        | Yes   | Yes               | Yes (all) |
+| Override a member's allocation         | Yes        | No    | No                | No        |
+| Change **Enforce member spend limits** | Yes        | Yes   | Yes (own project) | No        |
 
 :::info
 For details on roles, see [Roles & RBAC](../../admin/security/roles-rbac).
@@ -130,27 +134,44 @@ no default is assigned, the user's personal project is used; a user without a pe
 falls back to the first of their projects by name.
 
 The default project answers the question "which project pays" whenever a request is not bound
-to a project of its own. Each request is attributed to one project as follows:
+to a specific project of its own — and serves as the first fallback when the asset project
+cannot pay.
 
-| Request                                                                                               | Project the request is attributed to  |
-| ----------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| Assistant, workflow, or data source that belongs to a project (not published to the Marketplace)      | That project — the default is ignored |
-| Marketplace assistant, user **is** a member of the assistant's project                                | The assistant's project               |
-| Marketplace assistant, user is **not** a member of the assistant's project                            | The user's default project            |
-| Actions not tied to a project asset — for example, AI generation of assistants, skills, and workflows | The user's default project            |
-| CLI agent or IDE request through the LLM proxy **with** a project configured in the CLI               | The configured project                |
-| CLI agent or IDE request through the LLM proxy **without** a configured project                       | The user's default project            |
+The table below shows how each request type is attributed. After the target project is
+identified, the fallback chain **target → default project → personal budget** applies: the
+first funded step is charged.
 
-After the project is chosen, the regular [Budget Priority](#budget-priority) rules apply. If the
-attributed project has no active budget that covers the request — including the user's member
-allocation and the project's Platform fallback — the request is charged to the user's personal
-or default budget. CodeMie does not search the user's other projects for a budget, and the
-missing project budget does not by itself block the request.
+| Request                                                                                            | Target project                                                              | Fallback chain                    |
+| -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | --------------------------------- |
+| Personal assistant — admin-assigned default project exists                                         | Default project                                                             | Personal budget                   |
+| Personal assistant — no admin-assigned default                                                     | Personal project                                                            | Personal budget                   |
+| Project assistant, workflow, or data source — user is a member; project is funded for the user     | Asset project                                                               | —                                 |
+| Project assistant, workflow, or data source — user is a member; project is not funded for the user | Default project                                                             | Personal budget                   |
+| Project assistant, workflow, or data source (shared) — user is not a member                        | Default project                                                             | Personal budget                   |
+| **Marketplace** (published) assistant or workflow — any user                                       | Default project                                                             | Personal budget                   |
+| Workflow node or sub-assistant using a saved assistant                                             | Rows above applied to that asset for the user who started the run           | Same                              |
+| Skill, AI generation, workflow generation (no asset)                                               | Default project                                                             | Personal budget                   |
+| CLI or IDE — no project specified                                                                  | Default project                                                             | Personal budget                   |
+| CLI or IDE — explicit project; user is a member                                                    | That project                                                                | Default project → personal budget |
+| CLI or IDE — explicit project; user is not a member (not admin or maintainer)                      | Request rejected (403)                                                      | —                                 |
+| CLI or IDE — explicit project; user is not a member (admin or Maintainer)                          | Default project (header ignored and logged)                                 | Personal budget                   |
+| Scheduled or webhook trigger                                                                       | Rows above applied to the trigger owner using their memberships and default | Same                              |
 
-Such requests are marked as a budget fallback in usage analytics: they carry the
-`budget_fallback_from` attribute with the name of the project that had no budget, so they can be
-told apart from ordinary personal usage. The `project` recorded with the spend is the project
-whose budget was actually charged.
+:::note
+Marketplace assistants always charge the user's default project, regardless of project
+membership. This applies even when the user is a member of the assistant's project.
+:::
+
+An exhausted budget is never bypassed — a hard limit blocks the request; a soft limit
+allows it with a warning. Neither case triggers a reroute.
+
+Fallback requests are marked in usage analytics with the `budget_fallback_from` attribute
+(the targeted project that had no funded budget) and `budget_fallback_kind`, which records
+whether the charge landed on the `default_project` or the `personal` budget. The `project`
+field records the project whose budget was actually charged.
+
+For the full attribution specification — including workflow nodes, triggers, CLI edge cases,
+and IDP-claims mode — see [Budget Attribution](./budget-attribution.md).
 
 #### Changing or Removing the Default Project
 
@@ -163,6 +184,24 @@ whose budget was actually charged.
 The default project is controlled by administrators only. Users cannot choose the billing
 project per chat or per conversation, and the charged project is not shown to users in the chat.
 :::
+
+### Viewing Budgets
+
+The budget list shows a **Created By** column with the name of the user who created each budget.
+
+To see all properties of a budget, open the actions menu of its row and select **View details**. The details view shows the budget ID, name, description, category, limits, duration, reset date, **Created By**, and **Updated** (the date of the last change, or the creation date if the budget has never been edited). **View details** is available for every budget, including preconfigured ones, and to every role that can view the budget list, including Admin and Auditor.
+
+The **Edit** action appears in the same menu only for users with the Maintainer role, and never for preconfigured budgets, which are managed through platform configuration.
+
+The **Created By** value is resolved as follows:
+
+| Budget                                                       | Created By shows                   |
+| ------------------------------------------------------------ | ---------------------------------- |
+| Created by a user                                            | The user's name, or their username |
+| Preconfigured (defined in platform configuration) or system  | **System**                         |
+| Creator is no longer available (for example, a deleted user) | **—**                              |
+
+The creator is recorded when the budget is created and does not change when the budget is edited.
 
 ### Personal Budgets
 
@@ -285,7 +324,7 @@ LLM usage triggered by a Webhook or Workflow is charged to the budget of the use
 - Budgets for Platform, CLI, and Premium Models categories are independent. Configuring a Platform budget does not automatically cover CLI or premium model requests — each category must be configured separately.
 - Project budget has the highest priority and overrides personal and default budgets — but only when the project has at least one budget configured. If the project has no budgets at all, personal and default budgets apply normally.
 - When a project budget is active, the user's personal and default budgets are not affected and are not charged.
-- Requests that are not tied to a project — Marketplace assistants used by non-members, AI generation, and CLI requests without a configured project — are charged to the user's [default project](#default-project). If that project has no budget for the request, the personal or default budget is charged instead.
+- Requests that are not tied to a specific project asset — all Marketplace assistants and workflows (regardless of project membership), AI generation, and CLI requests without a configured project — are charged to the user's [default project](#default-project). If that project has no budget for the request, the personal budget is charged instead. See [Marketplace (Published) Assets](./budget-attribution.md#marketplace-published-assets) for details.
 - ⚠️ **Platform budget is the universal fallback within a project context.** If a project has budgets for some categories but not others, requests to uncovered categories fall back to the project's Platform budget — not to personal or default budgets. The only exception is a Premium-only project (no Platform budget configured): in this case both Platform and CLI requests fall back to personal/default Platform budget, as the system always resolves uncovered categories through the Platform fallback path. To track each category separately within a project, configure Platform, CLI, and Premium Models budgets on the project explicitly.
 
 ## Spending Data Update Frequency
@@ -389,7 +428,7 @@ The following summarizes known constraints in the current version of the budgeti
 - One budget per category per project
 - The category of a budget cannot be changed if there are active user assignments — all assignments must be removed first
 - Budget ID is generated automatically from the name and cannot be edited after creation
-- Budget creation and modification require the Maintainer role; Project Admin cannot manage budgets
+- Budget creation and modification require the Maintainer role; Project Admin cannot manage budgets (the **Enforce member spend limits** toggle is the exception)
 - No global platform-wide spending cap across all projects
 - Direct budget configuration via the LiteLLM API is not recommended — it may cause unpredictable platform behavior
 - When a project budget is recreated, the LiteLLM spending counter resets; historical spend in analytics (Elasticsearch) is preserved
