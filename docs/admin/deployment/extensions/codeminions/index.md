@@ -32,7 +32,7 @@ Prerequisites before the installation:
 - **Kubernetes Version**: 1.37 or later on the API server and on every node, see
   [Check Cluster Capabilities](./cluster-requirements.md#check-cluster-capabilities)
 - **Helm Charts Repository**: Clone access to [codemie-helm-charts](https://gitbud.epam.com/epm-cdme/codemie-helm-charts)
-- **CodeMie Version**: AI/Run CodeMie v3.0.0 or higher
+- **CodeMie Version**: AI/Run CodeMie v2.73.0 or higher
 
 ## CodeMinions System Requirements
 
@@ -72,17 +72,21 @@ the session template is built. Suspended sessions hold no worker: their state is
 
 This guide provides a complete workflow for installing CodeMinions. The process is divided into the following parts:
 
-1. **[Cluster Requirements](./cluster-requirements.md)**: cluster capabilities and the `kubectl-ate` CLI.
+1. **[Cluster and Tools](./cluster-requirements.md)**: cluster capabilities and the `kubectl-ate` CLI.
 2. **[Cloud Resources](./cloud-resources.md)**: database on the CodeMie RDS instance, Object Storage bucket and IAM role
    for Agent Substrate, network policy enforcement.
-3. **[Certificates and Keys](./certificates.md)**: Agent Substrate key pools, RDS CA bundle, integration gateway
-   certificates.
-4. **[Configure Values](./configure-values.md)**: `values.yaml` files for Agent Substrate, agentgateway and CodeMie API.
-5. **[Deployment](./deployment/index.md)**: install CodeMinions using one of two methods:
-   - Automated Deployment (Recommended)
-   - Manual Deployment
-6. **[Enable and Verify](./enable-and-verify.md)**: switch on CodeMinions in CodeMie and check the installation.
+3. **[Agentgateway](./agentgateway.md)**: Gateway API CRDs, agentgateway CRDs and the agentgateway controller.
+4. **[Agent Substrate](./agent-substrate.md)**: key pools, RDS CA bundle, database, CRDs and the control plane.
+5. **[CodeMie Access](./codemie-access.md)**: namespace label, atespace and access policy of the CodeMie backend.
+6. **[Worker Pool and Session](./worker-pool.md)**: WorkerPool, sandbox image, session template and its golden
+   snapshot.
+7. **[Integration Gateway](./integration-gateway.md)**: integration gateway certificates, agentgateway proxy and
+   routes.
+8. **[CodeMie API](./codemie-api.md)**: CodeMinions settings, trust bundle and deploy of the backend.
+9. **[Enable and Verify](./enable-and-verify.md)**: switch on CodeMinions, enable a project and run the first session.
+
+Each step lists what it deploys, the values to set, the deployment with the script or by hand, and a check.
 
 ## Next Steps
 
-Follow the deployment workflow starting with [Cluster Requirements](./cluster-requirements.md).
+Follow the deployment workflow starting with [Cluster and Tools](./cluster-requirements.md).

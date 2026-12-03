@@ -1,17 +1,17 @@
 ---
 id: cluster-requirements
-sidebar_label: Cluster Requirements
+sidebar_label: Cluster and Tools
 sidebar_position: 1
-title: Step 1 - Cluster Requirements
+title: Step 1 - Cluster and Tools
 description: Cluster capabilities and the kubectl-ate CLI for CodeMinions
 pagination_prev: admin/deployment/extensions/codeminions/codeminions
 pagination_next: admin/deployment/extensions/codeminions/cloud-resources
 ---
 
-# Step 1: Cluster Requirements
+# Step 1: Cluster and Tools
 
 CodeMinions run on Agent Substrate v1.0.1. Before the installation, check that the Kubernetes cluster meets the
-requirements below.
+requirements below and install the Agent Substrate CLI.
 
 ## Check Cluster Capabilities
 

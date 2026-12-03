@@ -35,6 +35,7 @@ words:
   - kubelet
   - atespace
   - clustertrustbundles
+  - crds
   - SPIFFE
   - servicedns
   - podidentity

@@ -5,7 +5,7 @@ sidebar_position: 2
 title: Step 2 - Cloud Resources
 description: Database, Object Storage bucket, IAM role and network policy enforcement for Agent Substrate
 pagination_prev: admin/deployment/extensions/codeminions/cluster-requirements
-pagination_next: admin/deployment/extensions/codeminions/certificates
+pagination_next: admin/deployment/extensions/codeminions/agentgateway
 ---
 
 # Step 2: Cloud Resources
@@ -62,11 +62,11 @@ terraform output substrate_snapshots_s3_bucket_name
 terraform output substrate_aws_role_arn
 ```
 
-Keep both values for [Step 4: Configure Values](./configure-values.md).
+Keep both values for [Step 4: Agent Substrate](./agent-substrate.md#values).
 
 ## Database Notes
 
-- The deployment script in [Step 5: Deployment](./deployment/index.md) creates the database `substrate` on the CodeMie
+- [Step 4: Agent Substrate](./agent-substrate.md) creates the database `substrate` on the CodeMie
   RDS instance, with its roles and schema. The CodeMie database stays untouched. No manual SQL is needed.
 - `ate-api-server` connects with a password over TLS. RDS IAM authentication is not supported.
 
@@ -86,4 +86,4 @@ The output must contain `"enableNetworkPolicy": "true"`.
 
 ## Next Steps
 
-Continue with [Step 3: Certificates](./certificates.md).
+Continue with [Step 3: Agentgateway](./agentgateway.md).
