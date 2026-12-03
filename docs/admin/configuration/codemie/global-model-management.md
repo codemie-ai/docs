@@ -160,7 +160,7 @@ When the call completes, the dialog shows how many assistants and workflows were
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Assistants**              | References to the retired model, by base name or deployment name, are updated. The chat model moves to the replacement. The image generation model moves to the replacement if it supports image generation and is cleared otherwise. |
 | **Assistant configuration** | Only the latest version of each assistant's configuration is updated. Earlier versions in the history are left as they were.                                                                                                          |
-| **Workflows**               | Model references in workflow assistants, custom nodes, and the workflow YAML are moved to the replacement.                                                                                                                            |
+| **Workflows**               | Model references in workflow assistants, custom nodes, and the workflow YAML are moved to the replacement. A workflow YAML that references the model is rewritten, which drops its comments and normalizes its formatting.            |
 
 If the retired model supports image generation and the replacement does not, the dialog shows a warning before confirmation. Assistants that use the retired model as their image generation model then fall back to the platform default image model.
 
