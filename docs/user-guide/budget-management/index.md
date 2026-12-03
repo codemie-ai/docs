@@ -191,7 +191,7 @@ The budget list shows a **Created By** column with the name of the user who crea
 
 To see all properties of a budget, open the actions menu of its row and select **View details**. The details view shows the budget ID, name, description, category, limits, duration, reset date, **Created By**, and **Updated** (the date of the last change, or the creation date if the budget has never been edited). **View details** is available for every budget, including preconfigured ones, and to every role that can view the budget list, including Admin and Auditor.
 
-The **Edit** action appears in the same menu only for users with the Maintainer role, and never for preconfigured budgets, which are managed through platform configuration.
+The **Edit** and **Delete** actions appear in the same menu only for users with the Maintainer role, and never for preconfigured budgets, which are managed through platform configuration.
 
 The **Created By** value is resolved as follows:
 
@@ -222,6 +222,46 @@ Name, description, Soft/Hard limit, and reset period can be modified. Limit chan
 
 :::warning
 The category of a budget cannot be changed if there are active user assignments linked to it — this is a data integrity protection. To change the category, all assignments must be removed first.
+:::
+
+#### Deleting a Budget
+
+A budget that is no longer needed can be deleted by a user with the Maintainer role. Only a manually created budget with no assigned users can be deleted. Preconfigured budgets are managed through platform configuration and cannot be deleted.
+
+1. Open **Profile → Settings → Administration → Budgets**.
+2. Open the actions menu of the budget row and select **Delete**.
+
+   ![Budget row actions menu with View details, Edit and Delete](./images/budget-row-actions-delete.png)
+
+3. Review the confirmation message, `Delete budget "<name>" (<budget_id>)? This cannot be undone.`, and click **Delete**.
+
+   ![Delete budget confirmation dialog](./images/delete-budget-confirmation.png)
+
+After the budget is deleted, the **Budget deleted successfully** notification appears and the budget disappears from the list.
+
+The following rules apply:
+
+- The **Delete** action is disabled while at least one user is assigned to the budget. Hovering over it shows how many users are assigned. The **Users** column of the budget list shows the same count. All assignments must be removed first, as described in [Assigning a Personal Budget to a User](#assigning-a-personal-budget-to-a-user). Assignments that belong to deleted users do not block deletion.
+
+  ![Disabled Delete action with a tooltip showing that a user is assigned to the budget](./images/delete-budget-disabled-tooltip.png)
+
+- Deletion is permanent. There is no undo, and the budget cannot be restored.
+- The budget is deleted in LiteLLM as well as in CodeMie, so a later budget sync does not re-create it. A budget that no longer exists in LiteLLM is treated as already deleted.
+- Deleting a budget does not change any other budget or any existing budget allocation.
+- Each deletion is recorded in the activity log as a `budget.deleted` event.
+
+If the deletion is rejected, an error notification explains the reason:
+
+| Situation                                               | Result                                                                           |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Users are still assigned (for example, through the API) | The budget is kept, and the message states how many users are assigned           |
+| The budget is preconfigured                             | The budget is kept, and the message states that it cannot be deleted via the API |
+| The budget no longer exists                             | The message states that the budget was not found                                 |
+| LiteLLM fails to delete the budget                      | The budget is kept unchanged, nothing is logged, and the deletion can be retried |
+| The user does not have the Maintainer role              | The request is rejected and nothing is deleted                                   |
+
+:::warning
+Deletion cannot be undone. Before deleting a budget, check that it is not needed for any user or category.
 :::
 
 #### Assigning a Personal Budget to a User
@@ -428,7 +468,8 @@ The following summarizes known constraints in the current version of the budgeti
 - One budget per category per project
 - The category of a budget cannot be changed if there are active user assignments — all assignments must be removed first
 - Budget ID is generated automatically from the name and cannot be edited after creation
-- Budget creation and modification require the Maintainer role; Project Admin cannot manage budgets (the **Enforce member spend limits** toggle is the exception)
+- Budget creation, modification, and deletion require the Maintainer role; Project Admin cannot manage budgets (the **Enforce member spend limits** toggle is the exception)
+- A budget can be deleted only if it is not preconfigured and has no assigned users; deletion is permanent
 - No global platform-wide spending cap across all projects
 - Direct budget configuration via the LiteLLM API is not recommended — it may cause unpredictable platform behavior
 - When a project budget is recreated, the LiteLLM spending counter resets; historical spend in analytics (Elasticsearch) is preserved
