@@ -31,6 +31,35 @@ The currently tested and verified LiteLLM version is **1.101.6**.
 Do not upgrade LiteLLM beyond this version until it has been verified with CodeMie. Newer LiteLLM releases are not validated against CodeMie and may be incompatible with it or introduce unexpected bugs that affect platform stability.
 :::
 
+## December 2026 {#2026-12}
+
+<details className="release" id="v2-73-0">
+<summary><span className="release__version">CodeMie 2.73.0</span><span className="release__date">TBD</span><span className="badge badge--danger">Breaking</span><span className="badge badge--warning">Config changes</span></summary>
+
+**Release Date:** TBD
+
+<h3>Third-Party Component Updates</h3>
+
+No third-party component updates in this release.
+
+<h3>Configuration Changes</h3>
+
+<h4>CodeMie Platform Config</h4>
+
+1. **New `codemie-platform-config` Helm chart** — manages platform-specific configuration. The chart configures Keycloak through Keycloak Operator resources, which were previously part of the `oauth2-proxy` chart.
+
+   The `oauth2-proxy` component is planned for deprecation and removal from the default platform installation, so all CodeMie-specific resources are moved out of it.
+
+   :::warning Keycloak configuration enabled by default
+   Installations that do not use Keycloak or Keycloak Operator must disable the `keycloak-config` sub-component in `codemie-platform-config/values-<cloud-provider>.yaml`.
+   :::
+
+   :::warning Manual deployments require migration
+   The Keycloak Operator resources move to the `security` namespace, and Keycloak Operator must be upgraded to 1.36.0. Follow the [Initial Setup guide](../codemie-platform/codemie-platform-config/codemie-platform-config-1.0.0) for existing installations.
+   :::
+
+</details>
+
 ## November 2026 {#2026-11}
 
 <details className="release" id="v2-72-0">

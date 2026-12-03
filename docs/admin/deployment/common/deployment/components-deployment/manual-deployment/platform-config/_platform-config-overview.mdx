@@ -1,0 +1,25 @@
+This guide covers the installation of platform-wide configuration specifically designed for AI/Run CodeMie.
+
+## Overview
+
+The Platform Configuration layer consists of the following components:
+
+- **Keycloak Config** - Keycloak Operator resources for CodeMie-specific Keycloak configuration
+
+The Platform Configuration layer depends on the following components:
+
+- **Keycloak Operator** - Kubernetes operator for managing Keycloak lifecycle
+- **Keycloak** - Identity and access management (IAM) system providing authentication, authorization, and user management
+
+:::info Installation Order
+Components must be installed in the order they are listed. Components may also depend on each other, so disabling one component can require disabling another one.
+Refer to the component descriptions below for details.
+:::
+
+The steps below are identical across cloud providers except for the Helm values file. Substitute `values-<cloud-provider>.yaml` with the values file of the target cloud provider.
+
+| Cloud Provider | Values File         |
+| -------------- | ------------------- |
+| AWS            | `values-aws.yaml`   |
+| Azure          | `values-azure.yaml` |
+| GCP            | `values-gcp.yaml`   |
