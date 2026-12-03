@@ -72,6 +72,12 @@ On the [Projects Management](./projects.md#projects-list) page, click a project'
 to open this page with the **Project** filter already set to that project.
 :::
 
+:::tip Open a budget's users from the Budgets page
+On the [Budgets](../budget-management/index.md#users-column) page, click a budget's **Users** badge
+to open this page showing only the users assigned to that budget. Filters from your previous visit
+to this page are not applied for this arrival.
+:::
+
 ## User Details
 
 Click the **⋮ (Actions)** menu on a user row, or click the user's name, to open the
