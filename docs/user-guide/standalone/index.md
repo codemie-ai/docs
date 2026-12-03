@@ -80,7 +80,7 @@ capability logs one warning at startup that names the setting that would enable 
 
 ## Support
 
-Standalone is intended for proof of concept, demos, and local development. The CodeMie team owns
+Standalone is intended for analytics collection and visualization, proof of concept, demos. The CodeMie team owns
 the published image and its deployment files. The operator owns PostgreSQL, Elasticsearch, Redis,
 the LLM provider account, credentials, backups, and the host runtime. When reporting an issue,
 include the image tag and the `codemie` container logs.
