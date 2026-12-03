@@ -28,6 +28,7 @@ words:
   - serviceaccount
   - codemie
   - passwordless
+  - tojson
   - SAMEORIGIN
   - AI/Run
   - airun

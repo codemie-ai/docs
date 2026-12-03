@@ -899,4 +899,133 @@ next:
   reset_keys_in_context_store: [temp_data, cache]
 ```
 
+## Execution Metadata
+
+A workflow can expose its own run to its steps, for example so that a tool can post a link to the execution page together with the token usage and cost of the run.
+
+### Enable the Metadata
+
+The metadata is off by default. It is enabled per workflow in either of two ways:
+
+- **Visual editor**: open **Workflow Config**, go to the **Advanced** tab, expand **Execution** and turn on **Expose CodeMie execution**.
+- **YAML**: set the top-level key:
+
+```yaml
+expose_codemie_execution: true
+```
+
+Both views stay synchronized. When the switch is turned off, the key is removed from the YAML.
+
+When enabled, the reserved name `codemie_execution` is resolved each time a step runs. It is not stored in the context store, so it survives `clear_context_store`, iteration filters and resume. It is referenced with an explicit template only, for example `{{codemie_execution.url}}`. An argument that is merely named `codemie_execution` is not bound automatically.
+
+### Where the Metadata Resolves
+
+`codemie_execution` is available only where templates are already resolved:
+
+| Location                                       | Condition                                              |
+| ---------------------------------------------- | ------------------------------------------------------ |
+| Assistant state `task`                         | `resolve_dynamic_values_in_prompt: true` on the state  |
+| Tool arguments (including `input_key` mode)    | None                                                   |
+| MCP server arguments of an assistant or a tool | None                                                   |
+| Tool response                                  | `resolve_dynamic_values_in_response: true` on the tool |
+| Transform node, `template` mappings            | None. Other mapping types do not see the metadata      |
+
+### Identity Fields
+
+| Field          | Value                                                                                                                                                                   | When current                                      |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `execution_id` | Id of this run. A sub-workflow sees its own id                                                                                                                          | Live, read on each access                         |
+| `workflow_id`  | Id of the workflow                                                                                                                                                      | Live                                              |
+| `url`          | Link to the execution page: `<FRONTEND_URL>/workflows/<workflow_id>/workflow-executions/<execution_id>`                                                                 | Live                                              |
+| `status`       | Current execution status: `In Progress`, `Not Started`, `Interrupted`, `Failed`, `Succeeded`, `Aborted` or `AUTHENTICATION_REQUIRED`. A running step sees `In Progress` | Live                                              |
+| `usage`        | Usage of the run so far. Absent when no usage could be read                                                                                                             | One snapshot per step, taken before the step runs |
+
+:::note
+`FRONTEND_URL` must point at the real UI, because the link uses the UI route of a workflow execution.
+:::
+
+### Usage
+
+The usage snapshot is taken once before a step starts. Every template of one step sees the same figures, and a later step sees newer ones. Usage that is not recorded is `null`, never `0`. `usage` is absent when nothing could be read, for example when no usage is recorded yet and no child has finished.
+
+| Field                                           | Meaning                                                                                                                                                                      |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `input_tokens`, `output_tokens`, `total_tokens` | Tokens of this execution plus finished child executions                                                                                                                      |
+| `llm_calls`, `tool_calls`                       | Calls of this execution plus finished children. A tool call counts when attempted                                                                                            |
+| `cost`                                          | Known cost in USD up to this step, including finished children. Read together with `cost_status`                                                                             |
+| `cost_status`                                   | `complete`, `pending` or `unavailable`                                                                                                                                       |
+| `known_cost`                                    | Same figure as `cost`, named for use next to `cost_note`                                                                                                                     |
+| `cost_note`                                     | Text only when `cost_status` is `unavailable`: `Full cost is unavailable.` or `Known spend: $<cost>. Full cost is unavailable.`. Otherwise `null`                            |
+| `models`                                        | List of `llm_model`, `input_tokens`, `output_tokens`, `calls`, `cost` and `cost_pending` for **this execution only**. It does not sum to the totals when children contribute |
+| `own`                                           | The same figures for this execution alone, or `null` when its usage is unknown                                                                                               |
+| `children`                                      | One line per finished direct child, oldest first: `execution_id`, `name`, token and call counts, `cost` and `cost_status`. Descendants of a child are rolled into its line   |
+| `children_complete`                             | `false` when a child lookup failed, a child finished without recorded usage, or the lineage was cyclic                                                                       |
+| `breakdown_partial`                             | `true` when children contribute, when `children_complete` is `false`, or when the stored model breakdown is partial                                                          |
+
+### Child Executions (Roll-Up)
+
+Totals include the usage of [sub-workflows](../subworkflows.md) once they have finished. Only finished children (`Succeeded`, `Failed` or `Aborted`) are counted. A running or interrupted child appears after it finishes. The `children` list shows one line per direct child, and the model breakdown of a child is not exposed.
+
+### Cost Status
+
+| `cost_status` | Meaning                                                                                                                                                                     |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `complete`    | Every call has a price                                                                                                                                                      |
+| `pending`     | At least one call has no price yet, because the price reaches the spend log after the call. `cost` is the known subtotal                                                    |
+| `unavailable` | The spend log cannot answer for some call, a part of the run is unknown, or the child list is incomplete. The total is never presented as complete; `cost_note` explains it |
+
+When several states apply across the execution and its children, the order of precedence is `pending`, then `unavailable`, then `complete`.
+
+- **Usage snapshot vs final record**: a figure read inside a running step is a snapshot of the cost up to that step, and a report saved by a step (for example a posted comment) stays a snapshot. A `pending` figure is not updated afterwards in the value the step sees. If the price settles, it is reflected in the execution record shown on the execution page. Some costs remain `unavailable`, and the execution record does not make them complete.
+- **Price source**: without LiteLLM, cost is a list-price figure from the local price table. With LiteLLM, it comes from the spend log. A missing price is never estimated.
+- **Settling before a step**: when the templates of a step reference `codemie_execution.usage` (or the whole `codemie_execution` object), the platform first asks the spend log for missing prices of the run and adds the figures it receives. The wait is bounded (30 seconds by default). When a price has still not arrived, the step continues with the known subtotal and `pending`. Steps that use only the identity fields trigger no such read. Dynamic content such as `current_task`, tool results, user input and context-store values sees the unsettled snapshot.
+
+### Name Collision
+
+If the user input of a run has a top-level `codemie_execution` key, that value is kept for the whole run and the metadata is unavailable under that name. A warning is written to the execution log and the run continues.
+
+### Example: GitLab Merge Request Comment
+
+A transform step builds the comment text with wording for each `cost_status`, and a `gitlab` tool step posts it to a merge request through the GitLab [create merge request note](https://docs.gitlab.com/api/notes/#create-a-merge-request-note) API (`POST /projects/:id/merge_requests/:merge_request_iid/notes`, required body field `body`).
+
+```yaml
+expose_codemie_execution: true
+tools:
+  - id: gitlab_comment
+    tool: gitlab
+custom_nodes:
+  - id: build_comment
+    custom_node_id: transform_node
+    config:
+      input_source: context_store
+      mappings:
+        - output_field: comment_body
+          type: template
+          template: |
+            CodeMie execution: {{ codemie_execution.url }}
+            {% if codemie_execution.usage %}Tokens: {{ codemie_execution.usage.total_tokens }}
+            LLM calls: {{ codemie_execution.usage.llm_calls }}
+            Tool calls: {{ codemie_execution.usage.tool_calls }}
+            {% if codemie_execution.usage.cost_status == 'pending' %}Cost: pending (snapshot); if the price settles, it is reflected in the execution record{% elif codemie_execution.usage.cost_status == 'unavailable' %}Cost: {{ codemie_execution.usage.cost_note }}{% else %}Cost: ${{ codemie_execution.usage.cost }}{% endif %}{% else %}Usage: not available yet, see the execution page{% endif %}
+states:
+  - id: build_comment
+    custom_node_id: build_comment
+    next:
+      state_id: post_comment
+  - id: post_comment
+    tool_id: gitlab_comment
+    tool_args:
+      query: '{"method": "POST", "url": "/api/v4/projects/123/merge_requests/45/notes", "method_arguments": {"body": {{ comment_body | tojson }}}}'
+    next:
+      state_id: end
+```
+
+Notes on the example:
+
+- `123` (project id) and `45` (merge request IID) are placeholders. They must be replaced with real values, or rendered from the context store in the same way as `comment_body`.
+- `query` is a JSON string, and the body is inserted with `| tojson`. A `query` written as a nested YAML mapping is passed to the tool unchanged, so `{{ ... }}` inside it is not rendered. Conditional text is therefore built in the transform step, where `template` mappings are rendered.
+- `codemie_execution.usage` can be absent, so the template checks it first and falls back to a short line.
+- Because the transform step references `codemie_execution.usage`, missing prices are read from the spend log first, so the comment more often shows a final figure. When a price has still not arrived, the comment shows `pending`. The comment is a snapshot: a price that settles later is reflected in the execution record, not in the posted comment. A cost that is `unavailable` stays unavailable, and the comment shows `cost_note`.
+- The call is a write (`POST`), so the host's tool-call confirmation rules apply. The `gitlab` tool adds the GitLab token itself.
+
 ---
