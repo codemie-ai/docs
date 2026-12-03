@@ -48,11 +48,19 @@ The blocks are described below.
 The `/llm/` route of the backend exists only with `LLM_PROXY_ENABLED`, and without the spend uploader the chat shows
 no turn cost.
 
-```yaml title="codemie-api/values-aws.yaml, extraEnv"
-- name: LLM_PROXY_ENABLED
-  value: 'true'
-- name: LITELLM_SPEND_UPLOADER_ENABLED
-  value: 'true'
+```yaml title="codemie-api/values-aws.yaml"
+extraEnv:
+  # ...
+  # highlight-start
+  - name: LLM_PROXY_ENABLED
+    value: "true"
+  # highlight-end
+  # ...
+  # highlight-start
+  - name: LITELLM_SPEND_UPLOADER_ENABLED
+    value: "true"
+  # highlight-end
+  # ...
 ```
 
 ### Agent Substrate Connection
@@ -60,29 +68,34 @@ no turn cost.
 The backend reaches the Agent Substrate API and `atenet-router` over mTLS, with the certificates from the projected
 volumes.
 
-```yaml title="codemie-api/values-aws.yaml, extraEnv"
-- name: CODEMINIONS_SANDBOX_PROVIDER
-  value: 'substrate'
-- name: CODEMINIONS_SUBSTRATE_ENDPOINT
-  value: 'api.ate-system.svc:443'
-- name: CODEMINIONS_SUBSTRATE_CA_PATH
-  value: '/run/substrate/servicedns/ca.crt'
-- name: CODEMINIONS_SUBSTRATE_BUNDLE_PATH
-  value: '/run/substrate/podidentity/credential-bundle.pem'
-- name: CODEMINIONS_SUBSTRATE_ATESPACE
-  value: 'codemie'
-- name: CODEMINIONS_SUBSTRATE_TEMPLATE
-  value: 'session-host'
-- name: CODEMINIONS_SUBSTRATE_VERSION
-  value: 'v1.0.1'
-- name: CODEMINIONS_ROUTER_BASE_URL
-  value: 'https://atenet-router.ate-system.svc:443'
-- name: CODEMINIONS_ROUTER_TLS_SERVER_NAME
-  value: 'atenet-router.ate-system.svc'
-- name: CODEMINIONS_ROUTER_CA_PATH
-  value: '/run/substrate/servicedns/ca.crt'
-- name: CODEMINIONS_ROUTER_BUNDLE_PATH
-  value: '/run/substrate/podidentity/credential-bundle.pem'
+```yaml title="codemie-api/values-aws.yaml"
+extraEnv:
+  # ...
+  # highlight-start
+  - name: CODEMINIONS_SANDBOX_PROVIDER
+    value: "substrate"
+  - name: CODEMINIONS_SUBSTRATE_ENDPOINT
+    value: "api.ate-system.svc:443"
+  - name: CODEMINIONS_SUBSTRATE_CA_PATH
+    value: "/run/substrate/servicedns/ca.crt"
+  - name: CODEMINIONS_SUBSTRATE_BUNDLE_PATH
+    value: "/run/substrate/podidentity/credential-bundle.pem"
+  - name: CODEMINIONS_SUBSTRATE_ATESPACE
+    value: "codemie"
+  - name: CODEMINIONS_SUBSTRATE_TEMPLATE
+    value: "session-host"
+  - name: CODEMINIONS_SUBSTRATE_VERSION
+    value: "v1.0.1"
+  - name: CODEMINIONS_ROUTER_BASE_URL
+    value: "https://atenet-router.ate-system.svc:443"
+  - name: CODEMINIONS_ROUTER_TLS_SERVER_NAME
+    value: "atenet-router.ate-system.svc"
+  - name: CODEMINIONS_ROUTER_CA_PATH
+    value: "/run/substrate/servicedns/ca.crt"
+  - name: CODEMINIONS_ROUTER_BUNDLE_PATH
+    value: "/run/substrate/podidentity/credential-bundle.pem"
+  # highlight-end
+  # ...
 ```
 
 - `CODEMINIONS_SUBSTRATE_ATESPACE` and `CODEMINIONS_SUBSTRATE_TEMPLATE` must match `metadata` of `actor-template.yaml`,
@@ -93,13 +106,18 @@ volumes.
 
 The addresses of the gateway listeners as the sandbox sees them. Without them a session does not start.
 
-```yaml title="codemie-api/values-aws.yaml, extraEnv"
-- name: CODEMINIONS_GATEWAY_BASE_URL
-  value: 'http://agentgateway-proxy.agentgateway-system.svc.cluster.local:8080'
-- name: CODEMINIONS_LLM_BASE_URL
-  value: 'http://agentgateway-proxy.agentgateway-system.svc.cluster.local:8081/llm'
-- name: CODEMINIONS_ALLOW_HTTP_EGRESS
-  value: 'true'
+```yaml title="codemie-api/values-aws.yaml"
+extraEnv:
+  # ...
+  # highlight-start
+  - name: CODEMINIONS_GATEWAY_BASE_URL
+    value: "http://agentgateway-proxy.agentgateway-system.svc.cluster.local:8080"
+  - name: CODEMINIONS_LLM_BASE_URL
+    value: "http://agentgateway-proxy.agentgateway-system.svc.cluster.local:8081/llm"
+  - name: CODEMINIONS_ALLOW_HTTP_EGRESS
+    value: "true"
+  # highlight-end
+  # ...
 ```
 
 - The ports must match the listeners of [Step 7](./integration-gateway.md#values).
@@ -111,17 +129,22 @@ The addresses of the gateway listeners as the sandbox sees them. Without them a 
 
 agentgateway calls the backend on its internal listener, port `8443`, over mTLS.
 
-```yaml title="codemie-api/values-aws.yaml, extraEnv"
-- name: INTEGRATION_GATEWAY_LISTENER_HOST
-  value: '0.0.0.0'
-- name: INTEGRATION_GATEWAY_LISTENER_PORT
-  value: '8443'
-- name: INTEGRATION_GATEWAY_TLS_BUNDLE_PATH
-  value: '/run/integration-gateway/bundle.pem'
-- name: INTEGRATION_GATEWAY_CLIENT_CA_PATH
-  value: '/run/integration-gateway/client-ca.crt'
-- name: INTEGRATION_GATEWAY_CALLER_ISSUERS
-  value: '[{"kind":"sandbox","issuer":"https://idp.ate-system.svc","jwks_uri":"https://idp.ate-system.svc/openid/v1/jwks"}]'
+```yaml title="codemie-api/values-aws.yaml"
+extraEnv:
+  # ...
+  # highlight-start
+  - name: INTEGRATION_GATEWAY_LISTENER_HOST
+    value: "0.0.0.0"
+  - name: INTEGRATION_GATEWAY_LISTENER_PORT
+    value: "8443"
+  - name: INTEGRATION_GATEWAY_TLS_BUNDLE_PATH
+    value: "/run/integration-gateway/bundle.pem"
+  - name: INTEGRATION_GATEWAY_CLIENT_CA_PATH
+    value: "/run/integration-gateway/client-ca.crt"
+  - name: INTEGRATION_GATEWAY_CALLER_ISSUERS
+    value: '[{"kind":"sandbox","issuer":"https://idp.ate-system.svc","jwks_uri":"https://idp.ate-system.svc/openid/v1/jwks"}]'
+  # highlight-end
+  # ...
 ```
 
 - Set all `INTEGRATION_GATEWAY_*` variables together: the listener does not start with a part of them.
@@ -131,21 +154,26 @@ agentgateway calls the backend on its internal listener, port `8443`, over mTLS.
 The Service of the listener is in `extraObjects`. Its name and port must match `codeminions.backend` of
 [Step 7](./integration-gateway.md#values).
 
-```yaml title="codemie-api/values-aws.yaml, extraObjects"
-- apiVersion: v1
-  kind: Service
-  metadata:
-    name: codemie-integration-gateway
-  spec:
-    type: ClusterIP
-    selector:
-      app.kubernetes.io/name: codemie
-      app.kubernetes.io/instance: codemie-api
-    ports:
-      - name: https
-        port: 8443
-        targetPort: 8443
-        protocol: TCP
+```yaml title="codemie-api/values-aws.yaml"
+extraObjects:
+  # ...
+  # highlight-start
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: codemie-integration-gateway
+    spec:
+      type: ClusterIP
+      selector:
+        app.kubernetes.io/name: codemie
+        app.kubernetes.io/instance: codemie-api
+      ports:
+        - name: https
+          port: 8443
+          targetPort: 8443
+          protocol: TCP
+  # highlight-end
+  # ...
 ```
 
 ### Trust Bundle
@@ -154,11 +182,16 @@ The backend downloads the public keys of the sandbox tokens from `https://idp.at
 signed by the Agent Substrate CA, so the backend trusts a joined file: the public roots plus that CA, from ConfigMap
 `codemie-trust-bundle`.
 
-```yaml title="codemie-api/values-aws.yaml, extraEnv"
-- name: SSL_CERT_FILE
-  value: '/run/trust/ca-bundle.pem'
-- name: REQUESTS_CA_BUNDLE
-  value: '/run/trust/ca-bundle.pem'
+```yaml title="codemie-api/values-aws.yaml"
+extraEnv:
+  # ...
+  # highlight-start
+  - name: SSL_CERT_FILE
+    value: "/run/trust/ca-bundle.pem"
+  - name: REQUESTS_CA_BUNDLE
+    value: "/run/trust/ca-bundle.pem"
+  # highlight-end
+  # ...
 ```
 
 The file replaces the trust of every outbound HTTPS call of the backend.
@@ -179,29 +212,53 @@ The file replaces the trust of every outbound HTTPS call of the backend.
 The first two are projected volumes: kubelet writes the certificates there and renews them. The backend pod does not
 start while a volume source is missing.
 
-```yaml title="codemie-api/values-aws.yaml, extraVolumes"
-- name: substrate-podidentity
-  projected:
-    sources:
-      - podCertificate:
-          signerName: podidentity.podcert.ate.dev/identity
-          keyType: ECDSAP256
-          credentialBundlePath: credential-bundle.pem
-- name: substrate-servicedns
-  projected:
-    sources:
-      - clusterTrustBundle:
-          signerName: servicedns.podcert.ate.dev/identity
-          labelSelector:
-            matchLabels:
-              podcert.ate.dev/canarying: live
-          path: ca.crt
-- name: integration-gateway-listener
-  secret:
-    secretName: codemie-integration-gateway-listener
-- name: codemie-trust-bundle
-  configMap:
-    name: codemie-trust-bundle
+```yaml title="codemie-api/values-aws.yaml"
+extraVolumeMounts: |
+  - name: codemie-custom-customer-config
+    mountPath: /app/config/customer
+  # highlight-start
+  - name: substrate-podidentity
+    mountPath: /run/substrate/podidentity
+    readOnly: true
+  - name: substrate-servicedns
+    mountPath: /run/substrate/servicedns
+    readOnly: true
+  - name: integration-gateway-listener
+    mountPath: /run/integration-gateway
+    readOnly: true
+  - name: codemie-trust-bundle
+    mountPath: /run/trust
+    readOnly: true
+  # highlight-end
+
+extraVolumes: |
+  - name: codemie-custom-customer-config
+    configMap:
+      name: codemie-custom-customer-config
+  # highlight-start
+  - name: substrate-podidentity
+    projected:
+      sources:
+        - podCertificate:
+            signerName: podidentity.podcert.ate.dev/identity
+            keyType: ECDSAP256
+            credentialBundlePath: credential-bundle.pem
+  - name: substrate-servicedns
+    projected:
+      sources:
+        - clusterTrustBundle:
+            signerName: servicedns.podcert.ate.dev/identity
+            labelSelector:
+              matchLabels:
+                podcert.ate.dev/canarying: live
+            path: ca.crt
+  - name: integration-gateway-listener
+    secret:
+      secretName: codemie-integration-gateway-listener
+  - name: codemie-trust-bundle
+    configMap:
+      name: codemie-trust-bundle
+  # highlight-end
 ```
 
 ## Deploy
