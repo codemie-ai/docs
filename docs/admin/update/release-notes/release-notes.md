@@ -54,9 +54,7 @@ No third-party component updates in this release.
 
 2. **Settings removed** — `CODE_EXECUTOR_SESSION_TIMEOUT`, `CODE_EXECUTOR_KEEP_TEMPLATE`, and `CODE_EXECUTOR_SKIP_ENVIRONMENT_SETUP` have no effect any more. `CODE_EXECUTOR_MAX_POD_POOL_SIZE` now limits concurrent Jobs per replica.
 
-3. **Cleanup and metrics** — delete the leftover pooled pods, and note that the `sandbox_mode` metrics label always reports `sandbox-jobs`.
-
-For the cleanup command, requirements, and details, see [Code Executor Configuration](../../configuration/codemie/code-executor-configuration.md#sandbox-mode).
+For the requirements, the cleanup of leftover pooled pods, and other details, see [Code Executor Configuration](../../configuration/codemie/code-executor-configuration.md#sandbox-mode).
 
 </details>
 
