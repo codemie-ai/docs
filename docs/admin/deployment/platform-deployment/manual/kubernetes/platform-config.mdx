@@ -9,6 +9,7 @@ pagination_next: admin/deployment/platform-deployment/manual/kubernetes/plugin-e
 
 import PlatformConfigOverview from '../../../common/deployment/components-deployment/manual-deployment/platform-config/_platform-config-overview.mdx';
 import PlatformConfigKeycloak from '../../../common/deployment/components-deployment/manual-deployment/platform-config/_platform-config-keycloak.mdx';
+import PlatformConfigEnvoy from '../../../common/deployment/components-deployment/manual-deployment/platform-config/_platform-config-envoy.mdx';
 import PlatformConfigInstall from '../../../common/deployment/components-deployment/manual-deployment/platform-config/_platform-config-install.mdx';
 
 <PlatformConfigOverview />
@@ -19,5 +20,7 @@ Each sub-component below can be enabled or disabled by changing respective value
 Disabling sub-component means removing it from installation - all resources created by it will be removed.
 
 <PlatformConfigKeycloak />
+
+<PlatformConfigEnvoy />
 
 <PlatformConfigInstall />
