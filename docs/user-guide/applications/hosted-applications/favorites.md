@@ -39,7 +39,7 @@ Select the **Favorites** tab on the **Applications** page. The tab is the last h
 
 Applications are listed with the most recently updated first. Each card works as it does on the other tabs: select it to open the application, or use the card menu (**⋮**) for the actions allowed for the current user.
 
-Favorite hosted applications are also listed on the **Favorites** page in the main menu, in the **Hosted apps** section, together with favorite assistants, skills, and workflows. See [Favorites](../../assistants/favorites.md).
+Favorite hosted applications are also listed on the **Favorites** page in the main menu, in the **Hosted apps** section, together with favorite assistants, skills, and workflows. The **Favorites** page is available when the administrator enables it (`features:favoritesPage`). See [Customer Feature Configuration](../../../admin/configuration/codemie/customer-feature-configuration.md). See [Favorites](../../assistants/favorites.md).
 
 ### Search and Filters
 

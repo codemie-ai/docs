@@ -239,7 +239,7 @@ All workflow executions are saved in the execution history. Switch between past 
 
 ## Marking Workflows as Favorites
 
-Any workflow can be marked as a favorite for quick access. Click the star icon (**Add to favorites**) on a workflow card to save it. All favorite workflows are listed under **Favorites** in the workflow categories on the left. To remove a workflow from favorites, click the filled star and confirm with **Remove**.
+Any workflow can be marked as a favorite for quick access. Click the star icon (**Add to favorites**) on a workflow card to save it. All favorite workflows are listed under **Favorites** in the workflow categories on the left. To remove a workflow from favorites, click the filled star and confirm with **Remove**. Hosted applications can be starred as well. See [Favorite Hosted Applications](../applications/hosted-applications/favorites.md).
 
 See [Favorites](../assistants/favorites.md) for full details.
 
