@@ -82,7 +82,7 @@ This guide provides a complete workflow for installing CodeMinions. The process 
    snapshot.
 7. **[Integration Gateway](./integration-gateway.md)**: integration gateway certificates, agentgateway proxy and
    routes.
-8. **[CodeMie API](./codemie-api.md)**: CodeMinions settings, trust bundle and deploy of the backend.
+8. **[CodeMie API](./codemie-api.md)**: CodeMinions settings and deploy of the backend.
 9. **[Enable and Verify](./enable-and-verify.md)**: switch on CodeMinions, enable a project and run the first session.
 
 Each step lists what it deploys, the values to set, the deployment with the script or by hand, and a check.

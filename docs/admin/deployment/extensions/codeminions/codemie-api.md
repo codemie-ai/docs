@@ -3,7 +3,7 @@ id: codemie-api
 sidebar_label: CodeMie API
 sidebar_position: 8
 title: Step 8 - CodeMie API
-description: CodeMinions settings, trust bundle and deploy of the CodeMie backend
+description: CodeMinions settings and deploy of the CodeMie backend
 pagination_prev: admin/deployment/extensions/codeminions/integration-gateway
 pagination_next: admin/deployment/extensions/codeminions/enable-and-verify
 ---
@@ -20,10 +20,9 @@ This step connects the CodeMie backend to Agent Substrate and agentgateway. Code
 
 <div className="table-nowrap-1">
 
-| Part                             | Contents                                                                                                                                           |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ConfigMap `codemie-trust-bundle` | <ul><li>Public roots of the backend plus the Agent Substrate CA of the services</li></ul>                                                          |
-| Release `codemie-api`            | <ul><li>The backend with the CodeMinions settings</li><li>Its internal listener on port `8443` and Service `codemie-integration-gateway`</li></ul> |
+| Part                  | Contents                                                                                                                                           |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Release `codemie-api` | <ul><li>The backend with the CodeMinions settings</li><li>Its internal listener on port `8443` and Service `codemie-integration-gateway`</li></ul> |
 
 </div>
 
@@ -36,9 +35,9 @@ deployment script.
 
 `codemie-api/values-aws.yaml` holds the CodeMinions settings of the backend:
 
-- in `extraEnv`: the `CODEMINIONS_*` and `INTEGRATION_GATEWAY_*` variables, `SSL_CERT_FILE` and `REQUESTS_CA_BUNDLE`;
-- in `extraVolumeMounts` and `extraVolumes`: `substrate-podidentity`, `substrate-servicedns`,
-  `integration-gateway-listener` and `codemie-trust-bundle`.
+- in `extraEnv`: the `CODEMINIONS_*` and `INTEGRATION_GATEWAY_*` variables;
+- in `extraVolumeMounts` and `extraVolumes`: `substrate-podidentity`, `substrate-servicedns` and
+  `integration-gateway-listener`.
 
 The blocks are described below.
 
@@ -210,6 +209,8 @@ extraEnv:
     value: "/run/integration-gateway/client-ca.crt"
   - name: INTEGRATION_GATEWAY_CALLER_ISSUERS
     value: '[{"kind":"sandbox","issuer":"https://idp.ate-system.svc","jwks_uri":"https://idp.ate-system.svc/openid/v1/jwks"}]'
+  - name: INTEGRATION_GATEWAY_CALLER_CA_PATH
+    value: "/run/substrate/servicedns/ca.crt"
   # highlight-end
   # ...
 ```
@@ -223,12 +224,18 @@ extraEnv:
 | `INTEGRATION_GATEWAY_TLS_BUNDLE_PATH` | `""`    | `/run/integration-gateway/bundle.pem`               |
 | `INTEGRATION_GATEWAY_CLIENT_CA_PATH`  | `""`    | `/run/integration-gateway/client-ca.crt`            |
 | `INTEGRATION_GATEWAY_CALLER_ISSUERS`  | `""`    | Issuer `https://idp.ate-system.svc`, kind `sandbox` |
+| `INTEGRATION_GATEWAY_CALLER_CA_PATH`  | `""`    | `/run/substrate/servicedns/ca.crt`                  |
 
 </div>
 
 - Set all `INTEGRATION_GATEWAY_*` variables together: the listener does not start with a part of them.
 - `INTEGRATION_GATEWAY_CALLER_ISSUERS`: the issuer of the sandbox tokens, `ate-idp-server`. It must not overlap
   `JWKS_TRUSTED_ISSUERS`.
+- `INTEGRATION_GATEWAY_CALLER_CA_PATH`: the CA the backend trusts when it downloads the public keys of the sandbox
+  tokens from `https://idp.ate-system.svc`. Its certificate is signed by the Agent Substrate CA, the same file as
+  `CODEMINIONS_SUBSTRATE_CA_PATH`. The CA replaces the public roots for these downloads only; other outbound HTTPS
+  calls of the backend keep the public roots. The backend reads the file once at start: a missing or invalid file
+  keeps the listener stopped.
 
 The Service of the listener is in `extraObjects`. Its name and port must match `codeminions.backend` of
 [Step 7](./integration-gateway.md#values).
@@ -255,35 +262,6 @@ extraObjects:
   # ...
 ```
 
-### Trust Bundle
-
-The backend downloads the public keys of the sandbox tokens from `https://idp.ate-system.svc`. Its certificate is
-signed by the Agent Substrate CA, so the backend trusts a joined file: the public roots plus that CA, from ConfigMap
-`codemie-trust-bundle`.
-
-```yaml title="codemie-api/values-aws.yaml"
-extraEnv:
-  # ...
-  # highlight-start
-  - name: SSL_CERT_FILE
-    value: "/run/trust/ca-bundle.pem"
-  - name: REQUESTS_CA_BUNDLE
-    value: "/run/trust/ca-bundle.pem"
-  # highlight-end
-  # ...
-```
-
-<div className="table-nowrap-1">
-
-| Variable             | Default                 | Value                      |
-| -------------------- | ----------------------- | -------------------------- |
-| `SSL_CERT_FILE`      | Unset: the public roots | `/run/trust/ca-bundle.pem` |
-| `REQUESTS_CA_BUNDLE` | Unset: the public roots | `/run/trust/ca-bundle.pem` |
-
-</div>
-
-The file replaces the trust of every outbound HTTPS call of the backend.
-
 ### Volumes
 
 <div className="table-nowrap-2">
@@ -293,7 +271,6 @@ The file replaces the trust of every outbound HTTPS call of the backend.
 | `substrate-podidentity`        | `/run/substrate/podidentity` | <ul><li>Client certificate of the backend pod, issued by Agent Substrate</li></ul>                              |
 | `substrate-servicedns`         | `/run/substrate/servicedns`  | <ul><li>CA of the `ate-api-server`, `atenet-router` and `ate-idp-server` certificates</li></ul>                 |
 | `integration-gateway-listener` | `/run/integration-gateway`   | <ul><li>Server certificate of the internal listener</li><li>CA of the agentgateway client certificate</li></ul> |
-| `codemie-trust-bundle`         | `/run/trust`                 | <ul><li>Public roots plus the Agent Substrate CA</li></ul>                                                      |
 
 </div>
 
@@ -313,9 +290,6 @@ extraVolumeMounts: |
     readOnly: true
   - name: integration-gateway-listener
     mountPath: /run/integration-gateway
-    readOnly: true
-  - name: codemie-trust-bundle
-    mountPath: /run/trust
     readOnly: true
   # highlight-end
 
@@ -343,70 +317,44 @@ extraVolumes: |
   - name: integration-gateway-listener
     secret:
       secretName: codemie-integration-gateway-listener
-  - name: codemie-trust-bundle
-    configMap:
-      name: codemie-trust-bundle
   # highlight-end
 ```
 
 ## Deploy
 
-Run the commands from the root of the `codemie-helm-charts` repository.
+Deploy the backend from the root of the `codemie-helm-charts` repository:
 
-1. Build the trust bundle from the public roots of the running backend (`certifi`) and the Agent Substrate CA. The
-   deployment script does not build it.
-
-   ```bash
-   {
-     kubectl -n codemie exec deployment/codemie -- \
-       sh -c 'cat "$(poetry run python -c "import certifi; print(certifi.where())")"'
-     echo
-     kubectl get clustertrustbundles -l podcert.ate.dev/canarying=live \
-       -o jsonpath='{range .items[?(@.spec.signerName=="servicedns.podcert.ate.dev/identity")]}{.spec.trustBundle}{"\n"}{end}'
-   } > ca-bundle.pem
-
-   grep -c 'BEGIN CERTIFICATE' ca-bundle.pem
-   kubectl -n codemie create configmap codemie-trust-bundle --from-file=ca-bundle.pem
-   ```
-
-   The count must be well above 100: the public roots plus the Agent Substrate CA. A file without the public roots
-   breaks every outbound HTTPS call of the backend.
-
-2. Deploy the backend:
-
-   <Tabs>
-   <TabItem value="script" label="Script" default>
-
-   ```bash
-   bash helm-charts.sh --cloud aws --version x.y.z --mode update
-   ```
-
-   </TabItem>
-   <TabItem value="manual" label="Manual">
-
-   ```bash
-   set -a; source deployment_outputs.env; set +a
-   HELM_CHART_REGISTRY=$(sed -n 's/^HELM_CHART_REGISTRY="\(.*\)"$/\1/p' helm-charts.sh)
-
-   helm upgrade --install codemie-api "$HELM_CHART_REGISTRY/codemie" \
-     --version x.y.z \
-     --namespace codemie \
-     --values codemie-api/values-aws.yaml \
-     --set "serviceAccount.annotations.eks\.amazonaws\.com/role-arn=${EKS_AWS_ROLE_ARN}" \
-     --wait --timeout 600s
-   ```
-
-   </TabItem>
-   </Tabs>
-
-:::info Rebuild the trust bundle
-
-Build the trust bundle again after the Agent Substrate CA is replaced and after a backend upgrade that changes
-`certifi`. Replace the ConfigMap and restart the backend:
+<Tabs>
+<TabItem value="script" label="Script" default>
 
 ```bash
-kubectl -n codemie create configmap codemie-trust-bundle --from-file=ca-bundle.pem \
-  --dry-run=client -o yaml | kubectl apply -f -
+bash helm-charts.sh --cloud aws --version x.y.z --mode update
+```
+
+</TabItem>
+<TabItem value="manual" label="Manual">
+
+```bash
+set -a; source deployment_outputs.env; set +a
+HELM_CHART_REGISTRY=$(sed -n 's/^HELM_CHART_REGISTRY="\(.*\)"$/\1/p' helm-charts.sh)
+
+helm upgrade --install codemie-api "$HELM_CHART_REGISTRY/codemie" \
+  --version x.y.z \
+  --namespace codemie \
+  --values codemie-api/values-aws.yaml \
+  --set "serviceAccount.annotations.eks\.amazonaws\.com/role-arn=${EKS_AWS_ROLE_ARN}" \
+  --wait --timeout 600s
+```
+
+</TabItem>
+</Tabs>
+
+:::info Agent Substrate CA replaced
+
+The backend reads `INTEGRATION_GATEWAY_CALLER_CA_PATH` once at start. After the Agent Substrate CA is replaced,
+restart the backend:
+
+```bash
 kubectl -n codemie rollout restart deployment/codemie
 ```
 
