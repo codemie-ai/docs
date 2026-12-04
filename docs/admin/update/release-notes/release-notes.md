@@ -51,7 +51,7 @@ No third-party component updates in this release.
    :::warning Check the Jobs requirements before upgrading
    Environments that ran in `sandbox-shared` mode and have the Code Executor enabled (`CODE_EXECUTOR_ENABLED=true`) need the RBAC permissions for Jobs. Without them, executions fail at once with an "environment unavailable" error.
 
-   If `CODE_EXECUTOR_RUNTIME_CLASS_NAME` names a RuntimeClass (`gvisor` by default, recommended), it must also exist in the cluster. Otherwise the pod cannot start and each execution fails with a timeout after about 90 seconds. An empty value or `none` omits the RuntimeClass (not recommended for production).
+   `CODE_EXECUTOR_RUNTIME_CLASS_NAME` defaults to `gvisor` (recommended), and that RuntimeClass must exist in the cluster. Otherwise the pod cannot start and each execution fails with a timeout after about 90 seconds. An empty value or `none` omits the RuntimeClass (not recommended for production).
    :::
 
 2. **Settings removed** — `CODE_EXECUTOR_SESSION_TIMEOUT`, `CODE_EXECUTOR_KEEP_TEMPLATE`, and `CODE_EXECUTOR_SKIP_ENVIRONMENT_SETUP` have no effect any more. `CODE_EXECUTOR_MAX_POD_POOL_SIZE` now limits concurrent Jobs per replica.
