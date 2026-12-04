@@ -1942,8 +1942,6 @@ The EU deployment has `order: 1` and the global deployment has `order: 2`. LiteL
 
 #### Gemini 4 Neon
 
-The EU deployment has `order: 1` and the global deployment has `order: 2`. LiteLLM sends requests to the EU endpoint first and falls back to the global endpoint only when the EU deployment is unavailable.
-
 <details>
 <summary><strong>Gemini 4 Neon</strong></summary>
 
