@@ -5,11 +5,13 @@ This guide covers the installation of platform-wide configuration specifically d
 The Platform Configuration layer consists of the following components:
 
 - **Keycloak Config** - Keycloak Operator resources for CodeMie-specific Keycloak configuration
+- **Envoy Config** (optional) - Envoy Gateway security and extension policies for CodeMie
 
 The Platform Configuration layer depends on the following components:
 
 - **Keycloak Operator** - Kubernetes operator for managing Keycloak lifecycle
 - **Keycloak** - Identity and access management (IAM) system providing authentication, authorization, and user management
+- **Envoy Gateway** (optional, required by Envoy Config) - Gateway API controller
 
 :::info Installation Order
 Components must be installed in the order they are listed. Components may also depend on each other, so disabling one component can require disabling another one.

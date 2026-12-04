@@ -1,0 +1,126 @@
+### envoy-config
+
+Envoy Gateway configuration for CodeMie. The sub-component is disabled by default and is required only when the optional [Envoy Gateway](../../../../../platform-deployment/manual/kubernetes/k8s-components.mdx#envoy-gateway-installation-optional) is installed.
+
+The sub-component creates the following resources:
+
+| Resource               | Source value                     | Description                                                                                                                         |
+| ---------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `SecurityPolicy`       | `envoy-config.securityPolicies`  | OIDC authentication through Keycloak, optional JWT validation for requests with the `Authorization` header, and authorization rules |
+| `ReferenceGrant`       | `envoy-config.securityPolicies`  | Created only when the OIDC client secret is located in a different namespace than the `SecurityPolicy`                              |
+| `EnvoyExtensionPolicy` | `envoy-config.extensionPolicies` | Lua filters applied to the routes. The default policy copies the bearer token to the `x-auth-request-access-token` header           |
+
+:::info Policies are attached by label
+Neither policy type is attached to routes directly. Both select `HTTPRoute` resources in all namespaces by label: `gateway.envoyproxy.io/security-policy: <policy-name>` and `gateway.envoyproxy.io/extension-policy: <policy-name>`. The CodeMie API and UI charts set these labels on their routes to `codemie-oidc` and `rewrite-authorization-header`, so the policy names must not be changed without changing the route settings of those charts.
+:::
+
+:::warning Dependencies
+The `SecurityPolicy` and `EnvoyExtensionPolicy` resources are provided by Envoy Gateway. Install [Envoy Gateway](../../../../../platform-deployment/manual/kubernetes/k8s-components.mdx#envoy-gateway-installation-optional) and [Keycloak](../../../../../platform-deployment/manual/kubernetes/security-and-identity.mdx) before installing the chart with `envoy-config.enabled: true`. The OIDC provider and the JWKS endpoint of the default configuration refer to the `codemie-prod` Keycloak realm, which is created by `keycloak-config`.
+:::
+
+The default configuration:
+
+```yaml
+envoy-config:
+  # -- Flag to enable envoy-config sub-component. Disabled by default
+  enabled: true
+
+  securityPolicies:
+    - name: codemie-oidc
+      # -- Namespace where the SecurityPolicy is created
+      namespace: security
+      # -- Whether to create the SecurityPolicy
+      create: true
+
+      oidc:
+        provider:
+          # -- Keycloak realm issuer URL
+          issuer: https://keycloak.%%DOMAIN%%/auth/realms/codemie-prod
+        # -- Callback URL of the OIDC client
+        redirectUrl: https://codemie.%%DOMAIN%%/oauth2/callback
+        logoutPath: /code-assistant-api/v1/user/log_out
+        # -- Kubernetes secret with the "client-id" and "client-secret" keys
+        secret:
+          name: oidc-client
+
+      # -- Allow authorized requests with the "Authorization" header
+      jwt:
+        enabled: true
+        failOpen: true
+        provider:
+          name: codemie-keycloak
+          issuer: https://keycloak.%%DOMAIN%%/auth/realms/codemie-prod
+          audiences: ['codemie', 'account']
+          remoteJWKS:
+            uri: https://keycloak.%%DOMAIN%%/auth/realms/codemie-prod/protocol/openid-connect/certs
+
+      # -- Extended validation of JWT
+      authorization:
+        rules:
+          - name: codemie-backend
+            action: Allow
+            operation:
+              path:
+                type: PathPrefix
+                value: /
+            principal:
+              jwt:
+                provider: codemie-keycloak
+                scopes: [codemie, profile, email]
+                claims:
+                  - name: realm_access.roles
+                    valueType: StringArray
+                    values: [developer, admin]
+
+  extensionPolicies:
+    - name: rewrite-authorization-header
+      create: true
+      lua:
+        - type: Inline
+          inline: |
+            function envoy_on_request(request_handle)
+              local auth = request_handle:headers():get("authorization")
+              if auth and string.sub(auth, 1, 7) == "Bearer " then
+                request_handle:headers():add(
+                  "x-auth-request-access-token",
+                  string.sub(auth, 8)
+                )
+              end
+            end
+```
+
+The `values-<cloud-provider>.yaml` file contains this block with `enabled: false`. Set `enabled: true` and replace `%%DOMAIN%%` with the platform domain name.
+
+#### Security policies
+
+Each item of `envoy-config.securityPolicies` creates one `SecurityPolicy`.
+
+| Value                                 | Default            | Description                                                                                                                                                |
+| ------------------------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`                                | —                  | Name of the policy. The same name is used in the `gateway.envoyproxy.io/security-policy` label of the routes                                               |
+| `namespace`                           | `security`         | Namespace where the policy is created                                                                                                                      |
+| `create`                              | `false`            | Whether the policy is created. A policy with `create: false` is skipped                                                                                    |
+| `oidc.provider.issuer`                | —                  | Issuer URL of the Keycloak realm                                                                                                                           |
+| `oidc.provider.authorizationEndpoint` | —                  | Custom authorization endpoint. Set only if it differs from the endpoint in `{issuer}/.well-known/openid-configuration`                                     |
+| `oidc.provider.tokenEndpoint`         | —                  | Custom token endpoint. Set only if it differs from the endpoint in `{issuer}/.well-known/openid-configuration`                                             |
+| `oidc.redirectUrl`                    | —                  | Callback URL registered for the Keycloak client                                                                                                            |
+| `oidc.logoutPath`                     | —                  | Path that terminates the user session                                                                                                                      |
+| `oidc.cookieDomain`                   | `""`               | Domain for the ID and access token cookies. When set, the cookies are valid for the domain and all subdomains                                              |
+| `oidc.secret.name`                    | —                  | Name of the Kubernetes secret that contains the `client-id` and `client-secret` keys                                                                       |
+| `oidc.secret.namespace`               | policy `namespace` | Namespace of the secret. If it differs from the policy namespace, a `ReferenceGrant` is created in the secret namespace                                    |
+| `jwt.enabled`                         | `false`            | Enables validation of the bearer tokens sent in the `Authorization` header, for example for device authentication. Also turns on the `authorization` rules |
+| `jwt.failOpen`                        | `true`             | Lets a request continue to OIDC authentication when its JWT is missing or invalid. Takes precedence over `jwt.optional`                                    |
+| `jwt.optional`                        | `false`            | Accepts requests without a JWT. Used only when `jwt.failOpen` is not set                                                                                   |
+| `jwt.provider`                        | —                  | JWT provider: `name`, `issuer`, `audiences` and `remoteJWKS.uri` for signature validation                                                                  |
+| `authorization.defaultAction`         | `Deny`             | Action for requests that match none of the rules                                                                                                           |
+| `authorization.rules`                 | `[]`               | List of rules. Evaluation stops at the first rule that evaluates to `Allow`                                                                                |
+
+:::note
+The `authorization` section is rendered only when `jwt.enabled` is `true`. With the default `defaultAction: Deny`, a request is allowed only if the JWT matches a rule. The default `codemie-backend` rule requires a token issued by the `codemie-keycloak` provider with the `codemie`, `profile` and `email` scopes and the `developer` or `admin` realm role.
+:::
+
+#### Extension policies
+
+Each item of `envoy-config.extensionPolicies` with `create: true` creates one `EnvoyExtensionPolicy` in the namespace of the Helm release. The policy attaches to routes with the `gateway.envoyproxy.io/extension-policy: <name>` label. The `lua`, `wasm`, `extProc`, `dynamicModule`, `backends` and `mergeType` fields are passed to the resource as is. For the field reference, see the [EnvoyExtensionPolicy API](https://gateway.envoyproxy.io/docs/api/extension_types/#envoyextensionpolicy).
+
+The default `rewrite-authorization-header` policy copies the token from the `Authorization: Bearer <token>` request header to the `x-auth-request-access-token` header.

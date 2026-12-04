@@ -9,6 +9,7 @@ pagination_next: admin/deployment/platform-deployment/manual/kubernetes/data-lay
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
+import CodeBlock from '@theme/CodeBlock';
 import StorageIngressOverview from '../../../common/deployment/components-deployment/manual-deployment/k8s/_storage-ingress-overview.mdx';
 import StorageIngressNginx from '../../../common/deployment/components-deployment/manual-deployment/k8s/_storage-ingress-nginx.mdx';
 import StorageClassInstallation from '../../../common/deployment/components-deployment/manual-deployment/k8s/_storage-class-installation.mdx';
@@ -111,5 +112,76 @@ For **public clusters**, refer to the [Automated Deployment DNS guide](../../aut
 </Tabs>
 
 <StorageClassInstallation />
+
+## Envoy Gateway Installation (Optional)
+
+Envoy Gateway is an optional Gateway API controller. The `envoy-gateway` Helm chart installs the controller and creates the cluster-level Gateway API resources used by CodeMie components. The chart is installed next to the Nginx Ingress Controller and does not replace it.
+
+:::info When to Skip
+Skip this section for installations that use only the Nginx Ingress Controller.
+:::
+
+:::warning Enable `envoy-config` in codemie-platform-config
+The `envoy-config` sub-component of the `codemie-platform-config` chart is disabled by default (`envoy-config.enabled: false`). It creates the Envoy Gateway security policies (OIDC and JWT authentication) and extension policies for CodeMie. When Envoy Gateway is installed, set `envoy-config.enabled: true` in `codemie-platform-config/values-<cloud-provider>.yaml` and review the `%%DOMAIN%%` and OIDC client settings in that section before the [Platform Configuration](./platform-config.mdx) step. Without it, the Gateway is installed but the CodeMie routes are not protected by these policies.
+:::
+
+### Step 1: Review Values
+
+The `envoy-gateway/values-<cloud>.yaml` file defines the proxy service and the default Gateway. Currently, `envoy-gateway/values-aws.yaml` is the only values file provided in the chart.
+
+| Value                             | Default         | Description                                                                |
+| --------------------------------- | --------------- | -------------------------------------------------------------------------- |
+| `envoyProxy.serviceType`          | `NodePort`      | Type of the Envoy proxy service: `ClusterIP`, `LoadBalancer` or `NodePort` |
+| `envoyProxy.logLevel.default`     | `warn`          | Envoy proxy log level                                                      |
+| `envoyProxy.nodePort.http`        | `31080`         | Node port for the HTTP listener (service port 443)                         |
+| `envoyProxy.nodePort.nats.tcp`    | `31422`         | Node port for the NATS TCP listener (service port 4222)                    |
+| `envoyGateway.className`          | `envoy`         | Name of the `GatewayClass`                                                 |
+| `envoyGateway.name`               | `codemie`       | Name of the `Gateway`                                                      |
+| `envoyGateway.allowRoutesFrom`    | see values file | Namespaces allowed to attach `HTTPRoute` resources to the Gateway          |
+| `envoyGateway.allowTCPRoutesFrom` | `codemie`       | Namespaces allowed to attach `TCPRoute` resources to the Gateway           |
+
+If `envoyProxy.serviceType` is set to `LoadBalancer`, set `envoyProxy.loadBalancerClass` as well.
+
+### Step 2: Create Envoy Gateway Namespace
+
+```bash
+kubectl create namespace envoy-gateway-system
+```
+
+### Step 3: Install Envoy Gateway Helm Chart
+
+Deploy the chart using the values file for the cloud provider:
+
+<CodeBlock language="bash">
+{`helm upgrade --install envoy-gateway envoy-gateway/. \\
+  -n envoy-gateway-system \\
+  --values envoy-gateway/values-<cloud>.yaml \\
+  --wait \\
+  --timeout 900s \\
+  --dependency-update`}
+</CodeBlock>
+
+:::warning
+Do not interrupt the process.
+:::
+
+### Step 4: Verify Envoy Gateway Deployment
+
+```bash
+# Controller pod is running
+kubectl get pods -n envoy-gateway-system
+
+# GatewayClass is accepted
+kubectl get gatewayclass envoy
+
+# Gateway is programmed
+kubectl get gateway codemie -n envoy-gateway-system
+```
+
+Expected output:
+
+- Controller pod is in `Running` state
+- `GatewayClass` `envoy` has `ACCEPTED` set to `True`
+- `Gateway` `codemie` has `PROGRAMMED` set to `True`
 
 <StorageIngressValidation />
