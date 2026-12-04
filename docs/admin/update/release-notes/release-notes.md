@@ -46,10 +46,10 @@ No third-party component updates in this release.
 
 <h4>Code Executor</h4>
 
-1. **`sandbox-shared` mode removed** — the Code Executor now runs only in `sandbox-jobs` mode (one Kubernetes Job per execution). A leftover `CODE_EXECUTOR_SANDBOX_MODE=sandbox-shared` runs as `sandbox-jobs` and logs a warning, so remove it.
+1. **`sandbox-shared` mode removed** — the Code Executor now runs only in `sandbox-jobs` mode (one Kubernetes Job per execution). The shared mode has been deprecated since [2.55.0](#v2-55-0), where `sandbox-jobs` became the default. A leftover `CODE_EXECUTOR_SANDBOX_MODE=sandbox-shared` runs as `sandbox-jobs` and logs a warning, so remove it.
 
    :::warning Check the Jobs requirements before upgrading
-   Environments that ran in `sandbox-shared` mode need the RBAC permissions for Jobs and the `gvisor` RuntimeClass. Without them, every execution fails with an "environment unavailable" error after about 90 seconds.
+   Environments that ran in `sandbox-shared` mode and have the Code Executor enabled (`CODE_EXECUTOR_ENABLED=true`) need the RBAC permissions for Jobs and the `gvisor` RuntimeClass. Without them, every execution fails with an "environment unavailable" error after about 90 seconds.
    :::
 
 2. **Settings removed** — `CODE_EXECUTOR_SESSION_TIMEOUT`, `CODE_EXECUTOR_KEEP_TEMPLATE`, and `CODE_EXECUTOR_SKIP_ENVIRONMENT_SETUP` have no effect any more. `CODE_EXECUTOR_MAX_POD_POOL_SIZE` now limits concurrent Jobs per replica.
