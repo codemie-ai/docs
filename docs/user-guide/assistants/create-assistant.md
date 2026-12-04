@@ -283,6 +283,33 @@ moved to another model through the API), the platform lowers the effort to the h
 model supports instead of failing the request.
 :::
 
+## Reasoning Replay
+
+Reasoning models can return their reasoning together with a tool call. CodeMie stores it and, by default, sends it back to the same model on the next request in the tool loop and when you reopen the conversation, so the model continues from its own earlier reasoning. The **reasoning replay** setting lets you turn this off for one assistant, for example to compare answer quality or token usage with and without it.
+
+The setting is available through the API and the SDK only; the assistant form has no control for it. Add it to the request when you create or update an assistant:
+
+```json
+{
+  "name": "My assistant",
+  "reasoning_replay_enabled": false
+}
+```
+
+| Value            | Behavior                                                                                        |
+| ---------------- | ----------------------------------------------------------------------------------------------- |
+| not set (`null`) | Default. Replay follows the platform setting, which is on unless an administrator turned it off |
+| `true`           | Replay on for this assistant                                                                    |
+| `false`          | Replay off for this assistant. Its requests behave as before reasoning continuity               |
+
+**Behavior**
+
+- The platform-wide switch wins. When an administrator turned replay off for everyone, `true` does not turn it back on. See [Reasoning Replay](../../admin/configuration/codemie/api-configuration.md#reasoning-replay) in the administrator guide.
+- Only sending the stored reasoning back changes. Reasoning is still stored, and the conversation history looks the same.
+- Each assistant's own setting applies to its own model calls. A sub-assistant does not inherit the setting of the assistant that calls it and uses its own. In a workflow, each assistant node uses the setting saved on that assistant.
+- Existing assistants have no value and keep the default behavior.
+- Changing the setting alone does not create a new assistant version.
+
 ## Tool Output Visibility
 
 The **Hide tool outputs from end users** toggle controls whether end users can see tool calls and
