@@ -34,8 +34,7 @@ deployment script.
 
 ## Values
 
-`codemie-api/values-aws.yaml` holds the CodeMinions settings of the backend. If they were commented out for the runs of
-[Step 3](./agentgateway.md#deploy) and [Step 4](./agent-substrate.md#deploy), uncomment them now:
+`codemie-api/values-aws.yaml` holds the CodeMinions settings of the backend:
 
 - in `extraEnv`: the `CODEMINIONS_*` and `INTEGRATION_GATEWAY_*` variables, `SSL_CERT_FILE` and `REQUESTS_CA_BUNDLE`;
 - in `extraVolumeMounts` and `extraVolumes`: `substrate-podidentity`, `substrate-servicedns`,
@@ -62,6 +61,15 @@ extraEnv:
   # highlight-end
   # ...
 ```
+
+<div className="table-nowrap-1">
+
+| Variable                         | Default | Value  |
+| -------------------------------- | ------- | ------ |
+| `LLM_PROXY_ENABLED`              | `false` | `true` |
+| `LITELLM_SPEND_UPLOADER_ENABLED` | `false` | `true` |
+
+</div>
 
 ### Agent Substrate Connection
 
@@ -98,6 +106,24 @@ extraEnv:
   # ...
 ```
 
+<div className="table-nowrap-1">
+
+| Variable                             | Default | Value                                              |
+| ------------------------------------ | ------- | -------------------------------------------------- |
+| `CODEMINIONS_SANDBOX_PROVIDER`       | `""`    | `substrate`                                        |
+| `CODEMINIONS_SUBSTRATE_ENDPOINT`     | `""`    | `api.ate-system.svc:443`                           |
+| `CODEMINIONS_SUBSTRATE_CA_PATH`      | `""`    | `/run/substrate/servicedns/ca.crt`                 |
+| `CODEMINIONS_SUBSTRATE_BUNDLE_PATH`  | `""`    | `/run/substrate/podidentity/credential-bundle.pem` |
+| `CODEMINIONS_SUBSTRATE_ATESPACE`     | `""`    | `codemie`                                          |
+| `CODEMINIONS_SUBSTRATE_TEMPLATE`     | `""`    | `session-host`                                     |
+| `CODEMINIONS_SUBSTRATE_VERSION`      | `""`    | `v1.0.1`                                           |
+| `CODEMINIONS_ROUTER_BASE_URL`        | `""`    | `https://atenet-router.ate-system.svc:443`         |
+| `CODEMINIONS_ROUTER_TLS_SERVER_NAME` | `""`    | `atenet-router.ate-system.svc`                     |
+| `CODEMINIONS_ROUTER_CA_PATH`         | `""`    | `/run/substrate/servicedns/ca.crt`                 |
+| `CODEMINIONS_ROUTER_BUNDLE_PATH`     | `""`    | `/run/substrate/podidentity/credential-bundle.pem` |
+
+</div>
+
 - `CODEMINIONS_SUBSTRATE_ATESPACE` and `CODEMINIONS_SUBSTRATE_TEMPLATE` must match `metadata` of `actor-template.yaml`,
   see [Step 6](./worker-pool.md#session-template).
 - `CODEMINIONS_SUBSTRATE_VERSION`: the installed Agent Substrate release. The backend accepts v1.0.x only.
@@ -120,10 +146,51 @@ extraEnv:
   # ...
 ```
 
+<div className="table-nowrap-1">
+
+| Variable                        | Default | Value                                                                      |
+| ------------------------------- | ------- | -------------------------------------------------------------------------- |
+| `CODEMINIONS_GATEWAY_BASE_URL`  | `""`    | `http://agentgateway-proxy.agentgateway-system.svc.cluster.local:8080`     |
+| `CODEMINIONS_LLM_BASE_URL`      | `""`    | `http://agentgateway-proxy.agentgateway-system.svc.cluster.local:8081/llm` |
+| `CODEMINIONS_ALLOW_HTTP_EGRESS` | `false` | `true`                                                                     |
+
+</div>
+
 - The ports must match the listeners of [Step 7](./integration-gateway.md#values).
 - The listeners use `http` inside the cluster, so `CODEMINIONS_ALLOW_HTTP_EGRESS` must be `true`.
 - A suspended session keeps these addresses. After they change, the suspended sessions cannot be resumed: start them
   anew.
+
+### Session Housekeeping
+
+Cleanup of orphan sandboxes and the shutdown wait of the backend.
+
+```yaml title="codemie-api/values-aws.yaml"
+extraEnv:
+  # ...
+  # highlight-start
+  - name: CODEMINIONS_ORPHAN_DELETE
+    value: "true"
+  - name: CODEMINIONS_SHUTDOWN_DRAIN_S
+    value: "15"
+  # highlight-end
+  # ...
+```
+
+<div className="table-nowrap-1">
+
+| Variable                       | Default | Value  |
+| ------------------------------ | ------- | ------ |
+| `CODEMINIONS_ORPHAN_DELETE`    | `false` | `true` |
+| `CODEMINIONS_SHUTDOWN_DRAIN_S` | `20`    | `15`   |
+
+</div>
+
+- `CODEMINIONS_ORPHAN_DELETE`: the backend deletes Agent Substrate actors that have no session record. With `false` it
+  only reports them. Safe while one CodeMie database uses the atespace: the actors of a second installation look like
+  orphans to it.
+- `CODEMINIONS_SHUTDOWN_DRAIN_S`: seconds the shutdown waits for snapshot steps. The whole stop must fit the 30 s grace
+  period of the pod.
 
 ### Internal Listener
 
@@ -146,6 +213,18 @@ extraEnv:
   # highlight-end
   # ...
 ```
+
+<div className="table-nowrap-1">
+
+| Variable                              | Default | Value                                               |
+| ------------------------------------- | ------- | --------------------------------------------------- |
+| `INTEGRATION_GATEWAY_LISTENER_HOST`   | `""`    | `0.0.0.0`                                           |
+| `INTEGRATION_GATEWAY_LISTENER_PORT`   | `0`     | `8443`                                              |
+| `INTEGRATION_GATEWAY_TLS_BUNDLE_PATH` | `""`    | `/run/integration-gateway/bundle.pem`               |
+| `INTEGRATION_GATEWAY_CLIENT_CA_PATH`  | `""`    | `/run/integration-gateway/client-ca.crt`            |
+| `INTEGRATION_GATEWAY_CALLER_ISSUERS`  | `""`    | Issuer `https://idp.ate-system.svc`, kind `sandbox` |
+
+</div>
 
 - Set all `INTEGRATION_GATEWAY_*` variables together: the listener does not start with a part of them.
 - `INTEGRATION_GATEWAY_CALLER_ISSUERS`: the issuer of the sandbox tokens, `ate-idp-server`. It must not overlap
@@ -193,6 +272,15 @@ extraEnv:
   # highlight-end
   # ...
 ```
+
+<div className="table-nowrap-1">
+
+| Variable             | Default                 | Value                      |
+| -------------------- | ----------------------- | -------------------------- |
+| `SSL_CERT_FILE`      | Unset: the public roots | `/run/trust/ca-bundle.pem` |
+| `REQUESTS_CA_BUNDLE` | Unset: the public roots | `/run/trust/ca-bundle.pem` |
+
+</div>
 
 The file replaces the trust of every outbound HTTPS call of the backend.
 

@@ -108,20 +108,8 @@ aws eks describe-cluster --name <cluster-name> --query cluster.identity.oidc.iss
 
 The other settings fit CodeMinions as they are:
 
-- `router.ingressAllowedSpiffeIds` holds the SPIFFE ID of the CodeMie backend,
-  `spiffe://cluster.local/ns/codemie/sa/codemie`. Without it, `atenet-router` refuses the backend.
-- `apiServer.bootstrapOwners` does not hold the backend, and must not: the backend gets rights in its atespace
-  `codemie` only, in [Step 5: CodeMie Access](./codemie-access.md).
 - `atelet.imageCredentialProvider.enabled: true` lets `atelet` pull the sandbox image from the private ECR, see
   [Step 6: Worker Pool and Session](./worker-pool.md).
-
-:::info CodeMie namespace
-
-The values assume that the CodeMie backend runs in namespace `codemie` with ServiceAccount `codemie`. If the namespace
-differs, change it in `router.ingressAllowedSpiffeIds`, in `codeminions.backend.host` of `agentgateway-cr/values.yaml`
-and in `CODEMIE_NAMESPACE` at the top of `helm-charts.sh`.
-
-:::
 
 ## Deploy
 
@@ -131,34 +119,8 @@ Run the commands from the root of the `codemie-helm-charts` repository, with `de
 <Tabs>
 <TabItem value="script" label="Script" default>
 
-The deployment script installs Steps 4 to 7 in one run: it cannot run them one by one. Before the run, configure the
-values of all four steps:
-
-- this page;
-- the worker pool, the session template and the sandbox image in ECR, see
-  [Step 6: Worker Pool and Session](./worker-pool.md#values);
-- the agentgateway routes, see [Step 7: Integration Gateway](./integration-gateway.md#values).
-
-Then run:
-
-```bash
-bash helm-charts.sh --cloud aws --version x.y.z --mode all --optional agentgateway,agent-substrate
-```
-
-The script keeps the existing key pools, Secrets and database setup, so a repeated run does not replace them. It stops
-on the first error: after the fix, run it again. It waits for the golden snapshot of the session template up to 15
-minutes.
-
-After the run, check each step: this page, then [Step 5](./codemie-access.md#check),
-[Step 6](./worker-pool.md#check) and [Step 7](./integration-gateway.md#check).
-
-:::warning CodeMie API in the same run
-
-`--mode all` ends with the deploy of `codemie-api`. Until [Step 8: CodeMie API](./codemie-api.md), keep its
-CodeMinions settings commented out, otherwise the backend pod does not start and the run fails there. See
-[Step 8: Values](./codemie-api.md#values).
-
-:::
+The deployment script installs Steps 4 to 7 in one run. Nothing to run here: configure the [values](#values) of this
+page and continue with [Step 5](./codemie-access.md). The run is in [Step 7: Deploy](./integration-gateway.md#deploy).
 
 </TabItem>
 <TabItem value="manual" label="Manual">

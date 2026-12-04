@@ -124,8 +124,8 @@ The deployment script keeps an existing template and only reports a different im
 <Tabs>
 <TabItem value="script" label="Script" default>
 
-The deployment script runs this step in the run of [Step 4](./agent-substrate.md#deploy): nothing to run here. Go to
-[Check](#check).
+Nothing to run here: the deployment script installs this step in the run of [Step 7](./integration-gateway.md#deploy).
+Configure the [values](#values) of this page and continue with [Step 7](./integration-gateway.md).
 
 </TabItem>
 <TabItem value="manual" label="Manual">

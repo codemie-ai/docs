@@ -99,11 +99,25 @@ the gateway with `404`. Add a new host and deploy the chart again before the ses
 <Tabs>
 <TabItem value="script" label="Script" default>
 
-The deployment script runs this step in the run of [Step 4](./agent-substrate.md#deploy): nothing to run here. Go to
-[Check](#check).
+The deployment script installs Steps 4 to 7 in one run. Before it, configure the values of
+[Step 4](./agent-substrate.md#values), [Step 6](./worker-pool.md#values) and [this page](#values).
+
+Run it from the root of the `codemie-helm-charts` repository, with `deployment_outputs.env` of
+[Step 2](./cloud-resources.md#collect-the-outputs) in it:
+
+```bash
+bash helm-charts.sh --cloud aws --version x.y.z --mode all --optional agentgateway,agent-substrate
+```
+
+The script keeps the existing key pools, Secrets and database setup, so a repeated run does not replace them. It stops
+on the first error: after the fix, run it again. It waits for the golden snapshot of the session template up to 15
+minutes.
 
 The script creates both Secrets together, only when both are missing. When only one of them exists, it stops: delete
 that one and run the script again.
+
+After the run, check each step: [Step 4](./agent-substrate.md#check), [Step 5](./codemie-access.md#check),
+[Step 6](./worker-pool.md#check) and [this page](#check).
 
 </TabItem>
 <TabItem value="manual" label="Manual">

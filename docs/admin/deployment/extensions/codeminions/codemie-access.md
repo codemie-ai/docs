@@ -40,18 +40,13 @@ sessions off.
 
 :::
 
-## Values
-
-No values to change. The commands below use the CodeMie namespace `codemie`; for another namespace, see
-[Step 4: Values](./agent-substrate.md#values).
-
 ## Deploy
 
 <Tabs>
 <TabItem value="script" label="Script" default>
 
-The deployment script runs this step in the run of [Step 4](./agent-substrate.md#deploy): nothing to run here. Go to
-[Check](#check).
+Nothing to run here: the deployment script installs this step in the run of [Step 7](./integration-gateway.md#deploy).
+Continue with [Step 6](./worker-pool.md).
 
 </TabItem>
 <TabItem value="manual" label="Manual">

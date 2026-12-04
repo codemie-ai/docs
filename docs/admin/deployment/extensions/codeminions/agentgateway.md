@@ -27,9 +27,7 @@ The sandboxes reach the integrations and the LLM through agentgateway. This step
 
 </div>
 
-Both releases go to the namespace `agentgateway-system`.
-
-![CodeMinions deployment progress after Step 3](./images/codeminions-progress-step-3.drawio.png)
+Namespace of both releases: `agentgateway-system`.
 
 :::info Gateway API CRDs
 
@@ -37,6 +35,8 @@ Every Gateway API controller of the cluster shares these CRDs. If they are alrea
 stays.
 
 :::
+
+![CodeMinions deployment progress after Step 3](./images/codeminions-progress-step-3.drawio.png)
 
 ## Values
 
@@ -59,17 +59,6 @@ Install this step with the deployment script:
 ```bash
 bash helm-charts.sh --cloud aws --version x.y.z --mode all --optional agentgateway
 ```
-
-With `agentgateway` alone in `--optional`, the script installs only the CRDs and the controller. The gateway and the
-CodeMinions routes come in [Step 7: Integration Gateway](./integration-gateway.md).
-
-:::warning CodeMie API in the same run
-
-`--mode all` ends with the deploy of `codemie-api`. Until [Step 8: CodeMie API](./codemie-api.md), keep its
-CodeMinions settings commented out, otherwise the backend pod does not start and the run fails there. See
-[Step 8: Values](./codemie-api.md#values).
-
-:::
 
 </TabItem>
 <TabItem value="manual" label="Manual">
