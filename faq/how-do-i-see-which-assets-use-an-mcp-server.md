@@ -1,8 +1,8 @@
 # How do I see which Assistants, Skills, and Workflows use an MCP server?
 
-Open **Settings** → **Administration** → **MCPs management** (Enterprise package). The **Assignments** column shows three badges per MCP server: the number of Assistants, Skills, and Workflows that reference it. Only assets visible to the current user are counted, and only enabled MCP references.
+Open **Settings** → **Administration** → **MCPs management** (Enterprise package). The **Assignments** column shows three badges per MCP server: the number of Assistants, Skills, and Workflows that have it attached and enabled, custom copies included. The counts cover all assets, including assets that the current user cannot see. A dash means that a count could not be calculated.
 
-Click a badge to open the matching asset list filtered to that MCP server. Clear the filter to return to the default list.
+Click a badge to open the matching asset list filtered to that MCP server. The list shows only assets visible to the current user, so it can contain fewer rows than the badge. Click the **Assignments** header to sort the catalog by usage.
 
 ## Sources
 
