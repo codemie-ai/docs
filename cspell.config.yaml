@@ -25,6 +25,9 @@ words:
   # Project/Brand names
   - HMAC
   - dbuser
+  - glab
+  - keywrap
+  - Encrypter
   - serviceaccount
   - codemie
   - passwordless

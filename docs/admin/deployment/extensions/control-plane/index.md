@@ -212,10 +212,79 @@ env:
 
 The values files start the Control Plane with an empty configuration To use another configuration folder, set `CONTROL_PLANE_CONFIG` in the `env` list.
 
+#### Configure Source Credentials
+
+When the values file sets `CP_CODEMIE_API_URL`, the Control Plane runs in CodeMie mode: Jira, GitLab,
+GitHub, Bitbucket Cloud, SonarQube and Azure DevOps sources take their credentials from the
+integrations of the linked CodeMie project. The Control Plane signs its requests to CodeMie with its own RSA-4096 key pair, which
+it creates at the first start and keeps in the app-state database on the data volume. No key is
+generated or stored in a secret by hand. Without `CP_CODEMIE_API_URL`, skip to
+[Add Source Tokens](#add-source-tokens).
+
+1. Create a key in the cloud key management service (KMS) for the Control Plane (not CodeMie's key)
+   and add its settings to the `env` list of the values file, for example on GCP:
+
+   ```yaml
+   env:
+     # ... existing variables
+     - name: ENCRYPTION_TYPE
+       value: gcp
+     - name: GOOGLE_KMS_PROJECT_ID
+       value: '<project-id>'
+     - name: GOOGLE_KMS_REGION
+       value: '<region>'
+     - name: GOOGLE_KMS_KEY_RING
+       value: '<key-ring>'
+     - name: GOOGLE_KMS_CRYPTO_KEY
+       value: '<crypto-key>'
+   ```
+
+   The settings for AWS, Azure and Vault are listed in
+   [Private Key Encryption](../../../../user-guide/control-plane/configuration.md#private-key-encryption).
+   Set `ENCRYPTION_TYPE` before the first start in CodeMie mode: the key is wrapped with the value in
+   effect when it is created, and a later change needs a key rotation.
+
+2. Grant the Control Plane pod's identity the right to wrap and unwrap with the key:
+
+   | Cloud | Identity                                   | Permission                                 |
+   | ----- | ------------------------------------------ | ------------------------------------------ |
+   | GCP   | Workload identity of the service account   | `cloudkms.cryptoKeyEncrypterDecrypter`     |
+   | AWS   | IAM Roles for Service Accounts (IRSA) role | `kms:Encrypt` and `kms:Decrypt` on the key |
+   | Azure | Managed identity of the pod                | Wrap and unwrap on the key                 |
+   | Vault | `VAULT_TOKEN` from a secret                | A policy that covers the transit key       |
+
+3. Install or upgrade the release. At start, the Control Plane creates the key pair. If it cannot,
+   for example because the pod's identity has no access to the KMS key, the server still starts and
+   logs a warning that says why; fix the cause and restart, or rotate the key.
+
+4. As an installation administrator, open `https://<control-plane-host>/api/admin/codemie-key` in a
+   browser signed in to the Control Plane, and save the value of `publicKey` as
+   `control-plane-public.pem`. Keep the `fingerprint`: the harvest log shows it on the first CodeMie
+   request, and the two must match.
+   The same key is rotated with `POST /api/admin/codemie-key/rotate`; both routes are described in
+   [CodeMie Integration Credentials](../../../../user-guide/control-plane/configuration.md#codemie-integration-credentials).
+
+5. Register the public key in CodeMie: make `control-plane-public.pem` readable by the CodeMie API
+   pod, for example from a Kubernetes secret mounted as a file, and set
+   `CONTROL_PLANE_PUBLIC_KEY_PATH` to its path in the CodeMie API environment. Then upgrade the
+   CodeMie API release.
+
+The app-state database holds the only copy of the private key: keep the data volume persistent. For
+key rotation, see
+[CodeMie Integration Credentials](../../../../user-guide/control-plane/configuration.md#codemie-integration-credentials).
+
+After the install, link each Control Plane project to its CodeMie project in **Settings → Clients →
+Edit Project**, and choose the integration of each source in its **CodeMie Integration** field.
+
+:::warning Existing sources
+After an upgrade to CodeMie mode, sources created with tokens from the environment show
+**Recreate With CodeMie** and are not harvested until they are recreated with a CodeMie integration.
+:::
+
 #### Add Source Tokens
 
-To harvest Jira, GitLab or GitHub, keep the source tokens in a Kubernetes secret and reference them
-in the `env` list.
+In standalone mode, and for the sources CodeMie does not supply (Bitbucket Cloud, the LLM
+provider), keep the source tokens in a Kubernetes secret and reference them in the `env` list.
 
 1. Create the secret (only the sources in use are needed):
 
@@ -255,7 +324,7 @@ in the `env` list.
 3. Run the [Helm install command](#step-3-install-helm-chart) to apply the tokens.
 
 For the variable naming rules, see the
-[Data Sources](../../../../user-guide/control-plane/configuration.md#data-sources) reference.
+[Source Tokens](../../../../user-guide/control-plane/configuration.md#source-tokens) reference.
 
 For all available parameters, see
 [Control Plane Configuration Reference](../../../../user-guide/control-plane/configuration.md).
