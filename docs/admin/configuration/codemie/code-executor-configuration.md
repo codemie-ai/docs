@@ -5,32 +5,27 @@ sidebar_label: Code Executor
 sidebar_position: 5
 ---
 
-import Tabs from '@theme/Tabs';
-import TabItem from '@theme/TabItem';
-
 # Code Executor Configuration
 
 The Code Executor runs Python code in isolated Kubernetes sandbox pods with enforced resource limits and security policies. Every execution request is dispatched to a sandbox pod, keeping user-supplied code isolated from the CodeMie API.
 
-There are two sandbox modes selected with `CODE_EXECUTOR_SANDBOX_MODE`:
+Every execution runs in the `sandbox-jobs` mode, which is selected with `CODE_EXECUTOR_SANDBOX_MODE` (default `sandbox-jobs`).
 
-- **jobs** (`sandbox-jobs`, default and recommended)
-- **shared** (`sandbox-shared`, deprecated and not recommended for production).
+## Sandbox Mode
 
-## Sandbox Modes
+Each execution is submitted as a Kubernetes `Job`. A fresh pod runs the user code and is torn down afterwards. `CODE_EXECUTOR_MAX_POD_POOL_SIZE` limits how many executions run at the same time per CodeMie API replica. Despite its name, there is no pod pool.
 
-<Tabs>
-<TabItem value="jobs" label="sandbox-jobs (default)" default>
+:::warning `sandbox-shared` was removed
+The `sandbox-shared` mode, which reused long-lived pods from a pool, no longer exists. A leftover `CODE_EXECUTOR_SANDBOX_MODE=sandbox-shared` runs in `sandbox-jobs` mode and logs a warning once per process. Remove the variable, together with `CODE_EXECUTOR_SESSION_TIMEOUT`, `CODE_EXECUTOR_KEEP_TEMPLATE` and `CODE_EXECUTOR_SKIP_ENVIRONMENT_SETUP`, which have no effect any more.
 
-Each execution is submitted as a Kubernetes `Job`. A fresh pod runs the user code and is torn down afterwards.
+Before upgrading an environment that ran in `sandbox-shared` mode, make sure it meets the `sandbox-jobs` requirements: the [RBAC permissions](#rbac-configuration) and the `gvisor` RuntimeClass (or the class set in `CODE_EXECUTOR_RUNTIME_CLASS_NAME`). Otherwise every execution waits up to about 90 seconds and then fails with an "environment unavailable" error.
 
-</TabItem>
-<TabItem value="shared" label="sandbox-shared">
+After the upgrade, delete the pooled pods left behind by the old mode. The selector leaves the pods of running Jobs alone:
 
-CodeMie API discovers and reuses long-lived pods from a pool, or creates a new one on demand up to `CODE_EXECUTOR_MAX_POD_POOL_SIZE`. The same pod can be reused across many executions.
+```bash
+kubectl delete pods -n <executor-namespace> -l 'app=codemie-executor,!job-name'
+```
 
-:::warning Will be deprecated
-`sandbox-shared` is no longer supported and not recommended to use in production environments. Switch to `sandbox-jobs`.
 :::
 
 ```yaml
@@ -38,9 +33,6 @@ extraEnv:
   - name: CODE_EXECUTOR_SANDBOX_MODE
     value: "sandbox-jobs"
 ```
-
-</TabItem>
-</Tabs>
 
 ## Enabling the Code Executor
 
@@ -118,7 +110,7 @@ helm upgrade codemie-api \
 
 ## Pod Annotations for Sandbox Jobs
 
-In `sandbox-jobs` mode, each Code Executor run creates a Kubernetes Job. `CODE_EXECUTOR_POD_ANNOTATIONS` adds annotations to the pod template of these Jobs, so the executor pods carry them. A typical use is enabling Datadog Python tracing through the Datadog admission controller:
+Each Code Executor run creates a Kubernetes Job. `CODE_EXECUTOR_POD_ANNOTATIONS` adds annotations to the pod template of these Jobs, so the executor pods carry them. A typical use is enabling Datadog Python tracing through the Datadog admission controller:
 
 ```yaml
 customEnv:
@@ -130,7 +122,6 @@ The variable takes a JSON object of string keys and string values. Keys follow t
 
 - When the variable is unset, blank, or `{}`, the Job manifest contains no annotations.
 - Invalid JSON, a non-object value, a non-string value (including numbers and `null`), or a malformed key is rejected before any Job is created. The error names the offending key.
-- `sandbox-shared` mode accepts the variable but ignores it.
 - The annotations apply to the pod template only, not to the Job object.
 - The annotations do not enable Datadog tracing for the executed Python script. The executor starts the script with a cleared environment and an explicit allow-list, so the variables that the Datadog init container injects (`PYTHONPATH`, `LD_PRELOAD`, `DD_*`) do not reach the user process.
 - The value is read once per API process. Restart the CodeMie API pods to apply a changed value. Jobs created after the restart carry the new annotations.
@@ -142,7 +133,7 @@ The Datadog admission controller may also require an opt-in pod label, such as `
 :::
 
 :::warning Pod start time
-If the executor namespace cannot pull the injected library image, the pod stays `Pending` for the whole pod-start budget of about 90 seconds and holds a pool slot while it waits.
+If the executor namespace cannot pull the injected library image, the pod stays `Pending` for the whole pod-start budget of about 90 seconds and holds one of the concurrent execution slots (`CODE_EXECUTOR_MAX_POD_POOL_SIZE`) while it waits.
 :::
 
 ## Environment Variables Reference
@@ -175,29 +166,6 @@ extraEnv:
     value: "codemie-code-executor"
   - name: CODE_EXECUTOR_KUBECONFIG_PATH
     value: "/secrets/kubeconfig"
-```
-
-</details>
-
-<details>
-<summary>Pre-warming the Pod Pool (sandbox-shared only)</summary>
-
-Pre-warming only applies to the deprecated `sandbox-shared` mode. `sandbox-jobs` always creates a fresh Job pod per execution, so there is no pool to pre-warm.
-
-In `sandbox-shared` mode, CodeMie API creates executor pods on demand by default, and the first execution request waits for a pod to start. To avoid this, deploy the `codemie-code-executor` chart to keep pods running and ready for discovery, into the **same namespace** as `CODE_EXECUTOR_NAMESPACE`:
-
-```bash
-helm upgrade --install codemie-runtime \
-  oci://europe-west3-docker.pkg.dev/or2-msq-epmd-edp-anthos-t1iylu/helm-charts/codemie-runtime \
-  --version <version> \
-  -f codemie-code-executor/values.yaml \
-  --namespace <executor-namespace>
-```
-
-To control how many pods are kept ready, set `replicaCount` in your `codemie-code-executor/values.yaml`:
-
-```yaml
-replicaCount: 5
 ```
 
 </details>
