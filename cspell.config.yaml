@@ -27,6 +27,7 @@ words:
   - dbuser
   - glab
   - keywrap
+  - Encrypter
   - serviceaccount
   - codemie
   - passwordless

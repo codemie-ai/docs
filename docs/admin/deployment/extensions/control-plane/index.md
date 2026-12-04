@@ -215,55 +215,18 @@ The values files start the Control Plane with an empty configuration To use anot
 #### Configure Source Credentials
 
 When the values file sets `CP_CODEMIE_API_URL`, the Control Plane runs in CodeMie mode: Jira, GitLab,
-GitHub, SonarQube and Azure DevOps sources take their credentials from the integrations of the linked
-CodeMie project, and the server does not start without the Control Plane's private key. Without
-`CP_CODEMIE_API_URL`, skip to [Add Source Tokens](#add-source-tokens).
+GitHub, Bitbucket Cloud, SonarQube and Azure DevOps sources take their credentials from the
+integrations of the linked CodeMie project. The Control Plane signs its requests to CodeMie with its own RSA-4096 key pair, which
+it creates at the first start and keeps in the app-state database on the data volume. No key is
+generated or stored in a secret by hand. Without `CP_CODEMIE_API_URL`, skip to
+[Add Source Tokens](#add-source-tokens).
 
-1. Generate the key pair from a Control Plane checkout:
-
-   ```bash
-   npm run codemie:integration-keygen -- --out ./codemie-keys
-   ```
-
-   Keep the printed SHA-256 fingerprint: the harvest log shows it on the first CodeMie request, and
-   the two must match.
-
-2. Wrap the private key with the cloud key management service (KMS). Create a key for the Control Plane
-   (not CodeMie's key) and run the wrap command with the settings of the `ENCRYPTION_TYPE` in use,
-   for example on GCP:
-
-   ```bash
-   cd harvest
-   ENCRYPTION_TYPE=gcp \
-   GOOGLE_KMS_PROJECT_ID='<project-id>' GOOGLE_KMS_REGION='<region>' \
-   GOOGLE_KMS_KEY_RING='<key-ring>' GOOGLE_KMS_CRYPTO_KEY='<crypto-key>' \
-   python -m cp_harvest.credentials.keywrap.command wrap ../codemie-keys/control-plane-private.pem ../codemie-keys/control-plane-private.wrapped
-   ```
-
-   The command needs `poetry install --with keywrap` and an identity that may encrypt with the key.
-   The settings for AWS, Azure and Vault are listed in
-   [Protect the Private Key](../../../../user-guide/control-plane/codemie-credentials.md#protect-the-private-key).
-
-3. Store the wrapped key in the Control Plane secret:
-
-   ```bash
-   kubectl create secret generic control-plane-codemie-key \
-     --namespace control-plane \
-     --from-file=private-key=./codemie-keys/control-plane-private.wrapped
-   ```
-
-4. Add the key and its key management settings to the `env` list of the values file:
+1. Create a key in the cloud key management service (KMS) for the Control Plane (not CodeMie's key)
+   and add its settings to the `env` list of the values file, for example on GCP:
 
    ```yaml
    env:
      # ... existing variables
-     - name: CP_CODEMIE_PRIVATE_KEY
-       valueFrom:
-         secretKeyRef:
-           name: control-plane-codemie-key
-           key: private-key
-     - name: CP_CODEMIE_PRODUCTION
-       value: 'true'
      - name: ENCRYPTION_TYPE
        value: gcp
      - name: GOOGLE_KMS_PROJECT_ID
@@ -276,7 +239,12 @@ CodeMie project, and the server does not start without the Control Plane's priva
        value: '<crypto-key>'
    ```
 
-   Grant the Control Plane pod's identity the right to unwrap the key:
+   The settings for AWS, Azure and Vault are listed in
+   [Private Key Encryption](../../../../user-guide/control-plane/configuration.md#private-key-encryption).
+   Set `ENCRYPTION_TYPE` before the first start in CodeMie mode: the key is wrapped with the value in
+   effect when it is created, and a later change needs a key rotation.
+
+2. Grant the Control Plane pod's identity the right to wrap and unwrap with the key:
 
    | Cloud | Identity                                   | Permission                                 |
    | ----- | ------------------------------------------ | ------------------------------------------ |
@@ -285,17 +253,28 @@ CodeMie project, and the server does not start without the Control Plane's priva
    | Azure | Managed identity of the pod                | Wrap and unwrap on the key                 |
    | Vault | `VAULT_TOKEN` from a secret                | A policy that covers the transit key       |
 
+3. Install or upgrade the release. At start, the Control Plane creates the key pair. If it cannot,
+   for example because the pod's identity has no access to the KMS key, the server still starts and
+   logs a warning that says why; fix the cause and restart, or rotate the key.
+
+4. As an installation administrator, open `https://<control-plane-host>/api/admin/codemie-key` in a
+   browser signed in to the Control Plane, and save the value of `publicKey` as
+   `control-plane-public.pem`. Keep the `fingerprint`: the harvest log shows it on the first CodeMie
+   request, and the two must match.
+   The same key is rotated with `POST /api/admin/codemie-key/rotate`; both routes are described in
+   [CodeMie Integration Credentials](../../../../user-guide/control-plane/configuration.md#codemie-integration-credentials).
+
 5. Register the public key in CodeMie: make `control-plane-public.pem` readable by the CodeMie API
    pod, for example from a Kubernetes secret mounted as a file, and set
    `CONTROL_PLANE_PUBLIC_KEY_PATH` to its path in the CodeMie API environment. Then upgrade the
    CodeMie API release.
 
-6. Optional: when the Control Plane reaches CodeMie through an in-cluster address, set
-   `CP_CODEMIE_INTERNAL_URL` to it. Plain HTTP is allowed only to a loopback address.
+The app-state database holds the only copy of the private key: keep the data volume persistent. For
+key rotation, see
+[CodeMie Integration Credentials](../../../../user-guide/control-plane/configuration.md#codemie-integration-credentials).
 
-After the install, link each Control Plane project to its CodeMie project and choose the integrations
-of its sources, as described in
-[Source Credentials from CodeMie Integrations](../../../../user-guide/control-plane/codemie-credentials.md).
+After the install, link each Control Plane project to its CodeMie project in **Settings → Clients →
+Edit Project**, and choose the integration of each source in its **CodeMie Integration** field.
 
 :::warning Existing sources
 After an upgrade to CodeMie mode, sources created with tokens from the environment show
@@ -391,4 +370,3 @@ members, and their sources in **Settings → Clients**.
 
 - [Control Plane Overview](../../../../user-guide/control-plane/index.mdx)
 - [Control Plane Configuration Reference](../../../../user-guide/control-plane/configuration.md)
-- [Source Credentials from CodeMie Integrations](../../../../user-guide/control-plane/codemie-credentials.md)

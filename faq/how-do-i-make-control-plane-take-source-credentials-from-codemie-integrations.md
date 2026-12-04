@@ -1,13 +1,14 @@
 # How do I make Control Plane take source credentials from CodeMie integrations?
 
 When `CP_CODEMIE_API_URL` is set, the Control Plane runs in CodeMie mode: Jira, GitLab, GitHub,
-SonarQube and Azure DevOps sources take their credentials only from the integrations of a CodeMie
+Bitbucket Cloud, SonarQube and Azure DevOps sources take their credentials only from the integrations of a CodeMie
 project, and tokens from environment variables are not used for them.
 
-1. Generate the Control Plane key pair with `npm run codemie:integration-keygen`, register the
-   public key in CodeMie with `CONTROL_PLANE_PUBLIC_KEY_PATH`, and give the private key to the
-   Control Plane in `CP_CODEMIE_PRIVATE_KEY` or `CP_CODEMIE_PRIVATE_KEY_FILE`.
-2. Create the Jira, GitLab, GitHub, SonarQube or Azure DevOps integrations in the CodeMie project.
+1. Start the Control Plane with `CP_CODEMIE_API_URL` set: it creates its own key pair and keeps it
+   in the app-state database. As an installation administrator, read the public key at
+   `/api/admin/codemie-key` and register it in CodeMie with `CONTROL_PLANE_PUBLIC_KEY_PATH`.
+2. Create the Jira, Git (GitLab, GitHub or Bitbucket Cloud), SonarQube or Azure DevOps integrations
+   in the CodeMie project.
 3. In the Control Plane, open the project, select **Edit Project** and choose the **CodeMie
    project**.
 4. In the source or connection editor, choose the integration in the **CodeMie Integration** field
@@ -18,5 +19,4 @@ harvested until they are recreated with an integration.
 
 ## Sources
 
-- [Source Credentials from CodeMie Integrations](https://docs.codemie.ai/user-guide/control-plane/codemie-credentials)
 - [Control Plane Configuration Reference](https://docs.codemie.ai/user-guide/control-plane/configuration)

@@ -20,10 +20,10 @@ apply to.
 
 The Control Plane runs in one of two modes. `CP_CODEMIE_API_URL` is the only switch between them.
 
-| Mode                           | When                         | Credentials of Jira, GitLab, GitHub, SonarQube and Azure DevOps                                                | Sign-in roles                         |
+| Mode                           | When                         | Credentials of Jira, GitLab, GitHub, Bitbucket Cloud, SonarQube and Azure DevOps                               | Sign-in roles                         |
 | ------------------------------ | ---------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
 | [Standalone](#standalone-mode) | `CP_CODEMIE_API_URL` not set | [Tokens from environment variables](#source-tokens); GitLab and GitHub can also use the `glab` and `gh` logins | `CP_ADMIN_ROLES`                      |
-| [CodeMie](#codemie-mode)       | `CP_CODEMIE_API_URL` set     | [Integrations of the linked CodeMie project](./codemie-credentials.md) only                                    | CodeMie, or `CP_ADMIN_ROLES` when set |
+| [CodeMie](#codemie-mode)       | `CP_CODEMIE_API_URL` set     | [Integrations of the linked CodeMie project](#codemie-mode) only                                               | CodeMie, or `CP_ADMIN_ROLES` when set |
 
 A source configured for the other mode is not harvested: in CodeMie mode, a source with a token from
 the environment is refused; in standalone mode, a source with a CodeMie integration is refused.
@@ -42,12 +42,12 @@ The [common configuration](#common-configuration) applies in both modes.
 
 ### Installation and Storage
 
-| Parameter                | Type   | Default                                          | Description                                                                                                                                                      |
-| ------------------------ | ------ | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CONTROL_PLANE_CONFIG`   | string | `"/app/config/epam"` (container image)           | Configuration folder of the installation: clients, projects, sources and defaults. Empty: an empty installation is created in `config/local` on the first start. |
-| `CONTROL_PLANE_DB`       | string | `"/app/data/control-plane.db"` (container image) | SQLite database with the harvested data. A database belongs to the installation that first wrote to it.                                                          |
-| `CP_APP_DB`              | string | Folder of `CONTROL_PLANE_DB`                     | SQLite database with the application state, such as the feature switches saved in **Settings → Features**.                                                       |
-| `CONTROL_PLANE_JOBS_DIR` | string | `".work/jobs"`                                   | Folder with the harvest and transform jobs: their state and logs.                                                                                                |
+| Parameter                | Type   | Default                                          | Description                                                                                                                                                                                                                                                                            |
+| ------------------------ | ------ | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CONTROL_PLANE_CONFIG`   | string | `"/app/config/epam"` (container image)           | Configuration folder of the installation: clients, projects, sources and defaults. Empty: an empty installation is created in `config/local` on the first start.                                                                                                                       |
+| `CONTROL_PLANE_DB`       | string | `"/app/data/control-plane.db"` (container image) | SQLite database with the harvested data. A database belongs to the installation that first wrote to it.                                                                                                                                                                                |
+| `CP_APP_DB`              | string | Folder of `CONTROL_PLANE_DB`                     | SQLite database with the application state, such as the feature switches saved in **Settings → Features** and, in CodeMie mode, the Control Plane's CodeMie key pair. A relative path is read from the Control Plane folder. The server does not start if it cannot open the database. |
+| `CONTROL_PLANE_JOBS_DIR` | string | `".work/jobs"`                                   | Folder with the harvest and transform jobs: their state and logs.                                                                                                                                                                                                                      |
 
 ### Authentication and Access
 
@@ -68,7 +68,6 @@ These sources read their environment variables in both modes.
 
 | Parameter                  | Type   | Default | Description                                                                                                                                                       |
 | -------------------------- | ------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BITBUCKET_TOKEN`          | string | `""`    | Bitbucket Cloud token.                                                                                                                                            |
 | `CODEMIE_ANALYTICS_PG_URL` | string | `""`    | Read-only connection string to the CodeMie analytics database, for example `postgresql://<role>@<host>:5432/<db>`. Needed only to read CLI sessions from CodeMie. |
 
 ### LLM Provider
@@ -119,19 +118,21 @@ value turns it off.
 
 ## Standalone Mode
 
-Standalone mode applies while `CP_CODEMIE_API_URL` is not set. Jira, GitLab, GitHub, SonarQube and
-Azure DevOps sources read their tokens from the environment, and a source that carries a CodeMie
+Standalone mode applies while `CP_CODEMIE_API_URL` is not set. Jira, GitLab, GitHub, Bitbucket Cloud,
+SonarQube and Azure DevOps sources read their tokens from the environment, and a source that carries a CodeMie
 integration (`codemie_integration_id`) is refused.
 
 ### Source Tokens
 
-| Parameter             | Type   | Default | Description                                                                                                                                                                 |
-| --------------------- | ------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `JIRA_TOKEN`          | string | `""`    | Jira personal access token. For Jira Cloud, an API token.                                                                                                                   |
-| `JIRA_EMAIL`          | string | `""`    | Jira Cloud (`*.atlassian.net`) only: the account email that owns the API token.                                                                                             |
-| `GITLAB_TOKEN_<HOST>` | string | `""`    | GitLab token for one host. The host is upper-cased and every other character than a letter or digit becomes `_`: `gitlab.example.com` is `GITLAB_TOKEN_GITLAB_EXAMPLE_COM`. |
-| `GH_TOKEN`            | string | `""`    | GitHub token. `GITHUB_TOKEN` is also accepted.                                                                                                                              |
-| `SONAR_TOKEN`         | string | `""`    | SonarQube user token, for code quality figures. A SonarQube source can name another variable.                                                                               |
+| Parameter                 | Type   | Default | Description                                                                                                                                                                          |
+| ------------------------- | ------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `JIRA_TOKEN`              | string | `""`    | Jira personal access token. For Jira Cloud, an API token.                                                                                                                            |
+| `JIRA_EMAIL`              | string | `""`    | Jira Cloud (`*.atlassian.net`) only: the account email that owns the API token.                                                                                                      |
+| `GITLAB_TOKEN_<HOST>`     | string | `""`    | GitLab token for one host. The host is upper-cased and every other character than a letter or digit becomes `_`: `gitlab.example.com` is `GITLAB_TOKEN_GITLAB_EXAMPLE_COM`.          |
+| `GH_TOKEN`                | string | `""`    | GitHub token. `GITHUB_TOKEN` is also accepted.                                                                                                                                       |
+| `SONAR_TOKEN`             | string | `""`    | SonarQube user token, for code quality figures. A SonarQube source can name another variable.                                                                                        |
+| `BITBUCKET_TOKEN`         | string | `""`    | Bitbucket Cloud token, one for the installation. Read only for the workspaces `CP_BITBUCKET_WORKSPACES` allows.                                                                      |
+| `CP_BITBUCKET_WORKSPACES` | string | `""`    | JSON: each client ID with the Bitbucket workspace IDs its projects may read with `BITBUCKET_TOKEN`, for example `{"acme":["acme-code"]}`. A workspace that is not listed is refused. |
 
 An Azure DevOps source names the variable that holds its token.
 
@@ -143,42 +144,45 @@ the CLI is installed.
 CodeMie mode applies while `CP_CODEMIE_API_URL` is set. CodeMie signs users in and decides their
 roles, and Jira, GitLab, GitHub, SonarQube and Azure DevOps sources take their credentials only from
 the integrations of the linked CodeMie project. The [source tokens](#source-tokens) of standalone
-mode are not used, and a source configured with one is refused. For the setup, see
-[Source Credentials from CodeMie Integrations](./codemie-credentials.md).
+mode are not used, and a source configured with one is refused.
 
 ### CodeMie Connection
 
 | Parameter                    | Type   | Default | Description                                                                                                                                                                   |
 | ---------------------------- | ------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `CP_CODEMIE_API_URL`         | string | `""`    | CodeMie API URL. Turns on CodeMie mode. CodeMie decides who is an administrator (while `CP_ADMIN_ROLES` is empty), auditor or project administrator, and is the LLM provider. |
-| `CP_CODEMIE_INTERNAL_URL`    | string | `""`    | CodeMie API URL for the signed integration requests, for example an in-cluster address. Empty: `CP_CODEMIE_API_URL`. Plain HTTP is allowed only to a loopback address.        |
 | `CP_CODEMIE_TOKEN`           | string | `""`    | CodeMie service token, used only with sign-in off. It never grants the administrator or auditor role.                                                                         |
 | `CP_CODEMIE_TOKEN_<PROJECT>` | string | `""`    | CodeMie service account token for scheduled harvests of one project. The project ID is converted like the GitLab host: `epm-cdme` is `CP_CODEMIE_TOKEN_EPM_CDME`.             |
 
 ### CodeMie Integration Credentials
 
-The Control Plane signs its requests for integrations with its own private key. In CodeMie mode the
-server does not start without a usable key. The matching public key is registered in CodeMie with
-`CONTROL_PLANE_PUBLIC_KEY_PATH`.
+The Control Plane signs its requests for integrations with its own RSA-4096 private key. In CodeMie
+mode the server creates the key pair at start when none exists and keeps it in the app-state database
+(`CP_APP_DB`), never in a file or an environment variable. The public key is registered in CodeMie
+with `CONTROL_PLANE_PUBLIC_KEY_PATH`. Installation administrators manage the pair with two routes,
+which exist only in CodeMie mode:
 
-| Parameter                     | Type    | Default | Description                                                                                                                                                                                                         |
-| ----------------------------- | ------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CP_CODEMIE_PRIVATE_KEY`      | string  | `""`    | The Control Plane's private key for signed CodeMie requests: the PEM text, or its wrapped form when `ENCRYPTION_TYPE` names a key management service. Removed from the environment before any child process starts. |
-| `CP_CODEMIE_PRIVATE_KEY_FILE` | string  | `""`    | Path to the private key file, used instead of `CP_CODEMIE_PRIVATE_KEY`. The file must be readable by its owner only. A relative path is resolved from the Control Plane root.                                       |
-| `CP_CODEMIE_KEY_AUTOGEN`      | boolean | `false` | `true` generates a key pair when no key is found. For local setups: the public key still has to be registered in CodeMie.                                                                                           |
-| `CP_CODEMIE_PRODUCTION`       | boolean | `false` | `true` refuses a private key stored as `plain` or `base64`. Accepts `1`, `true`, `yes`, `0`, `false` or `no`; any other value stops the server.                                                                     |
+| Action              | Request                              | Answer                                                                                    |
+| ------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------- |
+| View the public key | `GET /api/admin/codemie-key`         | The public key, its fingerprint and its creation time. Creates the pair if there is none. |
+| Rotate the key pair | `POST /api/admin/codemie-key/rotate` | The new public key. Takes no request body.                                                |
+
+If the key cannot be created or read at start, for example because the key management service is
+unreachable, the server starts anyway and logs a warning that says why. Harvests that read CodeMie
+fail with the same reason until an administrator fixes the cause or rotates the key.
 
 ### Private Key Encryption
 
-The private key is stored at rest wrapped by a key management service (KMS), with the same scheme and
-variable names that CodeMie uses for its own secrets. The key management key wraps only the Control
-Plane's private key and must belong to the Control Plane, not to CodeMie. The Control Plane unwraps
-the key once, into memory, when it starts; a key that cannot be unwrapped stops the server, with no
-fallback to an unwrapped key.
+The private key is stored in the app-state database wrapped by a key management service (KMS), with
+the same scheme and variable names that CodeMie uses for its own secrets. The key management key
+wraps only the Control Plane's private key and must belong to the Control Plane, not to CodeMie. The
+Control Plane wraps the key when it creates or rotates the pair and unwraps it in memory when a
+harvest reads CodeMie. A key that cannot be unwrapped makes those harvests fail, with no fallback to
+an unwrapped key.
 
-| Parameter         | Type   | Default   | Description                                                                                                                                                   |
-| ----------------- | ------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ENCRYPTION_TYPE` | string | `"plain"` | How the private key is stored at rest: `plain`, `base64`, `gcp`, `aws`, `azure` or `vault`. An unknown value stops the server. Each provider is listed below. |
+| Parameter         | Type   | Default   | Description                                                                                                                                                                                                                                                                   |
+| ----------------- | ------ | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ENCRYPTION_TYPE` | string | `"plain"` | How the private key is stored at rest: `plain`, `base64`, `gcp`, `aws`, `azure` or `vault`. In CodeMie mode an unknown value is refused; without CodeMie mode no key is used and the value is ignored. A change of value needs a key rotation. Each provider is listed below. |
 
 <details>
 <summary>Google Cloud KMS (<code>ENCRYPTION_TYPE=gcp</code>)</summary>
@@ -236,11 +240,11 @@ The token's policy must cover encrypt and decrypt on the transit key.
 <details>
 <summary>No key management service (<code>ENCRYPTION_TYPE=plain</code> or <code>base64</code>)</summary>
 
-`plain` reads the key as PEM text and `base64` as base64-encoded PEM. Neither protects the key and
-neither needs further settings. Use them for local setups only: with `CP_CODEMIE_PRODUCTION=true`,
-the server refuses both.
+`plain` stores the key as PEM text and `base64` as base64-encoded PEM. Neither protects the key and
+neither needs further settings. Use them for local setups only.
 
 </details>
 
-For the wrap command and key rotation, see
-[Protect the Private Key](./codemie-credentials.md#protect-the-private-key).
+After a rotation, and after a change of `ENCRYPTION_TYPE`, which needs one, the new public key
+must replace the file at `CONTROL_PLANE_PUBLIC_KEY_PATH`. Until then CodeMie refuses the Control
+Plane's integration requests.

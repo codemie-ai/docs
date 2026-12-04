@@ -382,7 +382,6 @@ const sidebars: SidebarsConfig = {
           collapsed: true,
           items: [
             'user-guide/control-plane/on-dedicated-vdi',
-            'user-guide/control-plane/codemie-credentials',
             'user-guide/control-plane/configuration',
           ],
         },
