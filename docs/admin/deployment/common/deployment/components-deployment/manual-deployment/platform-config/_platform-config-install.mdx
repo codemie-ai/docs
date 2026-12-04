@@ -13,11 +13,25 @@ kubectl create secret generic "codemie-client" \
     --type=Opaque > /dev/null
 ```
 
-### Step 2: Configure domain name
+### Step 2: Create OIDC client secret for Envoy Gateway
+
+This step is required if `envoy-config` sub-component is enabled. The secret must be located in the namespace set in `envoy-config.securityPolicies[].oidc.secret.namespace`, or in the policy namespace (`security`) if the namespace is not set. The secret name must match `oidc.secret.name`.
+
+```shell
+kubectl create secret generic "oidc-client" \
+    --namespace="security" \
+    --from-literal=client-id="<client-id>" \
+    --from-literal=client-secret="<client-secret>" \
+    --type=Opaque > /dev/null
+```
+
+Replace `<client-id>` and `<client-secret>` with the credentials of the Keycloak client used for the browser sign-in (`codemie` by default). The values must be the same as in the `codemie-client` secret from Step 1.
+
+### Step 3: Configure domain name
 
 Replace `%%DOMAIN%%` with the platform domain name, e.g., `example.com`, in the `codemie-platform-config/values-<cloud-provider>.yaml` file.
 
-### Step 3: Install Helm chart
+### Step 4: Install Helm chart
 
 ```shell
 helm upgrade --install codemie-platform-config codemie-platform-config/. \

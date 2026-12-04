@@ -33,6 +33,7 @@ words:
   - SAMEORIGIN
   - AI/Run
   - airun
+  - envoyproxy
   - docusaurus
   - easyops
   - AICE
