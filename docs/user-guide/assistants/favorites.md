@@ -19,6 +19,7 @@ You can favorite items from the following tabs:
 - **Assistants** — **Project Assistants** or **Marketplace** tabs
 - **Skills** — **Project Skills** or **Marketplace** tabs
 - **Workflows** — **My Workflows** or **All Workflows** tabs
+- **Applications** — any hosted application tab (**My apps**, **Project**, **Marketplace**, or **Shared with me**)
 
 Each card has a **star icon** in the top-right corner. Click it to mark the item as a favorite:
 
@@ -32,7 +33,7 @@ Favorites are personal — only you see your favorite items.
 
 ## View Favorites Within a Section
 
-Each section (**Assistants**, **Skills**, **Workflows**) has a **Favorites** tab in the left panel (for workflows: **My Workflows**, **All Workflows**, **Marketplace**, **Templates**, **Favorites**). Selecting it shows only the favorite items of that section:
+Each section (**Assistants**, **Skills**, **Workflows**, and hosted **Applications**) has a **Favorites** tab in the left panel (for workflows: **My Workflows**, **All Workflows**, **Marketplace**, **Templates**, **Favorites**). Selecting it shows only the favorite items of that section:
 
 ![Favorites tab in the Assistants section](./images/favorites-tab.png)
 
@@ -83,7 +84,7 @@ Hosted applications are starred on their cards and details pages on the **Applic
 
 ## Remove a Favorite
 
-Click the filled star icon on any card — in the original section, on the **Favorites** tab, or on the **Favorites** page. For a hosted application, a confirmation dialog is shown first. The item is removed and remains accessible in its original section.
+Click the filled star icon on any card — in the original section, on the **Favorites** tab, or on the **Favorites** page. A **Remove from favorites** confirmation dialog is shown. After **Remove** is selected, the item is removed from favorites and remains accessible in its original section.
 
 ## Administrator Configuration
 
