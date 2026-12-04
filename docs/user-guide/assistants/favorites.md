@@ -3,14 +3,14 @@ id: favorites
 title: Favorites
 sidebar_label: Favorites
 sidebar_position: 13
-description: Save frequently used assistants, skills, and workflows as favorites for quick access.
+description: Save frequently used assistants, skills, workflows, and hosted applications as favorites for quick access.
 pagination_prev: null
 pagination_next: null
 ---
 
 # Favorites
 
-Mark assistants, skills, and workflows as favorites to quickly access them without searching through the full list.
+Mark assistants, skills, workflows, and hosted applications as favorites to quickly access them without searching through the full list.
 
 ## Mark an Item as a Favorite
 
@@ -42,7 +42,7 @@ You can combine the Favorites tab with other filters (Project, Categories, Creat
 
 ## Favorites Page
 
-The **Favorites** page in the navigation sidebar collects all your favorite assistants, skills, and workflows in one place:
+The **Favorites** page in the navigation sidebar collects all your favorite assistants, skills, workflows, and hosted applications in one place:
 
 ![Favorites page showing all favorite items](./images/favorites-sidebar-page.png)
 
@@ -54,12 +54,13 @@ The Favorites page is available when enabled by your administrator.
 
 Use the type tabs in the left panel to view a specific category:
 
-| Tab            | Shows                    |
-| -------------- | ------------------------ |
-| **All**        | All favorite items       |
-| **Assistants** | Only favorite assistants |
-| **Skills**     | Only favorite skills     |
-| **Workflows**  | Only favorite workflows  |
+| Tab             | Shows                             |
+| --------------- | --------------------------------- |
+| **All**         | All favorite items                |
+| **Assistants**  | Only favorite assistants          |
+| **Skills**      | Only favorite skills              |
+| **Workflows**   | Only favorite workflows           |
+| **Hosted apps** | Only favorite hosted applications |
 
 You can also use the search box and additional filters (Project, Created By) to narrow the results:
 
@@ -69,15 +70,20 @@ You can also use the search box and additional filters (Project, Created By) to 
 
 On the Favorites page you can use the same actions as on the main section pages:
 
-| Item type  | Available actions                                                                      |
-| ---------- | -------------------------------------------------------------------------------------- |
-| Assistants | Start chat, edit, share, and other assistant actions via the card menu                 |
-| Skills     | View details, attach to assistant, and other skill actions                             |
-| Workflows  | Start Chat, Start Execution, open card, and other workflow actions via the 3-dots menu |
+| Item type   | Available actions                                                                      |
+| ----------- | -------------------------------------------------------------------------------------- |
+| Assistants  | Start chat, edit, share, and other assistant actions via the card menu                 |
+| Skills      | View details, attach to assistant, and other skill actions                             |
+| Workflows   | Start Chat, Start Execution, open card, and other workflow actions via the 3-dots menu |
+| Hosted apps | Open the application and the other card menu actions allowed for the user              |
+
+## Hosted Applications
+
+Hosted applications are starred on their cards and details pages on the **Applications** page. They appear in the **Hosted apps** section of the **Favorites** page. See [Favorite Hosted Applications](../applications/hosted-applications/favorites.md).
 
 ## Remove a Favorite
 
-Click the filled star icon on any card — in the original section, on the **Favorites** tab, or on the **Favorites** page. The item is removed immediately and remains accessible in its original section.
+Click the filled star icon on any card — in the original section, on the **Favorites** tab, or on the **Favorites** page. For a hosted application, a confirmation dialog is shown first. The item is removed and remains accessible in its original section.
 
 ## Administrator Configuration
 
