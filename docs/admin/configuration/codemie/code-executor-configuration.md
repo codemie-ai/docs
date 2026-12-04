@@ -18,7 +18,7 @@ Each execution is submitted as a Kubernetes `Job`. A fresh pod runs the user cod
 :::warning `sandbox-shared` was removed
 The `sandbox-shared` mode, which reused long-lived pods from a pool, no longer exists. A leftover `CODE_EXECUTOR_SANDBOX_MODE=sandbox-shared` runs in `sandbox-jobs` mode and logs a warning once per process. Remove the variable, together with `CODE_EXECUTOR_SESSION_TIMEOUT`, `CODE_EXECUTOR_KEEP_TEMPLATE` and `CODE_EXECUTOR_SKIP_ENVIRONMENT_SETUP`, which have no effect any more.
 
-Before upgrading an environment that ran in `sandbox-shared` mode, make sure it meets the `sandbox-jobs` requirements: the [RBAC permissions](#rbac-configuration) and the `gvisor` RuntimeClass (or the class set in `CODE_EXECUTOR_RUNTIME_CLASS_NAME`). Otherwise every execution waits up to about 90 seconds and then fails with an "environment unavailable" error.
+Before upgrading an environment that ran in `sandbox-shared` mode, make sure it meets the `sandbox-jobs` requirements: the [RBAC permissions](#rbac-configuration) and the RuntimeClass set in `CODE_EXECUTOR_RUNTIME_CLASS_NAME` (`gvisor` by default, recommended). Otherwise every execution waits up to about 90 seconds and then fails with an "environment unavailable" error.
 
 After the upgrade, delete the pooled pods left behind by the old mode. The selector leaves the pods of running Jobs alone:
 
