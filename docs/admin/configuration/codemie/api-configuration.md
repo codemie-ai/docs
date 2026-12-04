@@ -1310,12 +1310,14 @@ Compress the messages sent to the model with Headroom. Compression also requires
 
 ### Workflow Configuration
 
-| Parameter                      | Type    | Default | Description                                                                           |
-| ------------------------------ | ------- | ------- | ------------------------------------------------------------------------------------- |
-| `WORKFLOW_MAX_CONCURRENCY`     | integer | `5`     | Max simultaneous workflow executions to control resource usage                        |
-| `WORKFLOW_DEFAULT_CONCURRENCY` | integer | `2`     | Default concurrency when not specified by workflow                                    |
-| `WORKFLOW_GENERATION_ENABLED`  | boolean | `false` | Enable AI-assisted workflow generation feature                                        |
-| `WORKFLOW_GENERATOR_LLM_MODEL` | string  | `""`    | LLM model used for workflow generation; falls back to global default model when empty |
+| Parameter                                  | Type    | Default | Description                                                                                                                                                                                                                                                                                               |
+| ------------------------------------------ | ------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `WORKFLOW_MAX_CONCURRENCY`                 | integer | `5`     | Max simultaneous workflow executions to control resource usage                                                                                                                                                                                                                                            |
+| `WORKFLOW_DEFAULT_CONCURRENCY`             | integer | `2`     | Default concurrency when not specified by workflow                                                                                                                                                                                                                                                        |
+| `WORKFLOW_GENERATION_ENABLED`              | boolean | `false` | Enable AI-assisted workflow generation feature                                                                                                                                                                                                                                                            |
+| `WORKFLOW_CONTRACT_LINKING_ENABLED`        | boolean | `false` | Enable save-time contract warnings, coverage, and **Check**. The `input_schema` structure checks apply with either flag value. Changes require a restart of the `codemie-api` service. See [Platform prerequisite](../../../user-guide/workflows/configuration/workflow-states.md#platform-prerequisite). |
+| `WORKFLOW_CONTRACT_RUNTIME_CHECKS_ENABLED` | boolean | `false` | Enable conformance checks and findings for declared contracts during execution. Independent of `WORKFLOW_CONTRACT_LINKING_ENABLED`. The workflow or state `runtime_validation` sets the mode.                                                                                                             |
+| `WORKFLOW_GENERATOR_LLM_MODEL`             | string  | `""`    | LLM model used for workflow generation; falls back to global default model when empty                                                                                                                                                                                                                     |
 
 ### Sub-workflows
 

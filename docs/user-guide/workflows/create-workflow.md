@@ -33,7 +33,9 @@ The **Create Workflow** page opens with the Visual Workflow Editor, an empty can
 
 The **Visual Workflow Editor** is a drag-and-drop interface that makes building workflows intuitive and visual. Instead of writing YAML code, you design workflows graphically.
 
-![Visual Workflow Editor with an example workflow loaded](./images/visual-editor-controls.png)
+![Workflow editor with Check, save actions, and Workflow Config outlined](./images/editor-controls.png)
+
+The orange rectangles identify **Check**, the save actions, and **Workflow Config**.
 
 :::tip Learn by Watching
 Watch this [video walkthrough of the Visual Workflow Editor](https://youtu.be/zacMZpM5MNU?si=dML07SgqFmL56TjQ) to see all features in action.
@@ -84,10 +86,12 @@ This section provides essential tools for managing your workflow:
 
 - **Cancel**: Discard changes and exit without saving
 - **Save**: Save the current workflow configuration
-- **Save and Run**: Save and immediately execute the workflow
+- **Save and Run**: Save the workflow, then open the run dialog unless contract warnings need review
 
 **Workflow Tools:**
 
+- **Check**: Validate the current configuration without saving or executing it
+- **Issues**: Open the findings from the latest check or save
 - **Load Example**: Load a pre-built example workflow as a starting point (shown only when a new workflow is created)
 - **Documentation**: Open this documentation
 - **Beautify**: Automatically organize and align nodes for better visual layout
@@ -139,9 +143,30 @@ Categories are managed centrally and shared with assistants. See [Assistant Cate
 - **Summarization Settings**: The **Enable Summarization** switch (on by default), **Tokens Limit Before Summarization** (placeholder 100000) and **Messages Limit Before Summarization** (placeholder 20)
 - **Performance Settings**: **Max Concurrency** (parallel task execution, placeholder 10) and **Recursion Limit** (placeholder 25)
 - **Retry Policy**: **Max Attempts** (placeholder 10), **Initial Interval (sec)** (1), **Max Interval (sec)** (60) and **Backoff Factor** (2) for failed operations
+- **Contracts**: Set workflow validation modes and input-contract coverage, depending on the platform settings.
 - **Context Compression (Headroom)**: Compress the context of every assistant node to reduce token usage. It contains the **Enable context compression** switch (off by default), the **Compress user input** and **Compress tool outputs** checkboxes (both selected once compression is enabled), a **Strategy** list (**Lossless**, **Balanced** or **Aggressive**; **Balanced** is shown by default) and a **Reset to defaults** button. Sub-assistants do not inherit this setting. System prompts, assistant replies, attached files and images are not compressed. The section is shown only when Headroom is enabled for the instance. See [Context Compression (Headroom)](../assistants/context-compression.md#set-compression-for-the-whole-workflow)
 
 Each section can be expanded or collapsed. The fields show their default values as placeholders.
+
+#### Workflow contract settings
+
+Open **Workflow Config → Advanced** and expand **Contracts**:
+
+- With save-time linking enabled, **Save validation** governs Save, Check, and dry-run. Turn on
+  **Require input contracts** to require declared or derived input coverage on every reachable
+  state.
+- With runtime checks enabled, select **Runtime validation**. **Default (warn)** records
+  violations and lets the node continue. Select **strict** to fail a node on a violation when
+  the checker successfully records it. Save the settings and use the page-level **Save** to
+  update the workflow.
+
+![Workflow Contracts settings with Runtime validation set to warn](./images/workflow-runtime-validation.jpg)
+
+When only runtime checks are enabled, **Contracts** shows **Runtime validation**. Edit
+`input_schema` in the YAML editor in that configuration.
+
+See [Validation modes and required coverage](./configuration/workflow-states.md#validation-modes-and-required-coverage)
+and [Runtime contract checks](./configuration/workflow-states.md#runtime-contract-checks).
 
 :::info Configuration Sync
 Changes made in the Visual Editor are automatically reflected in the YAML configuration, and vice versa. Both views stay synchronized in real-time.
@@ -155,6 +180,21 @@ Changes made in the Visual Editor are automatically reflected in the YAML config
 2. **Configure the Node**: Click the node to open its **Node configuration** panel
 3. **Set Parameters**: Customize the node's behavior (assistant selection, task prompts, conditions, etc.)
 4. **Save Configuration**: Click **Save** in the panel to apply the changes, or **Cancel** to discard them
+
+#### Node contract fields
+
+Select an action node. Its **Contracts** section is expanded by default. The Assistant node below
+declares an optional `topic` input and an example-form `reply` output. It inherits **Save validation**
+from the workflow and overrides **Runtime validation** with **strict**.
+
+![Assistant node Contracts section with Save validation inherited and Runtime validation set to strict](./images/node-runtime-validation.jpg)
+
+When runtime checks are enabled, a node shows **Runtime validation** in **Contracts** if it has
+an input contract field with text or a schema-shaped state output contract. Keep **Use workflow default**
+to inherit the workflow mode, or select **warn** or **strict**. Save the node, then use the
+page-level **Save**. For a Transform node’s runtime output check, set the state-level
+`output_schema` in YAML. The **Output Schema** field in **Transform Configuration** controls the
+transform's own output validation. See [Output check details](./configuration/workflow-states.md#when-each-check-runs-and-what-it-reports).
 
 #### Smart Configuration Validation
 
@@ -345,19 +385,103 @@ Writing a workflow from scratch without `meta_states` is safe — the editor lay
 automatically the first time it opens, then saves the resulting positions.
 :::
 
+## Checking Workflow Contracts
+
+**Check** validates the current configuration without saving it or starting an execution.
+Use it after you change a contract, a node, or a connection.
+
+### Read errors and warnings
+
+1. Click **Check**.
+2. Read the **Issues** panel. Errors appear before warnings. Informational findings appear under
+   **Unverified**, which starts collapsed when other groups are present.
+3. Read the coverage count separately from the findings. Full coverage does not prove that the
+   requirements passed.
+
+In the example below, **Producer** supplies a number named `value`. **Consumer** requires a
+string named `value` and another field named `missing`. Check reports one type warning and one
+missing-field error. The error blocks saving even in `warn` mode. Both states have input
+contracts, so coverage is still **2 of 2**.
+
+![Issues panel with one error, one warning, full coverage, and the affected node outlined](./images/mixed-errors-and-warnings.png)
+
+**Changes not saved yet** appears when you check a new workflow or one with unsaved edits. It
+means the result describes the form on your screen, not a stored workflow. A Check on a saved,
+unedited workflow shows no such note.
+
+The **Issues** button shows the number of unresolved findings, and its color follows the most
+severe one. If no issues are found, the panel stays closed and a message reports
+**No issues found** with the coverage count. A Check that takes longer than 30 seconds stops with
+**Check timed out. Try again.** For the outcome rules, see [Requirement outcomes](./configuration/workflow-states.md#requirement-outcomes).
+
+### Find and repair an issue
+
+Select **Go to Issue** on a finding. The editor opens the relevant node configuration and focuses
+the field. Here, the missing-field error points to **Consumer → Input contract**.
+
+For a workflow-level finding on **Save validation** or **Require input contracts**, **Go to Issue**
+opens **Workflow Config → Advanced** with the **Contracts** section expanded.
+
+When the node form has no control for the field, **Go to Issue** opens the YAML editor instead.
+This happens, for example, for a task on a Tool or Transform node, or for a contract key while
+contract linking is disabled on the platform.
+
+![Go to Issue focuses the input contract and displays its error message](./images/go-to-issue.png)
+
+To repair this example, remove `missing` from both `properties` and `required`, and change the
+type of `value` from `string` to `number`. Apply the node changes with the panel's **Save** button.
+Then open **Issues** again.
+
+![Issues marked Resolved after a local edit, with Check outlined](./images/resolved-before-check.png)
+
+**Resolved** means the local field changed. It does not prove that backend validation passed.
+An issue without a field location is not marked **Resolved** by a local edit. It is marked
+**Resolved** only when you remove its state, and it stays in the list until the next Check or
+Save. Click **Check** again. This repaired example returns no issues. Use the page-level **Save** to
+store the workflow.
+
 ## Saving and Running Workflows
 
 ### Save Options
 
 - **Save**: Save the workflow configuration without executing
-- **Save and Run**: Save and immediately execute the workflow to test it
+- **Save and Run**: Save the workflow, then open the run dialog so you can start an execution
 - **Cancel**: Discard all changes and exit
+
+#### Saving with contract warnings
+
+When the workflow has [contract](./configuration/workflow-states.md#using-check-in-the-editor)
+warnings, the visual editor saves it and stays open. This applies to both **Save** and
+**Save and Run**: Save does not return to the workflow list, and Save and Run does not continue
+straight to execution. A new workflow switches from the create page to the edit page. The editor
+then offers three actions:
+
+- **Saved** is a disabled indicator that confirms the workflow was stored. Warnings do not
+  prevent saving.
+- **Done** closes the editor.
+- **Run anyway** continues to the run dialog despite the warnings. Execution still requires the
+  run dialog: enter the input and start the run there.
+
+These actions stay until you edit the workflow. After an edit, **Cancel**, **Save**, and
+**Save and Run** return.
+
+The example below keeps only the type mismatch from the previous section. Save succeeds in
+`warn` mode. The outlined status and actions confirm that the workflow is saved and that execution
+is a separate choice. The **Issues** panel reads **Workflow created with warnings** after the first
+save of a new workflow and **Saved with warnings** after a later save.
+
+![Workflow created with warnings, with Done, Saved, and Run anyway outlined](./images/saved-with-warnings.png)
+
+Warnings and informational `UNVERIFIED` results are different. A warning means the analysis
+found a likely problem, such as an optional field that a state needs. `UNVERIFIED` means the
+analysis could not establish the result, and in `warn` mode it is informational only. Under
+`strict`, `UNVERIFIED` results block saving.
 
 ### Testing Your Workflow
 
 After creating your workflow:
 
-1. Click **Save and Run** to test immediately
+1. Click **Save and Run** to save and open the run dialog
 2. Enter required input parameters in the execution dialog
 3. Monitor the execution progress
 4. Review the results and debug if needed
