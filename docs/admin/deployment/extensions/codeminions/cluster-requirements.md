@@ -16,8 +16,10 @@ requirements below and install the Agent Substrate CLI.
 ## Check Cluster Capabilities
 
 Agent Substrate depends on the `PodCertificateRequest` and `ClusterTrustBundle` APIs and on their Pod volume
-projections. Kubernetes 1.37 makes them generally available (GA) and serves them at `certificates.k8s.io/v1` by
-default: no change of the API server configuration is needed.
+projections.
+
+Kubernetes 1.37 makes them generally available (GA) and serves them at `certificates.k8s.io/v1` by default: no change
+of the API server configuration is needed.
 
 1. Check the API server version:
 

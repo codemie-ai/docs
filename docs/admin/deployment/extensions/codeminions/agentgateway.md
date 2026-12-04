@@ -13,9 +13,7 @@ import TabItem from '@theme/TabItem';
 
 # Step 3: Agentgateway
 
-The sandboxes reach the integrations and the LLM through agentgateway. This step installs its controller. The gateway
-itself and the CodeMinions routes come later, in [Step 7: Integration Gateway](./integration-gateway.md):
-they need Agent Substrate.
+The sandboxes reach the integrations and the LLM through agentgateway. This step installs its controller.
 
 ## What Is Deployed
 

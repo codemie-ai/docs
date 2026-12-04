@@ -14,8 +14,7 @@ import TabItem from '@theme/TabItem';
 # Step 4: Agent Substrate
 
 Agent Substrate runs the sandboxes of the CodeMinions sessions. This step installs its control plane with the keys,
-the database and the CRDs it needs. The worker pods of the sessions come later, in
-[Step 6: Worker Pool and Session](./worker-pool.md).
+the database and the CRDs it needs.
 
 ## What Is Deployed
 
