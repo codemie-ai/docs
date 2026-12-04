@@ -33,6 +33,33 @@ Do not upgrade LiteLLM beyond this version until it has been verified with CodeM
 
 ## December 2026 {#2026-12}
 
+<details className="release" id="v2-74-0">
+<summary><span className="release__version">CodeMie 2.74.0</span><span className="release__date">TBD</span><span className="badge badge--danger">Breaking</span><span className="badge badge--warning">Config changes</span></summary>
+
+**Release Date:** TBD
+
+<h3>Third-Party Component Updates</h3>
+
+No third-party component updates in this release.
+
+<h3>Configuration Changes</h3>
+
+<h4>Code Executor</h4>
+
+1. **`sandbox-shared` mode removed** — the Code Executor now runs only in `sandbox-jobs` mode (one Kubernetes Job per execution). The shared mode has been deprecated since [2.55.0](#v2-55-0), where `sandbox-jobs` became the default. A leftover `CODE_EXECUTOR_SANDBOX_MODE=sandbox-shared` runs as `sandbox-jobs` and logs a warning, so remove it.
+
+   :::warning Check the Jobs requirements before upgrading
+   Environments that ran in `sandbox-shared` mode and have the Code Executor enabled (`CODE_EXECUTOR_ENABLED=true`) need the RBAC permissions for Jobs. Without them, executions fail at once with an "environment unavailable" error.
+
+   `CODE_EXECUTOR_RUNTIME_CLASS_NAME` defaults to `gvisor` (recommended), and that RuntimeClass must exist in the cluster. Otherwise the pod cannot start and each execution fails with a timeout after about 90 seconds. An empty value or `none` omits the RuntimeClass (not recommended for production).
+   :::
+
+2. **Settings removed** — `CODE_EXECUTOR_SESSION_TIMEOUT`, `CODE_EXECUTOR_KEEP_TEMPLATE`, and `CODE_EXECUTOR_SKIP_ENVIRONMENT_SETUP` have no effect any more. `CODE_EXECUTOR_MAX_POD_POOL_SIZE` now limits concurrent Jobs per replica.
+
+For the requirements, the cleanup of leftover pooled pods, and other details, see [Code Executor Configuration](../../configuration/codemie/code-executor-configuration.md#sandbox-mode).
+
+</details>
+
 <details className="release" id="v2-73-0">
 <summary><span className="release__version">CodeMie 2.73.0</span><span className="release__date">Dec 3, 2026</span><span className="badge badge--danger">Breaking</span><span className="badge badge--warning">Config changes</span></summary>
 
