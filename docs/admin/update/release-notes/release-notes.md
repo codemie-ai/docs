@@ -46,26 +46,17 @@ No third-party component updates in this release.
 
 <h4>Code Executor</h4>
 
-1. **`sandbox-shared` mode removed** — the Code Executor and the Workspace Script tool now run only in `sandbox-jobs` mode, where every execution starts its own Kubernetes Job. The shared mode, which ran code in pooled executor pods, is no longer available.
+1. **`sandbox-shared` mode removed** — the Code Executor now runs only in `sandbox-jobs` mode (one Kubernetes Job per execution). A leftover `CODE_EXECUTOR_SANDBOX_MODE=sandbox-shared` runs as `sandbox-jobs` and logs a warning, so remove it.
 
-   A leftover `CODE_EXECUTOR_SANDBOX_MODE=sandbox-shared` is not rejected. It runs in `sandbox-jobs` mode and logs a warning once per process. Remove the variable from the configuration. Any other unknown value still fails at startup.
-
-   :::warning Environments still on `sandbox-shared` must meet the Jobs requirements
-   An environment that ran in `sandbox-shared` mode switches to `sandbox-jobs` after the upgrade. If it does not meet the `sandbox-jobs` requirements (the RBAC verbs for Jobs and the `gvisor` RuntimeClass), every execution waits up to about 90 seconds and then fails with an "environment unavailable" error. Check the pre-upgrade checklist in the Code Executor README before upgrading.
+   :::warning Check the Jobs requirements before upgrading
+   Environments that ran in `sandbox-shared` mode need the RBAC permissions for Jobs and the `gvisor` RuntimeClass. Without them, every execution fails with an "environment unavailable" error after about 90 seconds.
    :::
 
-2. **Settings removed** — the following variables have no effect and can be deleted from the configuration:
-   - `CODE_EXECUTOR_SESSION_TIMEOUT`
-   - `CODE_EXECUTOR_KEEP_TEMPLATE`
-   - `CODE_EXECUTOR_SKIP_ENVIRONMENT_SETUP`
+2. **Settings removed** — `CODE_EXECUTOR_SESSION_TIMEOUT`, `CODE_EXECUTOR_KEEP_TEMPLATE`, and `CODE_EXECUTOR_SKIP_ENVIRONMENT_SETUP` have no effect any more. `CODE_EXECUTOR_MAX_POD_POOL_SIZE` now limits concurrent Jobs per replica.
 
-3. **`CODE_EXECUTOR_MAX_POD_POOL_SIZE` now limits concurrent Jobs** — the name is unchanged for compatibility, but the value is the maximum number of concurrent executions per replica. There is no pod pool.
+3. **Cleanup and metrics** — delete the leftover pooled pods, and note that the `sandbox_mode` metrics label always reports `sandbox-jobs`.
 
-4. **Metrics label** — the `sandbox_mode` label is kept and always reports `sandbox-jobs`. Dashboards and alerts that filter on `sandbox-shared` stop receiving data.
-
-5. **Leftover pooled pods** — pods created by the shared mode are not removed automatically. After the upgrade, delete them with `kubectl delete pods -n <executor-namespace> -l 'app=codemie-executor,!job-name'`. The selector leaves the pods of running Jobs alone.
-
-6. **RBAC unchanged** — the executor Role keeps its pod create and delete permissions. Narrowing it is planned as a separate change.
+For the cleanup command, requirements, and details, see [Code Executor Configuration](../../configuration/codemie/code-executor-configuration.md#sandbox-mode).
 
 </details>
 
