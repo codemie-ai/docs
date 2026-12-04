@@ -433,6 +433,7 @@ Configuration examples for these models can be found in the provider-specific se
 | [`gemini-4-argon`](#gemini-4-argon)                | Gemini 4 Argon                         |
 | [`gemini-4-carbon`](#gemini-4-carbon)              | Gemini 4 Carbon                        |
 | [`gemini-4-hydrogen`](#gemini-4-hydrogen)          | Gemini 4 Hydrogen                      |
+| [`gemini-4-neon`](#gemini-4-neon)                  | Gemini 4 Neon                          |
 | [`text-embedding-005`](#embeddings-for-text)       | Text Embedding                         |
 
 ### GitHub Copilot Models
@@ -1935,6 +1936,37 @@ The EU deployment has `order: 1` and the global deployment has `order: 2`. LiteL
     id: gemini-4-hydrogen-global
     base_model: vertex_ai/gemini-4-hydrogen
     label: "Gemini 4 Hydrogen"
+```
+
+</details>
+
+#### Gemini 4 Neon
+
+The EU deployment has `order: 1` and the global deployment has `order: 2`. LiteLLM sends requests to the EU endpoint first and falls back to the global endpoint only when the EU deployment is unavailable.
+
+<details>
+<summary><strong>Gemini 4 Neon</strong></summary>
+
+```yaml
+- model_name: gemini-4-neon
+  litellm_params:
+    model: vertex_ai/gemini-4-neon
+    vertex_location: "eu"
+    order: 1
+  model_info:
+    id: gemini-4-neon-eu
+    base_model: vertex_ai/gemini-4-neon
+    label: "Gemini 4 Neon"
+
+- model_name: gemini-4-neon
+  litellm_params:
+    model: vertex_ai/gemini-4-neon
+    vertex_location: "global"
+    order: 2
+  model_info:
+    id: gemini-4-neon-global
+    base_model: vertex_ai/gemini-4-neon
+    label: "Gemini 4 Neon"
 ```
 
 </details>
