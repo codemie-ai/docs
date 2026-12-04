@@ -33,6 +33,42 @@ Do not upgrade LiteLLM beyond this version until it has been verified with CodeM
 
 ## December 2026 {#2026-12}
 
+<details className="release" id="v2-74-0">
+<summary><span className="release__version">CodeMie 2.74.0</span><span className="release__date">TBD</span><span className="badge badge--danger">Breaking</span><span className="badge badge--warning">Config changes</span></summary>
+
+**Release Date:** TBD
+
+<h3>Third-Party Component Updates</h3>
+
+No third-party component updates in this release.
+
+<h3>Configuration Changes</h3>
+
+<h4>Code Executor</h4>
+
+1. **`sandbox-shared` mode removed** — the Code Executor and the Workspace Script tool now run only in `sandbox-jobs` mode, where every execution starts its own Kubernetes Job. The shared mode, which ran code in pooled executor pods, is no longer available.
+
+   A leftover `CODE_EXECUTOR_SANDBOX_MODE=sandbox-shared` is not rejected. It runs in `sandbox-jobs` mode and logs a warning once per process. Remove the variable from the configuration. Any other unknown value still fails at startup.
+
+   :::warning Environments still on `sandbox-shared` must meet the Jobs requirements
+   An environment that ran in `sandbox-shared` mode switches to `sandbox-jobs` after the upgrade. If it does not meet the `sandbox-jobs` requirements (the RBAC verbs for Jobs and the `gvisor` RuntimeClass), every execution waits up to about 90 seconds and then fails with an "environment unavailable" error. Check the pre-upgrade checklist in the Code Executor README before upgrading.
+   :::
+
+2. **Settings removed** — the following variables have no effect and can be deleted from the configuration:
+   - `CODE_EXECUTOR_SESSION_TIMEOUT`
+   - `CODE_EXECUTOR_KEEP_TEMPLATE`
+   - `CODE_EXECUTOR_SKIP_ENVIRONMENT_SETUP`
+
+3. **`CODE_EXECUTOR_MAX_POD_POOL_SIZE` now limits concurrent Jobs** — the name is unchanged for compatibility, but the value is the maximum number of concurrent executions per replica. There is no pod pool.
+
+4. **Metrics label** — the `sandbox_mode` label is kept and always reports `sandbox-jobs`. Dashboards and alerts that filter on `sandbox-shared` stop receiving data.
+
+5. **Leftover pooled pods** — pods created by the shared mode are not removed automatically. After the upgrade, delete them with `kubectl delete pods -n <executor-namespace> -l 'app=codemie-executor,!job-name'`. The selector leaves the pods of running Jobs alone.
+
+6. **RBAC unchanged** — the executor Role keeps its pod create and delete permissions. Narrowing it is planned as a separate change.
+
+</details>
+
 <details className="release" id="v2-73-0">
 <summary><span className="release__version">CodeMie 2.73.0</span><span className="release__date">Dec 3, 2026</span><span className="badge badge--danger">Breaking</span><span className="badge badge--warning">Config changes</span></summary>
 
