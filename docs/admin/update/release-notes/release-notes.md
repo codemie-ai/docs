@@ -34,9 +34,9 @@ Do not upgrade LiteLLM beyond this version until it has been verified with CodeM
 ## December 2026 {#2026-12}
 
 <details className="release" id="v2-73-0">
-<summary><span className="release__version">CodeMie 2.73.0</span><span className="release__date">TBD</span><span className="badge badge--danger">Breaking</span><span className="badge badge--warning">Config changes</span></summary>
+<summary><span className="release__version">CodeMie 2.73.0</span><span className="release__date">Dec 3, 2026</span><span className="badge badge--danger">Breaking</span><span className="badge badge--warning">Config changes</span></summary>
 
-**Release Date:** TBD
+**Release Date:** December 3, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.73.0)
 
 <h3>Third-Party Component Updates</h3>
 
@@ -350,7 +350,14 @@ No breaking configuration changes were introduced in this release.
 
 </details>
 
-## October 2026 {#2026-10}
+## Older Releases {#older-releases}
+
+Releases from previous months, grouped by year and month. Expand a month to see its releases.
+
+### 2026 {#older-2026}
+
+<details className="release-archive" id="2026-10">
+<summary><span className="release-archive__month">October</span><span className="release-archive__count">9 releases</span><span className="release-archive__range">2.55.0 – 2.63.0</span></summary>
 
 <details className="release" id="v2-63-0">
 <summary><span className="release__version">CodeMie 2.63.0</span><span className="release__date">Oct 30, 2026</span><span className="badge badge--info">Component updates</span></summary>
@@ -555,11 +562,7 @@ No third-party component updates in this release.
 
 </details>
 
-## Older Releases {#older-releases}
-
-Releases from previous months, grouped by year and month. Expand a month to see its releases.
-
-### 2026 {#older-2026}
+</details>
 
 <details className="release-archive" id="2026-09">
 <summary><span className="release-archive__month">September</span><span className="release-archive__count">9 releases</span><span className="release-archive__range">2.46.0 – 2.54.0</span></summary>
