@@ -2,7 +2,7 @@
 id: mcp-management
 title: MCP Management
 sidebar_label: ✨ MCP Management
-sidebar_position: 3
+sidebar_position: 6
 pagination_prev: user-guide/tools_integrations/tools/mcp/mcp
 pagination_next: null
 description: Review how many Assistants, Skills, and Workflows use each MCP server in the catalog, and jump to the matching asset list.
