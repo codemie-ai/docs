@@ -4,7 +4,7 @@ title: LiteLLM Model Configuration
 sidebar_label: Model Configuration
 sidebar_position: 2
 pagination_prev: admin/configuration/extensions/litellm-proxy/budget-configuration
-pagination_next: admin/configuration/extensions/litellm-proxy/spend-logs-retention
+pagination_next: admin/configuration/extensions/litellm-proxy/model-tracker
 ---
 
 # LiteLLM Model Configuration
@@ -14,6 +14,8 @@ pagination_next: admin/configuration/extensions/litellm-proxy/spend-logs-retenti
 This guide explains how to add and configure AI models in LiteLLM Proxy for AI/Run CodeMie. LiteLLM acts as a unified gateway to multiple LLM providers.
 
 See the official LiteLLM documentation for [supported providers and models](https://docs.litellm.ai/docs/providers).
+
+New Anthropic, Google and OpenAI models can be proposed automatically, and models close to deprecation reported, by the [LiteLLM Model Tracker](./model-tracker.md).
 
 ## LiteLLM Proxy Config Structure
 

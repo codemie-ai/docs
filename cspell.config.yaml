@@ -53,6 +53,7 @@ words:
   - Langchain
   - bitnami
   - litellm
+  - Tekton
   - reportportal
   - berriai
   - Ollama
