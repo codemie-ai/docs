@@ -41,7 +41,7 @@ For each new model the tracker opens:
 
 For an Azure OpenAI model it first opens a merge request in the Azure terraform repository that deploys the model in the regions from `azure.regions`. Both LiteLLM merge requests link to it, and they should be merged only after the deployment exists.
 
-Each merge request uses a branch named from `mr.branch_template` (default `{ticket}-add-{slug}-{group}`). If a merge request for that branch is already open, the next daily run skips it instead of opening a duplicate.
+Each merge request uses a branch named from `mr.branch_template` (default `{ticket}-add-{slug}-{provider}-{group}`), so every model, provider and merge request group gets its own branch. If a merge request for that branch is already open, the next daily run skips it instead of opening a duplicate (`skipped_open_mr`). If it was closed without merging, the run records it as `skipped_closed_mr` and never re-creates it. To have the model proposed again, reopen the closed merge request. A closed terraform merge request also skips both LiteLLM merge requests of that model.
 
 The new entries are written by the CodeMie agent with in-repo skills. The agent copies the nearest existing entry of the same provider and model family and changes only the model key, `model_name`, `model_info.id`, `base_model` and `label`. Before anything is pushed, a deterministic check rejects the edit if it removes, changes or reorders an existing line, adds lines outside `model_list`, duplicates a `model_info.id`, or adds a `base_model` that is not in the price file.
 
@@ -112,9 +112,11 @@ notify:
 
 mr:
   ticket: 'PROJ-123'
-  branch_template: '{ticket}-add-{slug}-{group}'
+  branch_template: '{ticket}-add-{slug}-{provider}-{group}'
 
 codemie:
+  base_url: 'https://codemie.example.com/code-assistant-api'
+  token_endpoint: 'https://auth.example.com/realms/<realm>/protocol/openid-connect/token'
   model: 'claude-sonnet-5-5[1m]'
   effort: 'medium'
   project: 'my-project'
@@ -125,6 +127,8 @@ timeouts:
 ```
 
 `token_env` names the environment variable that holds the write token for that host. The job sends each token only to its own host.
+
+`codemie.base_url` and `codemie.token_endpoint` set the CodeMie API and the OAuth token endpoint the agent uses. The `CODEMIE_BASE_URL` and `OAUTH_TOKEN_ENDPOINT` environment variables, when set, override them.
 
 ## Pipeline
 
