@@ -165,7 +165,7 @@ KC_EMAIL=$'.email.palette.primary = "#112233" | .email.palette.text = "#223344" 
   [ ! -e "$OUT" ]
 }
 
-@test "snippet: stdout holds the names-only YAML for keycloak-helm and oauth2-proxy" {
+@test "snippet: stdout holds the names-only YAML for keycloak-helm and codemie-platform-config" {
   kc_run_chart
   [ "$status" -eq 0 ]
   expected='keycloakx:
@@ -177,15 +177,17 @@ KC_EMAIL=$'.email.palette.primary = "#112233" | .email.palette.text = "#223344" 
       - favicon.svg
       - logo-dark.svg
       - logo-light.svg
-realm:
-  themes:
-    loginTheme: acme-brand
-    emailTheme: acme-brand'
+keycloak-config:
+  realms:
+    codemie-prod:
+      themes:
+        login: acme-brand
+        email: acme-brand'
   [ "$(grep -v '^#' <<<"$output")" = "$expected" ]
   # the snippet is valid YAML and carries no file content
   printf '%s\n' "$output" >"$BATS_TEST_TMPDIR/snippet.yaml"
   [ "$(yq eval '.keycloakx.childTheme.images | length' "$BATS_TEST_TMPDIR/snippet.yaml")" = "4" ]
-  [ "$(yq eval '.realm.themes.emailTheme' "$BATS_TEST_TMPDIR/snippet.yaml")" = "acme-brand" ]
+  [ "$(yq eval '.keycloak-config.realms.codemie-prod.themes.email' "$BATS_TEST_TMPDIR/snippet.yaml")" = "acme-brand" ]
   # no file is written for it
   [ -z "$(find "$OUT" "$CHART" -name '*.yaml')" ]
 }

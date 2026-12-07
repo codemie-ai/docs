@@ -208,7 +208,7 @@ The sender name of platform emails comes from the `EMAIL_FROM_NAME` setting in t
 
 The email colors are an explicit palette. The kit does not derive them from `colors`. To map them by hand, follow the guidance in [Email Palette](./package-reference.md#email-palette). Omitted roles keep the platform defaults.
 
-The API reads `email/brand.yaml` and the email logo from the ConfigMap `codemie-brand-email`. The API values files mount it at `/etc/codemie/brand.yaml` and `/etc/codemie/brand-assets`. A brand change needs an API restart, which the hash of `helm-charts.sh` triggers.
+The API reads `email/brand.yaml` and the email logo from the ConfigMap `codemie-brand-email`. The API values files mount the whole ConfigMap at `/etc/codemie/brand-assets` and set `BRAND_CONFIG_PATH` to `/etc/codemie/brand-assets/brand.yaml`. The ConfigMap is a hard dependency: without it the API pod does not start, so deploy the UI release before the API. A brand change needs an API restart, which the hash of `helm-charts.sh` triggers.
 
 ## Keycloak Login Page and Emails
 
@@ -314,7 +314,7 @@ kit/apply-keycloak-theme --output-dir my-brand/keycloak-theme --chart-dir keyclo
   my-brand/keycloak-theme-package.yaml my-brand/assets
 ```
 
-The folder named by `--chart-dir` must exist. The script mirrors the theme into `keycloak-helm/theme`, the folder that the Keycloak chart reads, and replaces that folder as a whole. Only with this option does the script touch a chart folder and print the YAML snippet. The script prints the snippet on standard output and writes no file for it. The snippet holds the names only: `keycloakx.childTheme.images` (file names), `childTheme.name`, and `realm.themes.loginTheme` and `emailTheme` with the theme name. Paste the `keycloakx` part into `keycloak-helm/values-<cloud>.yaml` and the `realm` part into `oauth2-proxy/values-<cloud>.yaml`:
+The folder named by `--chart-dir` must exist. The script mirrors the theme into `keycloak-helm/theme`, the folder that the Keycloak chart reads, and replaces that folder as a whole. Only with this option does the script touch a chart folder and print the YAML snippet. The script prints the snippet on standard output and writes no file for it. The snippet holds the names only: `keycloakx.childTheme.images` (file names), `childTheme.name`, and the realm theme values `login` and `email` with the theme name. Paste the `keycloakx` part into `keycloak-helm/values-<cloud>.yaml` and the `keycloak-config` part into `codemie-platform-config/values-<cloud>.yaml`:
 
 ```yaml
 keycloakx:
@@ -326,21 +326,23 @@ keycloakx:
       - favicon.svg
       - logo-dark.svg
       - logo-light.svg
-realm:
-  themes:
-    loginTheme: acme-brand
-    emailTheme: acme-brand
+keycloak-config:
+  realms:
+    codemie-prod:
+      themes:
+        login: acme-brand
+        email: acme-brand
 ```
 
 The chart fails the render when `images` differs from the image files in the theme folder, so paste the list again after each change of the image names.
 
 Then do these steps:
 
-1. Verify the theme name. The name in `keycloak-helm/values-<cloud>.yaml` (`keycloakx.childTheme.name`), the name in the `oauth2-proxy` values (`realm.themes.loginTheme` and `realm.themes.emailTheme`), and `themeName` in the package must be equal. A typo in one place gives the default login page and no error.
+1. Verify the theme name. The name in `keycloak-helm/values-<cloud>.yaml` (`keycloakx.childTheme.name`), the name in the `codemie-platform-config` values (`keycloak-config.realms.codemie-prod.themes.login` and `.email`), and `themeName` in the package must be equal. A typo in one place gives the default login page and no error.
 2. Check the [hook preflight](#hook-preflight).
-3. Deploy with `helm-charts.sh`, in this order: Keycloak first, wait for the rollout, then the oauth2-proxy release. A realm change does not restart a pod.
+3. Deploy with `helm-charts.sh`, in this order: Keycloak first, wait for the rollout, then the `codemie-platform-config` release. A realm change does not restart a pod.
 
-A change in the Keycloak files alone does not restart the UI pods, because `brand-inputs.txt` does not list them. `helm-charts.sh` hashes `keycloak-helm/theme` and sets the pod annotation for the Keycloak pod. A deployment that sets another `childTheme.folder` in the Keycloak values must copy the files by hand.
+A change in the Keycloak files alone does not restart the UI pods, because `brand-inputs.txt` does not list them. When `keycloak-helm/theme` holds files, `helm-charts.sh` hashes them and sets the pod annotation for the Keycloak pod. A folder without files sets no annotation and does not restart Keycloak. A deployment that sets another `childTheme.folder` in the Keycloak values must copy the files by hand.
 
 The chart route needs a Keycloak theme image that is built and released separately. See [Theme image](#theme-image).
 
@@ -354,7 +356,7 @@ Keycloak selects a theme per realm, not for the whole server. The kit does not s
 
 - In the Keycloak admin console: Realm settings, Themes, then set Login theme and Email theme to the theme name.
 - In a realm import file: set `loginTheme` and `emailTheme` to the theme name.
-- In the `oauth2-proxy` chart: set `realm.themes.loginTheme` and `realm.themes.emailTheme` for the realm that the chart manages. The snippet of the chart route has these values.
+- In the `keycloak-config` chart of `codemie-platform-config`: set `realms.<realm>.themes.login` and `realms.<realm>.themes.email` for the realm that the chart manages, under the key `keycloak-config:` in `codemie-platform-config/values-<cloud>.yaml`. The snippet of the chart route has these values.
 
 ### Without Keycloak or with an external identity provider
 
@@ -365,7 +367,7 @@ When the platform has no Keycloak, or sign-in uses an external identity provider
 The child theme extends the vendor parent theme `codemie-base`, which is part of the Keycloak theme image. The image also holds the built-in theme `codemie`, which keeps the original CodeMie login look. A realm that selects `codemie` does not change. The theme image is built and released separately from the kit, and the kit does not build or publish it.
 
 :::warning Release order
-First release the Keycloak image that contains the vendor themes `codemie-base` (parent) and `codemie`. Then deploy the Keycloak and oauth2-proxy charts that support the child theme. The parent theme must stay installed in Keycloak. When it is removed, the child theme has nothing to extend and the login page breaks. `codemie-base` exists only in the new image, so deploy the charts after the image.
+First release the Keycloak image that contains the vendor themes `codemie-base` (parent) and `codemie`. Then deploy the Keycloak chart and the `codemie-platform-config` chart that support the child theme. The parent theme must stay installed in Keycloak. When it is removed, the child theme has nothing to extend and the login page breaks. `codemie-base` exists only in the new image, so deploy the charts after the image.
 :::
 
 ### Hook preflight
@@ -402,7 +404,9 @@ Then open the login page in a private browser window and confirm the product nam
 This section lists the changes of this version for existing deployments. It stays on this page until the release notes page can take it.
 
 - **Removed `brand.*` keys of the `codemie-ui` chart.** The brand now comes from the folder `codemie-ui/assets` of the wrapper chart. Remove the keys of the old kit from the customer values.
-- **Removed objects of the old kit.** The old `apply-theme` wrote `extraObjects`, `extraVolumes` and `extraVolumeMounts` into the API values. Remove these entries, including the ConfigMap `codemie-brand` and the old mount of `/etc/codemie/brand.yaml`. `helm-charts.sh` stops when the API values mount `/etc/codemie/brand.yaml` twice.
+- **Removed objects of the old kit.** The old `apply-theme` wrote `extraObjects`, `extraVolumes` and `extraVolumeMounts` into the API values. Remove these entries, including the ConfigMap `codemie-brand` and the old mount of `/etc/codemie/brand.yaml`. `helm-charts.sh` stops when the API values still mount `/etc/codemie/brand.yaml`.
+- **The API needs the ConfigMap `codemie-brand-email`.** The API values mount the whole ConfigMap at `/etc/codemie/brand-assets` and set `BRAND_CONFIG_PATH`. Without the ConfigMap the API pod does not start. Deploy the UI release first.
+- **First run restarts pods.** The first `helm-charts.sh` run after the update restarts the UI and API pods, also with no brand. It restarts Keycloak only when `keycloak-helm/theme` holds files.
 - **Moved values files.** The files `codemie-ui/values-<cloud>.yaml` now hold the settings of the `codemie-ui` chart under the key `codemie-ui:`. An old flat values file fails the render, and the error names the key.
 - **Removed `childTheme.data` and `childTheme.binaryData`.** The Keycloak theme files are in the folder `keycloak-helm/theme`. A value in either key makes the chart template fail.
 - **Moved the `keycloak:` block.** The `keycloak:` block (`themeName`) and `email.images.logoUrl` moved from `theme-package.yaml` to the new `keycloak-theme-package.yaml`. `apply-theme` now fails on a leftover `keycloak:` block. The message names the block and says that it moved. Move the theme name to the Keycloak package and run `apply-keycloak-theme` with it.
@@ -462,12 +466,12 @@ Move to `docs/admin/update/release-notes/release-notes.md` and remove here after
 
 The kit is versioned independently of the platform, and the `kitVersion` in the metadata of this page is the version it describes. The `version` field of the UI package must match the major version of the kit.
 
-| Kit version                                | Package `version` | Required platform support                                                                                                                                                                        |
-| ------------------------------------------ | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1                                          | `'1'`             | The `codemie-ui` wrapper chart with the folder `assets` and `branding.enabled`.                                                                                                                  |
-| 1 (with the optional `email` block)        | `'1'`             | An email service that reads `brand.yaml` and the `brand-assets` directory.                                                                                                                       |
-| 1 (with the Keycloak package, chart route) | none              | A Keycloak chart that reads the folder `theme` with the child theme hook, an oauth2-proxy chart with the realm values, and the vendor themes `codemie-base` and `codemie` in the Keycloak image. |
-| 1 (with the Keycloak package, jar route)   | none              | A Keycloak with the `codemie-base` parent theme installed. The jar goes in `providers`, followed by `kc.sh build`.                                                                               |
+| Kit version                                | Package `version` | Required platform support                                                                                                                                                                                                              |
+| ------------------------------------------ | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1                                          | `'1'`             | The `codemie-ui` wrapper chart with the folder `assets` and `branding.enabled`.                                                                                                                                                        |
+| 1 (with the optional `email` block)        | `'1'`             | An email service that reads `brand.yaml` and the `brand-assets` directory.                                                                                                                                                             |
+| 1 (with the Keycloak package, chart route) | none              | A Keycloak chart that reads the folder `theme` with the child theme hook, a `codemie-platform-config` chart with the realm theme values (`keycloak-config`), and the vendor themes `codemie-base` and `codemie` in the Keycloak image. |
+| 1 (with the Keycloak package, jar route)   | none              | A Keycloak with the `codemie-base` parent theme installed. The jar goes in `providers`, followed by `kc.sh build`.                                                                                                                     |
 
 When the package contract changes, this table gains a row.
 

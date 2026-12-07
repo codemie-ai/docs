@@ -506,8 +506,8 @@ need_charts() {
     parent="${k%.*}"
     last="${k##*.}"
     found=no
-    for f in "$CHARTS/keycloak-helm/values-aws.yaml" "$CHARTS/oauth2-proxy/values-aws.yaml"; do
-      if [ "$k" = "keycloakx.childTheme" ] || [ "$parent" = "$k" ]; then
+    for f in "$CHARTS/keycloak-helm/values-aws.yaml" "$CHARTS/codemie-platform-config/charts/keycloak-config/values.yaml"; do
+      if [ "$k" = "keycloakx.childTheme" ] || [ "$k" = "realms.codemie-prod.themes" ] || [ "$parent" = "$k" ]; then
         [ "$(yq eval ".$k | tag" "$f")" = "!!map" ] && found=yes
       else
         [ "$(yq eval ".$parent | has(\"$last\")" "$f" 2>/dev/null)" = "true" ] && found=yes

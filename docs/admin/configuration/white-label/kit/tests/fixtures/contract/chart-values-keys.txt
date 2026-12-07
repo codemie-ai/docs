@@ -1,7 +1,7 @@
 # Copied from the charts repository. Update together with the charts.
 # One entry per line: "<kind> <value>". The contract test looks up every entry in ../codemie-helm-charts
 # when that folder exists, and skips with a message when it is absent.
-#   key          a key path of the values file of keycloak-helm or oauth2-proxy
+#   key          a key path of the values file of keycloak-helm or of the keycloak-config chart
 #   text         a text the Keycloak chart templates hold (layout of the theme folder, marker, name rule)
 #   layout       a path of the assets folder of the wrapper chart (script output)
 #   brand-input  a line of codemie-ui/brand-inputs.txt (chart file, not script output)
@@ -24,10 +24,10 @@ text email/messages/messages_en.properties
 text keycloak-child-theme
 text ^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$
 
-# Realm values (oauth2-proxy)
-key realm.displayName
-key realm.themes.loginTheme
-key realm.themes.emailTheme
+# Realm theme values (keycloak-config chart in codemie-platform-config)
+key realms.codemie-prod.themes
+key realms.codemie-prod.themes.login
+key realms.codemie-prod.themes.email
 
 # Assets layout of the wrapper chart (codemie-ui/assets)
 layout brand.css

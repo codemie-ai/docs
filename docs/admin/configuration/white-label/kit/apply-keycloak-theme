@@ -177,10 +177,12 @@ if [[ -n "$CHART_DIR" ]]; then
   echo "    name: $THEME_NAME"
   echo "    images:"
   while IFS= read -r img; do echo "      - $img"; done <<<"$IMAGES"
-  echo "# oauth2-proxy/values-<cloud>.yaml"
-  echo "realm:"
-  echo "  themes:"
-  echo "    loginTheme: $THEME_NAME"
-  echo "    emailTheme: $THEME_NAME"
+  echo "# codemie-platform-config/values-<cloud>.yaml"
+  echo "keycloak-config:"
+  echo "  realms:"
+  echo "    codemie-prod:"
+  echo "      themes:"
+  echo "        login: $THEME_NAME"
+  echo "        email: $THEME_NAME"
 fi
 for t in "${TARGETS[@]}"; do echo "$KIT_SCRIPT: written $t" >&2; done
