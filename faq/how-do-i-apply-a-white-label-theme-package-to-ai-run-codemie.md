@@ -14,7 +14,7 @@ Keycloak package:
 1. Copy `kit/keycloak-theme-package.yaml` and fill in every field marked `REQUIRED`.
 2. Run `kit/apply-keycloak-theme --output-dir my-brand/keycloak-theme my-brand/keycloak-theme-package.yaml my-brand/assets`. The folder can be at any path.
 3. To get a jar for a Keycloak that is not deployed from the charts, add `--jar my-brand/acme-brand.jar`. The jar needs `zip`. Copy the jar to the `providers` folder of Keycloak and run `kc.sh build`.
-4. To use the Keycloak chart, add `--chart-dir keycloak-helm`. The script mirrors the theme into `keycloak-helm/theme` and prints the names-only YAML for the values of `keycloak-helm` and `oauth2-proxy`.
+4. To use the Keycloak chart, add `--chart-dir keycloak-helm`. The script mirrors the theme into `keycloak-helm/theme` and prints the names-only YAML for the values of `keycloak-helm` and `codemie-platform-config`.
 
 The scripts stop with a message when an input check fails. A plain `helm upgrade` does not restart pods when only brand files changed: `helm-charts.sh` adds a hash of the brand files for that purpose.
 
