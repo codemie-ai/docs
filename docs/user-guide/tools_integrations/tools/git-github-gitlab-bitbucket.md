@@ -220,13 +220,14 @@ Name the repository URL and the branch in the assistant instructions, for exampl
 Work on the repository https://github.com/org/repo. Use the branch develop, and open pull requests into main.
 ```
 
-The assistant passes the repository URL and the branch on every Git tool call:
+The assistant passes the repository URL on every Git tool call, and the branch where one is needed:
 
-- Tools that work on a branch, such as reading, creating, updating or deleting files, take the **branch** on every call. The branch is not remembered between calls, and the repository's default branch is never used in its place.
-- **Create branch** takes the branch to start from. **Create pull request** takes the source branch and the **base branch** the pull request merges into.
+- Tools that work on a branch, such as reading, creating, updating or deleting files, use the **branch** named in the call. When no branch is given, they use the branch last created or switched to in the same repository.
+- **Create branch** starts from the repository's default branch when no start branch is given. **Create pull request** takes the source branch and merges into the repository's default branch when no **base branch** is given.
+- File changes are never written to the default branch implicitly.
 - Tools that do not work on a branch, such as listing branches or reading pull request changes, take only the repository URL.
 
-If the repository URL or a required branch is missing, the tool returns an error asking for it from the assistant instructions instead of guessing.
+If the repository URL is missing, or a file tool gets no branch and none was created or switched to earlier, the tool returns an error asking for it from the assistant instructions instead of guessing.
 
 The credentials come from the Git integration selected on the Git toolkit:
 
@@ -240,7 +241,7 @@ The credentials come from the Git integration selected on the Git toolkit:
 
 - Repository URLs must use the same scheme and host as the integration URL (normally `https`) and must not contain credentials.
 - This mode supports GitHub, GitLab, and Bitbucket. **Azure DevOps Repos** still needs a Code data source. See [Azure DevOps](./git-azuredevops.md).
-- On GitHub, the Git tools still refuse to write directly to the repository's default branch. On GitLab and Bitbucket, writes go to the branch the assistant names; use the provider's protected-branch settings to restrict them.
+- On GitHub, creating and deleting files on the default branch is refused, but updating files is not. Use the provider's protected-branch settings on GitHub, GitLab and Bitbucket to restrict writes to the default branch.
 
 :::
 
