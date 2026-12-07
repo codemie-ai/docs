@@ -124,15 +124,16 @@ The **Datasource Context** control sets the datasources the assistant searches f
 current conversation, in place of the datasources configured on the assistant. The control
 is available in two synchronized places:
 
-- **Chat input toolbar**: right after the **Skills** button.
-- **Configuration section**: in the chat Configuration section.
+- **Chat input toolbar**: the **Datasources** button, right after the **Skills** button.
+  It opens the same datasource selection as the Configuration panel.
+- **Configuration panel**: the **Datasource Context** control in the chat Configuration
+  panel. When no custom datasource is selected, it shows a `Default: <datasource-name>`
+  badge.
 
 A change or reset in one place updates the other immediately. When no datasources are
 available to the user, the control is hidden in both places.
 
-:::caution PLACEHOLDER: remove before merge
-Screenshot pending. Capture the Datasource Context control next to the Skills button: full browser window, 100% zoom, 16:9 ratio, sensitive data blurred, 2px #f6823d border. Save as `./images/chat-datasource-context.png` and insert the image here.
-:::
+![Datasource Context selector in chat](./images/chat-datasource-selector.png)
 
 ### Selecting Datasources
 
@@ -159,8 +160,9 @@ the default datasources.
 Tagging a second assistant in a chat clears the datasource selection in both places, and
 the user is notified that the selection was reset. The reset takes place when the assistant
 is tagged, before any message is sent. While more than one assistant is tagged, the
-control is hidden in both places. Each tagged assistant uses its own default datasources.
+Datasources button and the Datasource Context control are hidden in both places. Each tagged
+assistant uses its own default datasources.
 
-:::caution TODO: remove before merge
-Verify on the preview deployment whether the control reappears if the second tagged assistant is removed before sending a message, and confirm the exact toolbar button badge format.
-:::
+If the second tagged assistant is removed from the input before a message is sent, the
+Datasources button and the Datasource Context control reappear. Once a message is sent with
+a second assistant tagged, the controls remain hidden for the rest of that conversation.
