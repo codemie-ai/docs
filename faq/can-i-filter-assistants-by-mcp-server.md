@@ -6,5 +6,5 @@ If the selected MCP server was deleted or does not exist, the message "This MCP 
 
 ## Sources
 
-- [Assistants](https://docs.codemie.ai/user-guide/assistants/assistants-overview#filtering-assistants)
+- [Assistants](https://docs.codemie.ai/user-guide/assistants/#filtering-assistants)
 - [MCP Management](https://docs.codemie.ai/user-guide/tools_integrations/tools/mcp/mcp-management)

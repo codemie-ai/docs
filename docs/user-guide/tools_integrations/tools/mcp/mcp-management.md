@@ -73,7 +73,7 @@ The sorting is applied across all pages of the catalog, not only the visible pag
 ## Open the Assets That Use an MCP Server
 
 1. Open **Settings** → **Administration** → **MCPs management**.
-2. Locate the MCP server in the list. Use the search field if the catalog is long.
+2. Locate the MCP server in the list. Use the page navigation to move through a long catalog.
 3. In the **Assignments** column, click the badge for the asset type to review:
    - **Assistants** — opens **Assistants** → **Project Assistants** with the selected MCP server in the **MCP servers** filter.
    - **Skills** — opens **Skills** → **Project Skills** with the selected MCP server in the **MCP Servers** filter.
