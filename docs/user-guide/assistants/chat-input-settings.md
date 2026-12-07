@@ -156,8 +156,8 @@ datasources are shown with a **Default** indication and used for requests.
 Tagging a second assistant in a chat clears the datasource selection in both places, and
 the user is notified that the selection was reset. The reset takes place when the assistant
 is tagged, before any message is sent. While more than one assistant is tagged, the
-selector is unavailable in both places. Each tagged assistant uses its own datasources.
+selector is hidden in both places. Each tagged assistant uses its own default datasources.
 
-:::caution TODO (EPMCDME-5060): remove before merge
-Verify on the preview deployment whether the selector reappears when the second tagged assistant is removed before sending a message, and how the toolbar button displays the Default and selected-count states.
+:::caution TODO: remove before merge
+Verify on the preview deployment whether the selector reappears if the second tagged assistant is removed before sending a message, and confirm the exact toolbar button badge format.
 :::
