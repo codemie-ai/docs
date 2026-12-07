@@ -45,6 +45,9 @@ The chat shows loaded skills and connected assistants in the right panel during 
 Skills attached in chat persist for the current chat session but don't modify the assistant itself.
 :::
 
+The datasource selector is available right after the **Skills** button on the chat input toolbar, and in the chat Configuration section. It works in the same way for datasources.
+See [Datasource Selector](../assistants/chat-input-settings.md#datasource-selector) for details.
+
 ## Dynamic Loading Behavior
 
 ### On-Demand Activation
