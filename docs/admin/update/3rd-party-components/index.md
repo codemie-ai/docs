@@ -63,4 +63,12 @@ Upgrade guides for infrastructure and observability components used by the AI/Ru
     description="Upgrade OAuth2 Proxy for authentication and authorization functionality."
     link="/admin/update/3rd-party-components/oauth2-proxy/oauth2-proxy-upgrade"
   />
+  <FeatureCard
+    icon="/img/tools/envoy.svg"
+    iconType="image"
+    invertInDarkTheme={false}
+    title="Envoy Gateway"
+    description="Migrate the ingress layer from ingress-nginx to Envoy Gateway."
+    link="/admin/update/3rd-party-components/envoy-gateway/"
+  />
 </FeatureGrid>

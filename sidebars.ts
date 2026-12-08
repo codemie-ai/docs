@@ -940,6 +940,18 @@ const sidebars: SidebarsConfig = {
                 'admin/update/3rd-party-components/fluent-bit/fluent-bit-upgrade',
                 'admin/update/3rd-party-components/nats/nats-upgrade',
                 'admin/update/3rd-party-components/oauth2-proxy/oauth2-proxy-upgrade',
+                {
+                  type: 'category',
+                  label: 'Envoy Gateway',
+                  link: {
+                    type: 'doc',
+                    id: 'admin/update/3rd-party-components/envoy-gateway/envoy-gateway',
+                  },
+                  collapsed: true,
+                  items: [
+                    'admin/update/3rd-party-components/envoy-gateway/ingress-nginx-to-envoy-gateway-migration',
+                  ],
+                },
               ],
             },
           ],
