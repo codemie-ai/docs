@@ -15,15 +15,19 @@ Code, or you can run them directly in the terminal.
 
 ## Common Flags
 
-| Flag                | Description                                 |
-| ------------------- | ------------------------------------------- |
-| `--json`            | Output as JSON instead of a formatted table |
-| `--data '<json>'`   | Pass creation/update payload inline         |
-| `--json <file>`     | Pass creation/update payload from a file    |
-| `--search <text>`   | Filter results by name                      |
-| `--projects <name>` | Filter results by project                   |
-| `--page <n>`        | Page number (0-indexed)                     |
-| `--per-page <n>`    | Results per page                            |
+| Flag                | Description                                                                             |
+| ------------------- | --------------------------------------------------------------------------------------- |
+| `--json`            | Bare switch on `list` and `get`: output as JSON instead of a formatted table            |
+| `--data '<json>'`   | Pass creation/update payload inline                                                     |
+| `--json <file>`     | Pass creation/update payload from a file (an input file, not an output mode)            |
+| `--format json`     | Output mode of workflows `validate`, `create` and `update` only: JSON results on stdout |
+| `--search <text>`   | Filter results by name                                                                  |
+| `--projects <name>` | Filter results by project                                                               |
+| `--page <n>`        | Page number (0-indexed)                                                                 |
+| `--per-page <n>`    | Results per page                                                                        |
+
+On workflows `validate`, `create` and `update`, `--json <file>` stays an input file. JSON output
+is requested with `--format json`.
 
 :::tip
 All asset IDs are UUIDs, e.g. `bc1a4b75-955c-48a5-b26d-bf702c1fee5d`. After creating an
@@ -120,19 +124,25 @@ codemie sdk assistants update <assistant-id> --data '{"categories":["<category-i
 ```bash
 codemie sdk workflows list [--search <text>] [--projects <name>] [--page <n>] [--per-page <n>] [--json]
 codemie sdk workflows get <id> [--json]
-codemie sdk workflows create --data '<json>' --config '<yaml>' | --config path/to/config.yaml
-codemie sdk workflows update <id> --data '<json>' [--config '<yaml>' | --config path/to/config.yaml]
+codemie sdk workflows create (--data '<json>' | --json <file>) --config path/to/config.yaml [--format json]
+codemie sdk workflows update <id> (--data '<json>' | --json <file>) [--config path/to/config.yaml] [--format json]
+codemie sdk workflows validate --config path/to/config.yaml [--project <name>] [--data '<json>'] [--json <file>] [--format json]
 codemie sdk workflows delete <id>
 ```
 
-**Required fields on create:** `name`, `project_name`, `mode` (`"Sequential"`), `shared`
-(boolean), plus `--config` with a YAML graph definition.
+`--config` reads a YAML file from the given path. Inline YAML is not accepted.
+
+**Required fields on create:** `name`, `project`, plus `--config` with the path to a YAML graph
+definition. `mode` is always sent as `Sequential`, and `shared` defaults to `false`.
+
+**Required on validate:** `--config`, and a project given as `--project` or as `project` in the
+`--data` or `--json` metadata. `--project` overrides `project` from the metadata.
 
 **Create example:**
 
 ```bash
 codemie sdk workflows create \
-  --data '{"name":"review-pipeline","project_name":"Engineering","mode":"Sequential","shared":true}' \
+  --data '{"name":"review-pipeline","project":"Engineering","mode":"Sequential","shared":true}' \
   --config path/to/workflow.yaml
 ```
 
