@@ -1,0 +1,9 @@
+components:
+  - id: 'userGuide'
+    settings: { enabled: true }
+  - id: 'customerSupport'
+    settings: { enabled: true }
+  - id: 'videoPortal'
+    settings: { enabled: false }
+  - id: 'adminActions'
+    settings: { enabled: true }

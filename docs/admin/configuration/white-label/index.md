@@ -60,12 +60,13 @@ The deployment of the files uses `helm-charts.sh` of the charts repository (`cod
 
 Both scripts write to paths relative to the current directory. Run them from the root of the charts repository, the folder that holds `codemie-ui/`, `keycloak-helm/` and `helm-charts.sh`. The options are:
 
-| Option         | Script                 | Default             | Meaning                                                                       |
-| -------------- | ---------------------- | ------------------- | ----------------------------------------------------------------------------- |
-| `--output-dir` | `apply-theme`          | `codemie-ui/assets` | Assets folder of the `codemie-ui` wrapper chart                               |
-| `--output-dir` | `apply-keycloak-theme` | none (required)     | Folder that receives the Keycloak theme files. Any path                       |
-| `--chart-dir`  | `apply-keycloak-theme` | none (optional)     | Keycloak chart folder. Only with this option does the script mirror and print |
-| `--jar`        | `apply-keycloak-theme` | none (optional)     | File name of the Keycloak theme jar to write. Needs `zip`                     |
+| Option              | Script                 | Default             | Meaning                                                                                            |
+| ------------------- | ---------------------- | ------------------- | -------------------------------------------------------------------------------------------------- |
+| `--output-dir`      | `apply-theme`          | `codemie-ui/assets` | Assets folder of the `codemie-ui` wrapper chart                                                    |
+| `--customer-config` | `apply-theme`          | none (optional)     | `customer-config.yaml` for the check of the enabled links. See [Links](package-reference.md#links) |
+| `--output-dir`      | `apply-keycloak-theme` | none (required)     | Folder that receives the Keycloak theme files. Any path                                            |
+| `--chart-dir`       | `apply-keycloak-theme` | none (optional)     | Keycloak chart folder. Only with this option does the script mirror and print                      |
+| `--jar`             | `apply-keycloak-theme` | none (optional)     | File name of the Keycloak theme jar to write. Needs `zip`                                          |
 
 The kit itself can live anywhere, for example in `./kit`. For `apply-theme`, the charts repository must be the current directory, or `--output-dir` must point to its folder. `apply-theme` stops when the parent folder of `--output-dir` does not exist. `apply-keycloak-theme` creates `--output-dir` when it is missing. It stops when the folder named by `--chart-dir` does not exist.
 
@@ -96,6 +97,8 @@ The steps below apply the UI package. For the Keycloak login page and emails, se
    ```bash
    kit/apply-theme my-brand/theme-package.yaml my-brand/assets
    ```
+
+   To check the links, add `--customer-config <file>` with the `customer-config.yaml` of the deployment. The script then stops when the file enables a link that the package does not have. Without the option, the script prints a warning and skips this check.
 
 4. **Check the files.** The script writes the files in the next section into `codemie-ui/assets`. Review `brand.css` and `brand-config.json`, especially at the first run.
 
@@ -135,8 +138,9 @@ Both scripts run the same input checks and list all problems at once. If any che
 2. The package is validated against its own schema: `theme-package.schema.json` for `apply-theme`, `keycloak-theme-package.schema.json` for `apply-keycloak-theme`.
 3. For `apply-keycloak-theme`, every value that reaches a `.properties` file must not contain `${`, `<`, `>`, `"` or a backslash, control characters, or leading or trailing whitespace. Only `email.signature` may contain line breaks. `apply-theme` writes no `.properties` file and skips this check.
 4. Every file named in `assets` (and `email.images.logo` for `apply-theme`) must exist in the source folder, must not be a symbolic link, and must have a plain file name that follows the rule of the charts.
+5. For `apply-theme` with `--customer-config`, every link that the file enables must be in the package. See [Links](package-reference.md#links).
 
-Sizes, the type and content of the email logo, links, and the content of the theme files are not checked by the scripts. The charts check the size limits, and the test harness checks the content of the theme.
+Sizes, the type and content of the email logo, the link targets, and the content of the theme files are not checked by the scripts. The charts check the size limits, and the test harness checks the content of the theme.
 
 ### Path guards
 

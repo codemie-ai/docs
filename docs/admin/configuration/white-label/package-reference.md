@@ -161,7 +161,7 @@ All values are plain file names of files in the source folder that is passed to 
 
 ## Links
 
-The `links` object is required, but each link inside it is optional in the schema. The scripts do not compare the links with `customer-config.yaml`. Only the link identifiers below are allowed.
+The `links` object is required, but each link inside it is optional in the schema. Only the link identifiers below are allowed. `apply-theme` can compare the links with `customer-config.yaml`: with `--customer-config <file>` (or the variable `CUSTOMER_CONFIG_PATH`) it stops and names each link that the file enables and the package does not have. A link that the file disables, or does not list, may be missing. Without a file, the script prints a warning and skips the check. A link that the package lacks keeps the default of `customer-config.yaml` in the backend, for example the support address of the default brand.
 
 | Path                              | Type   | Required | Description                                                                                                     |
 | --------------------------------- | ------ | -------- | --------------------------------------------------------------------------------------------------------------- |

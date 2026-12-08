@@ -236,6 +236,36 @@ _kit_check_email_logo() { # <file name>
   return 0
 }
 
+# kit_check_customer_links <package> <schema> <customer-config>: every link of the schema that customer-config.yaml
+# enables must be an object in the package. The check reads two files and needs no cluster. An empty
+# <customer-config> skips the check with a warning on stderr. Sets ERRORS and returns 1 when a link is missing.
+kit_check_customer_links() {
+  ERRORS=()
+  local pkg="$1" schema="$2" cfg="$3" enabled lid kind
+  if [[ -z "$cfg" ]]; then
+    echo "$KIT_SCRIPT: warning: no customer-config.yaml given, so the check of the enabled links is skipped. Pass --customer-config <file>." >&2
+    return 0
+  fi
+  if [[ ! -f "$cfg" ]]; then
+    ERRORS+=("customer config not found: $cfg")
+  elif ! enabled=$(yq eval '.components[] | select(.settings.enabled == true) | .id' "$cfg" 2>&1); then
+    ERRORS+=("cannot parse customer config $cfg: $(printf '%s' "$enabled" | tr '\n' ' ')")
+  elif [[ "$(yq eval '.components | tag' "$cfg")" != "!!seq" ]]; then
+    ERRORS+=("customer config $cfg has no components list")
+  else
+    for lid in $(yq eval -o=yaml '.properties.links.properties | keys | .[]' "$schema"); do
+      if printf '%s\n' "$enabled" | grep -qx "$lid"; then
+        kind=$(yq eval ".links.\"$lid\" | tag" "$pkg" 2>/dev/null || echo "!!null")
+        [[ "$kind" == "!!map" ]] || ERRORS+=("links.$lid: enabled in customer-config.yaml but missing from the package")
+      fi
+    done
+  fi
+  if ((${#ERRORS[@]} > 0)); then
+    kit_report_errors
+    return 1
+  fi
+}
+
 # kit_report_errors: print ERRORS under one heading
 kit_report_errors() {
   local e
@@ -251,7 +281,8 @@ kit_report_errors() {
 # in .* covers every key of that map, a path ending in :nl allows newlines; empty skips the policy).
 # The email logo is also checked as the API loader does (size up to 256 KiB, content matches the extension),
 # because the API stops at start when the logo is wrong.
-# Not checked: sizes of the other assets (the charts own them), links, theme content (the test harness owns it).
+# Not checked: sizes of the other assets (the charts own them), the content of the links, theme content (the test harness owns it).
+# The link identifiers are checked against customer-config.yaml by kit_check_customer_links.
 kit_check_inputs() {
   ERRORS=()
   local pkg="$1" schema="$2" asset_keys="$3" prop_paths="$4"

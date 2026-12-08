@@ -68,11 +68,62 @@ unknown_backend_keys() { yq eval "$2 | keys | .[]" "$1" | grep -vxE "$3" || true
 }
 
 @test "arguments: the old flags are gone" {
-  for flag in --render-only --namespace --chart-ui --no-keycloak --codemie-values --customer-config --chart-dir; do
+  for flag in --render-only --namespace --chart-ui --no-keycloak --codemie-values --chart-dir; do
     run "$SCRIPT" "$flag" x "$FIXTURES/valid.yaml" "$ASSETS_DIR"
     [ "$status" -ne 0 ]
     [[ "$output" == *"Unknown option: $flag"* ]]
   done
+}
+
+@test "customer-config: a package with every enabled link passes" {
+  run "$SCRIPT" --output-dir "$OUT" --customer-config "$FIXTURES/customer-config.yaml" "$FIXTURES/valid.yaml" "$ASSETS_DIR"
+  [ "$status" -eq 0 ]
+  [ -f "$OUT/brand.css" ]
+}
+
+@test "customer-config: an enabled link that the package lacks stops the script and names the link" {
+  pkg=$(mutate 'del(.links.customerSupport)')
+  run "$SCRIPT" --output-dir "$OUT" --customer-config "$FIXTURES/customer-config.yaml" "$pkg" "$ASSETS_DIR"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"links.customerSupport: enabled in customer-config.yaml but missing from the package"* ]]
+  [ ! -e "$OUT" ]
+}
+
+@test "customer-config: a link that the file disables or lacks may be missing from the package" {
+  pkg=$(mutate 'del(.links.videoPortal) | del(.links.userSurvey)')
+  run "$SCRIPT" --output-dir "$OUT" --customer-config "$FIXTURES/customer-config.yaml" "$pkg" "$ASSETS_DIR"
+  [ "$status" -eq 0 ]
+}
+
+@test "customer-config: CUSTOMER_CONFIG_PATH works like the option" {
+  pkg=$(mutate 'del(.links.userGuide)')
+  CUSTOMER_CONFIG_PATH="$FIXTURES/customer-config.yaml" run "$SCRIPT" --output-dir "$OUT" "$pkg" "$ASSETS_DIR"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"links.userGuide: enabled in customer-config.yaml"* ]]
+}
+
+@test "customer-config: without a file the check is skipped with a warning" {
+  pkg=$(mutate 'del(.links.customerSupport)')
+  run "$SCRIPT" --output-dir "$OUT" "$pkg" "$ASSETS_DIR"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"warning: no customer-config.yaml given"* ]]
+}
+
+@test "customer-config: a missing file or a file without components stops the script" {
+  run "$SCRIPT" --output-dir "$OUT" --customer-config "$BATS_TEST_TMPDIR/nope.yaml" "$FIXTURES/valid.yaml" "$ASSETS_DIR"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"customer config not found"* ]]
+  printf 'other: 1\n' >"$BATS_TEST_TMPDIR/empty.yaml"
+  run "$SCRIPT" --output-dir "$OUT" --customer-config "$BATS_TEST_TMPDIR/empty.yaml" "$FIXTURES/valid.yaml" "$ASSETS_DIR"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"has no components list"* ]]
+  [ ! -e "$OUT" ]
+}
+
+@test "customer-config: the option needs a value" {
+  run "$SCRIPT" --customer-config
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"--customer-config needs a value"* ]]
 }
 
 @test "arguments: missing positional arguments print the usage" {
