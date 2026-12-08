@@ -52,17 +52,15 @@ No third-party component updates in this release.
 
 <h4>Code Executor</h4>
 
-1. **`sandbox-shared` mode removed** — the Code Executor now runs only in `sandbox-jobs` mode (one Kubernetes Job per execution). The shared mode has been deprecated since [2.55.0](#v2-55-0), where `sandbox-jobs` became the default. A leftover `CODE_EXECUTOR_SANDBOX_MODE=sandbox-shared` runs as `sandbox-jobs` and logs a warning, so remove it.
+1. **`sandbox-shared` mode removed** — the Code Executor now runs only in `sandbox-jobs` mode, which has been the default since [2.55.0](#v2-55-0). A leftover `CODE_EXECUTOR_SANDBOX_MODE=sandbox-shared` is treated as `sandbox-jobs` and logs a warning; remove it from your configuration.
 
-   :::warning Check the Jobs requirements before upgrading
-   Environments that ran in `sandbox-shared` mode and have the Code Executor enabled (`CODE_EXECUTOR_ENABLED=true`) need the RBAC permissions for Jobs. Without them, executions fail at once with an "environment unavailable" error.
-
-   `CODE_EXECUTOR_RUNTIME_CLASS_NAME` defaults to `gvisor` (recommended). If a RuntimeClass is configured, it must exist in the cluster. Otherwise the pod cannot start and each execution fails with a timeout after about 90 seconds. An empty value or `none` omits the RuntimeClass (not recommended for production).
+   :::warning Verify the Jobs requirements before upgrading
+   If the Code Executor is enabled, the executor needs RBAC permissions for Jobs and, when `CODE_EXECUTOR_RUNTIME_CLASS_NAME` is set (default `gvisor`), that RuntimeClass must exist in the cluster. Otherwise executions fail.
    :::
 
-2. **Settings removed** — `CODE_EXECUTOR_SESSION_TIMEOUT`, `CODE_EXECUTOR_KEEP_TEMPLATE`, and `CODE_EXECUTOR_SKIP_ENVIRONMENT_SETUP` have no effect any more. `CODE_EXECUTOR_MAX_POD_POOL_SIZE` now limits concurrent Jobs per replica.
+2. **Settings removed** — `CODE_EXECUTOR_SESSION_TIMEOUT`, `CODE_EXECUTOR_KEEP_TEMPLATE`, and `CODE_EXECUTOR_SKIP_ENVIRONMENT_SETUP` no longer have any effect.
 
-For the requirements, the cleanup of leftover pooled pods, and other details, see [Code Executor Configuration](../../configuration/codemie/code-executor-configuration.md#sandbox-mode).
+See [Code Executor Configuration](../../configuration/codemie/code-executor-configuration.md#sandbox-mode) for details.
 
 </details>
 
