@@ -33,7 +33,9 @@ The **Create Workflow** page opens with the Visual Workflow Editor, an empty can
 
 The **Visual Workflow Editor** is a drag-and-drop interface that makes building workflows intuitive and visual. Instead of writing YAML code, you design workflows graphically.
 
-![Visual Workflow Editor with an example workflow loaded](./images/visual-editor-controls.png)
+![Workflow editor with Check, save actions, and Workflow Config outlined](./images/editor-controls.png)
+
+The orange rectangles identify **Check**, the save actions, and **Workflow Config**.
 
 :::tip Learn by Watching
 Watch this [video walkthrough of the Visual Workflow Editor](https://youtu.be/zacMZpM5MNU?si=dML07SgqFmL56TjQ) to see all features in action.
@@ -141,6 +143,7 @@ Categories are managed centrally and shared with assistants. See [Assistant Cate
 - **Summarization Settings**: The **Enable Summarization** switch (on by default), **Tokens Limit Before Summarization** (placeholder 100000) and **Messages Limit Before Summarization** (placeholder 20)
 - **Performance Settings**: **Max Concurrency** (parallel task execution, placeholder 10) and **Recursion Limit** (placeholder 25)
 - **Retry Policy**: **Max Attempts** (placeholder 10), **Initial Interval (sec)** (1), **Max Interval (sec)** (60) and **Backoff Factor** (2) for failed operations
+- **Contracts**: Set workflow validation modes and input-contract coverage, depending on the platform settings.
 - **Context Compression (Headroom)**: Compress the context of every assistant node to reduce token usage. It contains the **Enable context compression** switch (off by default), the **Compress user input** and **Compress tool outputs** checkboxes (both selected once compression is enabled), a **Strategy** list (**Lossless**, **Balanced** or **Aggressive**; **Balanced** is shown by default) and a **Reset to defaults** button. Sub-assistants do not inherit this setting. System prompts, assistant replies, attached files and images are not compressed. The section is shown only when Headroom is enabled for the instance. See [Context Compression (Headroom)](../assistants/context-compression.md#set-compression-for-the-whole-workflow)
 - **Contracts**: Select the workflow **Save validation** mode and whether input-contract coverage is required
 
@@ -148,16 +151,23 @@ Each section can be expanded or collapsed. The fields show their default values 
 
 #### Workflow contract settings
 
-Expand **Contracts** to configure save-time validation. In this example, **Save validation** is
-set to **Default (warn)** and **Require input contracts** is on. **Save validation** applies at
-save time only: Save, Check, and dry-run. Declared or derived input contracts can provide
-coverage. The switch does not require an explicit declaration on every state.
+Open **Workflow Config → Advanced** and expand **Contracts**:
 
-![Advanced settings with the Contracts section outlined](./images/workflow-contract-settings.png)
+- With save-time linking enabled, **Save validation** governs Save, Check, and dry-run. Turn on
+  **Require input contracts** to require declared or derived input coverage on every reachable
+  state.
+- With runtime checks enabled, select **Runtime validation**. **Default (warn)** records
+  violations and lets the node continue. Select **strict** to fail a node on a violation when
+  the checker successfully records it. Save the settings and use the page-level **Save** to
+  update the workflow.
+
+![Workflow Contracts settings with Runtime validation set to warn](./images/workflow-runtime-validation.jpg)
+
+When only runtime checks are enabled, **Contracts** shows **Runtime validation**. Edit
+`input_schema` in the YAML editor in that configuration.
 
 See [Validation modes and required coverage](./configuration/workflow-states.md#validation-modes-and-required-coverage)
-for the rules and [Platform prerequisite](./configuration/workflow-states.md#platform-prerequisite)
-for the platform setting that enables contract linking.
+and [Runtime contract checks](./configuration/workflow-states.md#runtime-contract-checks).
 
 :::info Configuration Sync
 Changes made in the Visual Editor are automatically reflected in the YAML configuration, and vice versa. Both views stay synchronized in real-time.
@@ -174,15 +184,18 @@ Changes made in the Visual Editor are automatically reflected in the YAML config
 
 #### Node contract fields
 
-Select an action node. Its **Contracts** section is expanded by default. The Assistant node below shows **Input contract**,
-**Output contract**, and **Save validation**. **Use workflow default** follows the workflow setting.
-Select `warn` or `strict` to override that setting for this node.
+Select an action node. Its **Contracts** section is expanded by default. The Assistant node below
+declares an optional `topic` input and an example-form `reply` output. It inherits **Save validation**
+from the workflow and overrides **Runtime validation** with **strict**.
 
-![Assistant node with input contract, output contract, and Save validation outlined](./images/node-contract-fields.png)
+![Assistant node Contracts section with Save validation inherited and Runtime validation set to strict](./images/node-runtime-validation.jpg)
 
-In this example, the producer has an empty input contract and an example-form output contract.
-The output declares the name `value`, but it does not establish its type. A Transform node uses
-its own **Output Schema** field in **Transform Configuration**.
+When runtime checks are enabled, a node shows **Runtime validation** in **Contracts** if it has
+an input contract field with text or a schema-shaped state output contract. Keep **Use workflow default**
+to inherit the workflow mode, or select **warn** or **strict**. Save the node, then use the
+page-level **Save**. For a Transform node’s runtime output check, set the state-level
+`output_schema` in YAML. The **Output Schema** field in **Transform Configuration** controls the
+transform's own output validation. See [Output check details](./configuration/workflow-states.md#when-each-check-runs-and-what-it-reports).
 
 #### Smart Configuration Validation
 
@@ -377,10 +390,6 @@ automatically the first time it opens, then saves the resulting positions.
 
 **Check** validates the current configuration without saving it or starting an execution.
 Use it after you change a contract, a node, or a connection.
-
-![Workflow editor with Check, save actions, and Workflow Config outlined](./images/editor-controls.png)
-
-The orange rectangles identify **Check**, the save actions, and **Workflow Config**.
 
 ### Read errors and warnings
 

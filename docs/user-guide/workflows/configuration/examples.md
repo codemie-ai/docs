@@ -1503,8 +1503,12 @@ accepted with `validated_states: 2` and `total_states: 2`. With the connection i
 `require_input_contracts: true`, the workflow is rejected in both `warn` and `strict`
 mode, and the response coverage reports `validated_states: 2`, `total_states: 3`, and
 `uncovered_state_ids: ["log-result"]`. Setting `save_validation: warn` on the `log-result` state does
-not change this. With `require_input_contracts: false`, the workflow is accepted, but the
-coverage still shows the uncovered state, so a Check with no issues is not proof of full coverage.
+not change this.
+
+With `require_input_contracts: false`, `warn` accepts the workflow with the original
+`ticket_text` warning, while `strict` still rejects the workflow on that requirement. Both
+responses show coverage of 2 out of 3 states. To see an accepted Check with incomplete coverage
+in either mode, also add `"required": ["ticket_text"]` to the input schema of `analyze-ticket`.
 
 See [Validation modes and required coverage](./workflow-states.md#validation-modes-and-required-coverage)
 and [Contract coverage](./workflow-states.md#contract-coverage) for the rules behind these results.

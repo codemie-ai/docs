@@ -99,7 +99,7 @@ structured-output behavior described above. The table shows what each form suppl
 
 | Form                  | What it is                                                                                                                                                                                          | What it supplies at save time                                                                                                   |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `schema`              | A valid JSON Schema object                                                                                                                                                                          | Top-level property names, plus types and required flags where the schema declares them                                          |
+| `schema`              | A valid Draft 7 JSON Schema with a string root `type` other than `array` and a `properties` object                                                                                                  | Top-level property names, plus types and required flags where the schema declares them                                          |
 | `example`             | A plain JSON object that is not a schema                                                                                                                                                            | Field names only. Example values do not establish field types                                                                   |
 | `list` (plain)        | A JSON list of objects                                                                                                                                                                              | Field names taken from the object items. No types or required flags                                                             |
 | `list` (array schema) | A schema whose root is an array                                                                                                                                                                     | Field names from `items.properties`, with types from `items`. Every field counts as optional, even if `items.required` lists it |
@@ -119,8 +119,9 @@ Keep these points in mind:
   keys are names only.
 - Fields from any `list` form count as optional at their source. A state that requires such a
   field gets a `WARNING` that the field is optional or nullable at its source.
-- Save-time classification does not mean every node enforces its output contract at runtime.
-  Only the agent structured-output behavior described above constrains a model response.
+- Save-time classification itself does not run at runtime. Runtime enforcement of a `schema`
+  contract is a separate check, enabled by a platform setting. See
+  [Runtime contract checks](#runtime-contract-checks).
 
 #### Input contracts (`input_schema`)
 
@@ -195,7 +196,8 @@ the [Configuration Reference](./configuration-reference.md#32-workflow-level-set
 
 - **`save_validation`** — `warn` or `strict`, shown as **Save validation** in the editor. Set at
   workflow level (default `warn`) and optionally on a state. An explicit state value overrides the
-  workflow value for that state's checks. It applies at save time only: Save, Check, and dry-run.
+  workflow value for that state's checks. It applies at save time only: Save, Check, and dry-run. The runtime mode is the separate
+  `runtime_validation` key, described in [Runtime contract checks](#runtime-contract-checks).
 - **`require_input_contracts`** — boolean, workflow level only, default `false`.
 
 ```yaml
@@ -220,8 +222,9 @@ parameters). With `require_input_contracts: true`, an uncovered reachable state 
 both modes. A state-level `warn` does not disable this rule, and the setting does not require an
 explicit `input_schema` on every state. Transition checks alone give no coverage.
 
-**Strict output-form rule.** This rule rejects producers whose output contract is not a JSON
-schema. Lists count as non-schema for this rule, even when written as a root array schema.
+**Strict output-form rule.** The rule uses the
+[output contract classification](#save-time-output-contract-forms). Root array schemas count as
+lists.
 
 - **Producer check.** This check applies only when the workflow-level `save_validation` is
   `strict` and the producer's own effective mode is also `strict`. A state-level `warn` on the
@@ -230,12 +233,13 @@ schema. Lists count as non-schema for this rule, even when written as a root arr
   output and the producer has no JSON schema output contract. That includes a producer with no
   `output_schema` at all. A producer that nobody reads is rejected only when it declares an
   `example`, `list`, or `invalid` output contract.
-- **Consumer check.** A consumer whose effective mode is `strict` is rejected when it reads from
-  a producer without a JSON schema output contract. This applies even when the workflow-level
-  mode is `warn`.
+- **Consumer check.** When the workflow-level mode is `warn`, a consumer with a `strict`
+  override receives an output-form error if it reads from a producer without a schema-form
+  contract.
 
-Strict mode therefore does not require an output contract on every state: a state with no
-`output_schema` passes this rule only if no other state reads its output.
+The consumer's effective mode still applies to its own requirements. For example, in a
+`strict` workflow, setting the producer to `warn` suppresses its output-form error, but a
+`strict` consumer can still fail if a required field's type cannot be verified.
 
 #### Requirement outcomes
 
@@ -395,12 +399,15 @@ and input can change.
 Save-time contract linking is controlled by the platform setting
 `WORKFLOW_CONTRACT_LINKING_ENABLED`, which defaults to `false`. When it is disabled, new contract
 warnings and coverage are not returned, but the `input_schema` structure checks still apply.
-The editor hides **Check**, the workflow-level **Contracts** section, and the **Input contract** and
-**Save validation** node fields. Assistant, Tool, Custom, and Sub-Workflow nodes still show
-**Output contract**, and Transform nodes show no **Contracts** section. A structure error found on
-Save opens the Issues panel. **Go to Issue** on an `input_schema` or `save_validation` finding then
-opens the YAML editor, because the node form has no control for it. No per-workflow `save_validation` value turns linking off when the platform enables it. A successful save
-does not prove that runtime values are correct.
+With linking disabled, the editor hides **Check**, **Save validation**, **Require input contracts**,
+and the **Input contract** field. Assistant, Tool, Custom, and Sub-Workflow nodes still show
+**Output contract**. If runtime checks are enabled, **Contracts** remains available at workflow level
+and on eligible nodes, including Transform nodes with a runtime contract. See
+[Workflow contract settings](../create-workflow.md#workflow-contract-settings).
+
+An `input_schema` structure error found on Save opens the Issues panel. **Go to Issue** on an
+`input_schema` or `save_validation` finding opens the YAML editor while the corresponding control
+is hidden. The linking flag applies platform-wide.
 
 When the setting is enabled, saving any workflow also returns an advisory warning when a
 script-step tool runs under the workflow author's integration for anyone who runs the workflow.
@@ -410,6 +417,186 @@ Other save checks, including the `input_schema` structure checks, still apply.
 For a complete workflow with both contracts, expected coverage, and a warn versus strict
 comparison, see
 [Example: Workflow with Input and Output Contracts](./examples.md#116-example-workflow-with-input-and-output-contracts).
+
+#### Runtime contract checks
+
+:::info Platform setting
+Runtime checks run only when the platform setting `WORKFLOW_CONTRACT_RUNTIME_CHECKS_ENABLED` is
+enabled. When it is off, no runtime check runs regardless of the contracts a workflow declares,
+and no findings are recorded. The setting is independent of `WORKFLOW_CONTRACT_LINKING_ENABLED`.
+See [Workflow Configuration](../../../admin/configuration/codemie/api-configuration.md#workflow-configuration).
+:::
+
+Declared contracts can also be checked while a workflow runs. A check can produce one or more
+[findings](#runtime-findings). The [runtime validation mode](#runtime-validation-modes) determines
+whether a violation can stop the node.
+
+##### When each check runs and what it reports
+
+| Check        | When it runs                                                                                       | Subject                                                                                    | What produces a finding                                                                                         |
+| ------------ | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| Input check  | Before the node executes, when the node declares a readable `input_schema` with at least one field | The data the node can read: the context, plus the iteration item on some nodes (see below) | A declared `required` field is absent, or a present field's top-level type is not in the declared `type`        |
+| Output check | After an eligible node finishes without an execution error or abort, before any context write      | The node's parsed, post-processed output                                                   | The output is not an object, a declared `required` field is missing, or a field's top-level type does not match |
+
+**Input check details**
+
+- The subject is the shared context. A Tool node at the start of an iteration also reads the
+  fields of an object item. An agent node targeted by `iter_key` reads those fields whether or
+  not placeholder resolution is enabled. Item fields take precedence over context fields with
+  the same name. Transform nodes check the shared context alone.
+- A tool's `input_key` narrows where its arguments come from. It does not change what the
+  declared contract describes or which data the check reads.
+- Extra keys never produce a finding. Nested constraints are not checked. Only the top-level
+  type is compared.
+- For declared input, `null` is allowed in a type list with a supported non-null type. A
+  whole-number float satisfies `integer`, and an integer satisfies `number`. Booleans satisfy
+  `boolean` only.
+- A state with no `input_schema`, or one that is not valid, is not checked.
+
+**Output check details**
+
+- The check uses the state-level `output_schema` when it has
+  [schema form](#save-time-output-contract-forms). For a Transform node, declare this key on the
+  state in YAML. The **Output Schema** field in **Transform Configuration** sets
+  `config.output_schema` for the transform's own validation and coercion.
+- Supervisor and Summarize Conversation Command nodes skip the output check. A regular
+  Summarize Conversation node with a schema-form output contract is eligible.
+- Post-processed output is checked even when `next.store_in_context: false`. A list containing
+  objects is merged into a single object before validation. Later objects take precedence when
+  keys repeat. A scalar or a list without objects produces a non-object finding.
+- The check is limited to object shape, required field presence, and declared top-level field
+  types. An output field may declare `"type": "null"` directly. Agent structured output
+  (Mode 1, enforced by the model provider) continues to apply independently.
+
+##### Runtime validation modes
+
+The workflow-level `runtime_validation` defaults to `warn`. A state inherits the workflow
+mode unless it declares an explicit override. Configuration validation accepts only `warn`
+and `strict` at both levels. To set the mode in the visual editor, see
+[Workflow contract settings](../create-workflow.md#workflow-contract-settings) and
+[Node contract fields](../create-workflow.md#node-contract-fields).
+
+`save_validation` is never read at runtime. A `strict` save mode alone does not make runtime
+checks strict.
+
+```yaml
+runtime_validation: warn
+
+states:
+  - id: extract-order
+    assistant_id: extractor
+    task: Extract the order
+    runtime_validation: strict
+    next:
+      state_id: summarize
+```
+
+| Mode     | Input check failure                                     | Output check failure                                                  |
+| -------- | ------------------------------------------------------- | --------------------------------------------------------------------- |
+| `warn`   | Findings are recorded and the node runs normally        | Findings are recorded and the node handles its output as configured   |
+| `strict` | Findings are recorded and the node fails before it runs | Findings are recorded and the node fails before publishing its output |
+
+:::note
+Strict mode fails the node when at least one violation from the check is recorded successfully.
+If the check errors or every write attempt fails, the node continues. A finding counted as
+dropped at the storage cap still triggers strict enforcement.
+:::
+
+:::note
+A strict contract failure inside a Sub-Workflow also fails the parent's Sub-Workflow node, at any
+nesting depth, and the parent does not retry it. Ordinary child failures keep the parent's
+`retry_policy`.
+:::
+
+##### Contract failures are never retried
+
+The node that raises an input or output contract failure never retries it, in either mode,
+whatever the node's `retry_policy` says. Execution errors, such as tool errors, timeouts, and
+model errors, keep the node's `retry_policy`. The output check is skipped on a failed attempt.
+This also holds for a strict failure inside a Sub-Workflow: the parent's Sub-Workflow node fails
+without a retry, as described in the note above. See
+[Retry Policies](./advanced-features.md#73-retry-policies).
+
+##### Existing workflows
+
+With the platform setting on and no `runtime_validation` anywhere, every node uses `warn`.
+Contract violations can appear as findings on existing input declarations and eligible output
+declarations. The workflow continues with its configured output handling and retry policy.
+
+##### Runtime findings
+
+Each missing field or type mismatch can produce a finding. The non-object output violation
+produces a finding for the output itself. The fields below describe the stored finding and its
+API representation.
+
+| Field                | Meaning                                                                                                                                                    |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `execution_id`       | Stored with the finding and matches the enclosing execution's `execution_id`. Read it from the execution response that contains the findings               |
+| `execution_state_id` | The state record of the latest attempt that recorded this finding                                                                                          |
+| `state_id`           | The id of the workflow state (node)                                                                                                                        |
+| `check`              | `input` or `output`                                                                                                                                        |
+| `field`              | The field name. Empty for the "output is not an object" finding                                                                                            |
+| `expected`           | The declared JSON types joined by `\|`, for example `integer\|null`. `any` when a required field states no type. `object` for output that is not an object |
+| `actual`             | `missing`, or the JSON type name found. The raw value is never stored                                                                                      |
+| `mode`               | `warn` or `strict`, the effective mode at that node                                                                                                        |
+| `message`            | A human-readable message, for example `Required field 'topic' is missing` or `Field 'topic' expected string, got integer`                                  |
+
+The response also carries `id`, `iteration_key` (stable across retries), `provenance`, and `date`.
+
+Example of a type-mismatch finding on an input check:
+
+```json
+{
+  "id": "f-1",
+  "execution_state_id": "es-1",
+  "state_id": "node-b",
+  "iteration_key": "|0|0",
+  "check": "input",
+  "field": "topic",
+  "expected": "string",
+  "actual": "integer",
+  "mode": "warn",
+  "message": "Field 'topic' expected string, got integer",
+  "provenance": null,
+  "date": "2026-12-02T16:47:43.248482"
+}
+```
+
+###### Missing-input provenance
+
+For missing input, the checker uses static analysis of the run's configuration to find possible
+producers or a source that removed the field. The first missing-input lookup in a workflow
+executor builds the analysis, and later lookups reuse it.
+
+- A matching analysis entry includes `producers`, `sources_checked`, `overwritten_by`,
+  `removed_by`, and `mechanism`. Its `available` flag is true when the entry identifies a
+  producer or remover. If none is known, the full entry still includes `available: false`.
+- If analysis fails or provides no matching entry, the fallback is `{"available": false}`.
+- Input type mismatches and output findings have `provenance: null`.
+
+A later edit leaves the stored finding intact until an attempt records the same identity again.
+That attempt replaces the stored payload, including provenance.
+
+###### Where findings appear
+
+In the UI, see [Inspecting runtime contract findings](../workflows-overview.md#inspecting-runtime-contract-findings).
+
+With runtime checks enabled, the API returns the following fields:
+
+| Request                                                     | Runtime finding fields                                 |
+| ----------------------------------------------------------- | ------------------------------------------------------ |
+| `GET /v1/workflows/{workflow_id}/executions/{execution_id}` | `findings`, `findings_total`, `dropped_count`          |
+| `GET /v1/workflows/{workflow_id}/executions`                | `findings_total` and `dropped_count` on each execution |
+| `POST /v1/workflows/{workflow_id}/executions`               | `findings_total`, `dropped_count`                      |
+
+- Runtime fields are omitted when runtime checks are disabled, including for historical runs.
+  The API also omits those fields when the findings read fails.
+- An execution stores up to 100 rows. `findings_total` includes stored and dropped findings.
+  `dropped_count` is the number counted beyond the storage cap.
+- The identity within an execution is the state, iteration, check, and field. Repeating a stored
+  identity updates its row without increasing the count. Repeating an over-cap identity can
+  increase the dropped count again because there is no stored row to match.
+- Findings are deleted together with their execution.
 
 #### Agent State Advanced Examples:
 

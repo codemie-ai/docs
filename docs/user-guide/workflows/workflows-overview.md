@@ -215,6 +215,28 @@ After an execution starts, the Workflow Details page opens with the new executio
 
 ![Workflow Execution page](./images/workflows-overview/workflow-execution-page.png)
 
+#### Inspecting runtime contract findings
+
+When [runtime checks](./configuration/workflow-states.md#runtime-contract-checks) are enabled,
+open an execution from **Execution History** or the
+[workflow chat](#opening-the-execution-page-from-chat).
+
+1. Select the contract findings summary to jump to the first node with a finding. The execution
+   graph and state list also show counts next to affected nodes. Select a node to open its details.
+2. Read **Input contract** and **Output contract** in the execution drawer. Expand an iterator
+   row to inspect findings for each item.
+3. Use the provenance in a missing-input finding to see the expected producers, the node that
+   removed the field, or the sources checked. Select a linked source to open that node's details.
+
+In this run, `review-topic` is missing the required `topic` field. The finding links to
+`prepare-topic` as its expected producer.
+
+![Execution graph and findings drawer showing the missing topic and its linked expected producer](./images/workflows-overview/runtime-findings-provenance.jpg)
+
+If the summary shows a count such as **3 not shown**, those findings exceeded the per-execution
+storage cap. See [Runtime findings](./configuration/workflow-states.md#runtime-findings) for
+response fields and counting rules.
+
 ### Execution Controls
 
 During execution, you can:
