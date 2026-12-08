@@ -185,6 +185,52 @@ finished syncing with the LLM proxy are likewise left out until the sync complet
 to less than the header figure. The hint next to **Spend** states the difference.
 :::
 
+## Budgets per Linked Project
+
+The rollup shows one combined figure for the whole cost center. To see which project holds which
+budget, the **Linked projects** table on the same page includes a **Budgets** column with the
+budgets assigned to each project.
+
+The table lists the linked projects with their name, type, counts, creator and creation date. The
+project name is a link to the project. Administrators can also unassign projects with **Unassign**
+or bulk actions, and assign projects through the assign popup.
+
+### Budgets Column
+
+The **Budgets** column is shown only when the budget management UI is enabled. See
+[Enabling Budget Management UI](../../admin/configuration/codemie/project-budget-management.md#enabling-budget-management-ui).
+When budget management is off, the column is hidden and no budget data is returned for the linked
+projects.
+
+Each cell uses the same display as the **Budgets** column on the Projects management list:
+
+- The project total is followed by one line per assigned budget, with the category, the spend and the
+  limit in `$spent / $limit` format. Details are shown on hover.
+- When a project has several budgets, each one is listed on its own line. The budget name is shown
+  next to the category (for example, `Platform · <budget name>`), so budgets of the same category can
+  be told apart.
+- A project with no assigned budgets stays in the table and shows `-`.
+- Each budget appears only in the row of the project it belongs to. The cost center total is never
+  shown as a project's budget.
+
+### Unavailable Spend
+
+Spend is never shown as zero when it cannot be determined.
+
+| Situation                                      | What the cell shows                                              |
+| ---------------------------------------------- | ---------------------------------------------------------------- |
+| Spend of a budget cannot be worked out         | `-` in place of the spend, with an **Unavailable** note on hover |
+| Budgets of the cost center cannot be loaded    | **Unavailable** in every **Budgets** cell                        |
+| A budget has a category that is not recognized | The row is still listed, with its spend marked as unavailable    |
+
+The failure of a budget lookup does not prevent the cost center page from opening. The other project
+fields and the cost center total are not affected.
+
+:::note
+The per-project budgets are listed individually and are not required to add up to the **Total
+budget** in the rollup card. Budgets with different reset dates are not separated in the table.
+:::
+
 ## Putting It Together
 
 A typical rollout across a department:
@@ -196,7 +242,8 @@ A typical rollout across a department:
 
 Every project then carries its own enforced limit, while the department receives a single combined
 bill for their AI spend. The combined budget and spend can be reviewed at any time in the
-[Budget Rollup](#budget-rollup) on the cost center page.
+[Budget Rollup](#budget-rollup) on the cost center page, and the per-project breakdown in the
+[Budgets column](#budgets-per-linked-project) of the **Linked projects** table.
 
 ## See Also
 
