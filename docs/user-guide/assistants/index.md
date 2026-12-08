@@ -69,7 +69,7 @@ The **MCP servers** filter shows only assistants that use a selected MCP server:
 - Pre-selected when opened from the **Assistants** count on the **MCPs management** page. See [MCP Management](../tools_integrations/tools/mcp/mcp-management.md#assistants-filtered-by-mcp-server).
 - Available only in **Project Assistants** and only when the MCP feature is enabled on the deployment. The filter is not shown in **Marketplace**, **Templates**, and **Favorites**.
 
-If the selected MCP server was deleted or does not exist, the list shows the message `This MCP server could not be found.` instead of the generic `No assistants found.` message.
+If no MCP server matches the text typed in the filter search, the dropdown shows `No results found` and the list is not changed. If the page is opened from an address with the `mcp_config_ids` parameter and the MCP server was deleted or does not exist, the list shows the message `This MCP server could not be found.` instead of the generic `No assistants found.` message.
 
 ## Moving Assistants Between Projects
 

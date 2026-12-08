@@ -61,7 +61,8 @@ Filter skills by the MCP servers they reference:
 - Counts only enabled MCP references
 - Lists only skills visible to the current user. The count on the **MCPs management** page can be higher, because it includes skills that are not visible to the current user
 - Pre-selected when opened from the Skills count on the **MCPs management** page. See [MCP Management](../tools_integrations/tools/mcp/mcp-management.md)
-- If the selected server was deleted or does not exist, the list shows the message `This MCP server could not be found.` instead of the unfiltered list
+- If no MCP server matches the text typed in the filter search, the dropdown shows `No results found` and the list is not changed
+- If the page is opened from an address with the `mcp_config_ids` parameter and the MCP server was deleted or does not exist, the list shows the message `This MCP server could not be found.` instead of the unfiltered list
 
 #### CREATED BY
 

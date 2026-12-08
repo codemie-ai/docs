@@ -58,7 +58,7 @@ The **MCP Servers** filter shows only workflows that use a selected MCP server:
 - Pre-selected when opened from the **Workflows** count on the **MCPs management** page. See [MCP Management](../tools_integrations/tools/mcp/mcp-management.md#workflows-filtered-by-mcp-server).
 - A server selected through the page address is shown by name even if it is not on the first page of search results.
 
-If the selected MCP server was deleted or does not exist, the list shows the message `This MCP server could not be found.` instead of the generic `No workflows found.` message.
+If no MCP server matches the text typed in the filter search, the dropdown shows `No results found` and the list is not changed. If the page is opened from an address with the `mcp_config_ids` parameter and the MCP server was deleted or does not exist, the list shows the message `This MCP server could not be found.` instead of the generic `No workflows found.` message.
 
 **Clear all** removes the MCP server together with the other filters. The **MCP Servers** filter is not available in **Templates** and **Marketplace**.
 
