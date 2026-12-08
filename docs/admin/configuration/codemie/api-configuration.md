@@ -1345,6 +1345,14 @@ For authoring instructions, see [Sub-workflows](../../../user-guide/workflows/su
 | `ACTIVITY_EVENTS_ENABLED`        | boolean | `false` | Enable recording of user activity events for audit and analytics purposes |
 | `ACTIVITY_EVENTS_RETENTION_DAYS` | integer | `90`    | Number of days to retain activity event records before automatic cleanup  |
 
+:::note
+The **Audit** tab of a project in [Projects Management](../../../user-guide/project-user-management/projects.md#audit-tab) displays the recorded activity events and depends on both parameters:
+
+- When `ACTIVITY_EVENTS_ENABLED` is `false` (default), no events are recorded and the tab shows "Activity recording is disabled for this project."
+- Events older than `ACTIVITY_EVENTS_RETENTION_DAYS` are removed by a daily cleanup job (02:00 UTC), so the tab shows only events within the retention period. The job does not run if the value is `0` or negative.
+
+:::
+
 ### Trigger Engine
 
 Enable time-based or event-driven workflow automation.
