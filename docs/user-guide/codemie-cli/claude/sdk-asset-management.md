@@ -371,10 +371,26 @@ live run. It requires `WORKFLOW_CONTRACT_LINKING_ENABLED` on the platform. With 
 :::
 
 **Rejected output.** To see a rejection, add a third state `log-result` that has no placeholders
-and no `input_schema`, and point `next` of `write-reply` to it. Coverage becomes 2 of 3,
-`uncovered_state_ids` is `["log-result"]`, and the command exits with code 1 because
-`require_input_contracts` is `true`. The report is printed to stdout with `--format json` and to
-stderr in text mode.
+and no `input_schema`, and point `next` of `write-reply` to it. Change the `next` of `write-reply`
+and append the new state to `states`:
+
+```yaml
+  - id: write-reply
+    # assistant_id, task and input_schema stay as above
+    next:
+      state_id: log-result
+
+  - id: log-result
+    assistant_id: reply-writer
+    task: |
+      Log that the reply was written.
+    next:
+      state_id: end
+```
+
+Coverage becomes 2 of 3, `uncovered_state_ids` is `["log-result"]`, and the command exits with
+code 1 because `require_input_contracts` is `true`. The report is printed to stdout with
+`--format json` and to stderr in text mode.
 
 ## Datasources
 
