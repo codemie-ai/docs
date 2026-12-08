@@ -4,7 +4,7 @@ title: Chat Input Settings
 sidebar_label: Chat Input Settings
 sidebar_position: 19
 pagination_prev: user-guide/assistants/assistants-overview
-pagination_next: null
+pagination_next: user-guide/assistants/chat-notifications
 ---
 
 # Chat Input Settings
@@ -83,6 +83,13 @@ Clicking it opens a searchable panel with the following options:
 
 The selected model applies to all subsequent messages in the current conversation until
 you change it or select **Assistant Default** to revert.
+
+:::note Auto-routing model entries
+Some entries in the model list are routers rather than a single fixed model — for example,
+one labeled with an `SY` prefix, or a LiteLLM router configured by your administrator.
+Selecting one lets CodeMie route each call in the conversation to either a higher-quality or a
+lower-cost model, depending on the request, instead of always using the same model.
+:::
 
 ## File Attachments
 

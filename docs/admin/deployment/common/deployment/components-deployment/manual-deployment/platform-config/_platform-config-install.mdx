@@ -1,0 +1,28 @@
+## Installation
+
+### Step 1: Create client secret
+
+This step is required if `keycloak-config` sub-component is enabled.
+
+```shell
+kubectl create secret generic "codemie-client" \
+    --namespace="security" \
+    --from-literal=client-id="codemie" \
+    --from-literal=client-secret="$(LC_ALL=C tr -dc A-Za-z0-9 </dev/urandom | head -c 32;)" \
+    --from-literal=cookie-secret="$(dd if=/dev/urandom bs=32 count=1 2>/dev/null | base64 | tr -d -- '\n' | tr -- '+/' '-_' ; echo)" \
+    --type=Opaque > /dev/null
+```
+
+### Step 2: Configure domain name
+
+Replace `%%DOMAIN%%` with the platform domain name, e.g., `example.com`, in the `codemie-platform-config/values-<cloud-provider>.yaml` file.
+
+### Step 3: Install Helm chart
+
+```shell
+helm upgrade --install codemie-platform-config codemie-platform-config/. \
+  --namespace codemie \
+  --values codemie-platform-config/values-<cloud-provider>.yaml \
+  --wait \
+  --timeout=300s
+```

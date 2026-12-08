@@ -25,9 +25,9 @@ Spend logs are request logs that track all API calls made through LiteLLM Proxy.
 
 ## Enabling Spend Logs
 
-Spend logs need to be enabled in the LiteLLM configuration before they can be accessed. By default, spend logs may be disabled to reduce database load.
+Spend logs are required for the CodeMie spend ledger: the spend uploader copies them into the `litellm_spend_logs` table, and all spend, budget, and limit figures are calculated from it. See [Project Budget Management](../../codemie/project-budget-management.md#spend-log-replication).
 
-To enable spend logs, update the LiteLLM proxy configuration:
+To enable spend logs, remove `disable_spend_logs: true` from the LiteLLM proxy configuration or set it to `false`:
 
 ```yaml
 general_settings:
@@ -75,6 +75,10 @@ general_settings:
 ```
 
 After configuring retention settings, the LiteLLM proxy pods need to be restarted for the changes to take effect.
+
+:::warning Retention and the CodeMie spend ledger
+CodeMie replicates LiteLLM spend logs into its own `litellm_spend_logs` ledger and serves all spend, budget, and analytics figures from it. Make sure the retention period is long enough for the spend uploader to copy rows before LiteLLM deletes them, and that the uploader is running. If retention deletes rows at or after `SPEND_LEDGER_COVERAGE_FLOOR`, set `SPEND_LEDGER_READY=false` so figures are reported as unavailable instead of understated. See [LiteLLM Spend Ledger](../../codemie/api-configuration.md#litellm-spend-ledger).
+:::
 
 ### Advanced Configuration
 

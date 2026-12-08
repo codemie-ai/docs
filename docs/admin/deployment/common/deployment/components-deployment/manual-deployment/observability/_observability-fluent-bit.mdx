@@ -14,7 +14,7 @@ Collects structured usage metrics from CodeMie application pods, including:
 These metrics are required for Kibana dashboards and usage analytics. By default, they
 are stored in the `codemie_metrics_logs` index. When quarterly metrics index rotation is
 enabled, configure the metrics output to use the `codemie_metrics_logs_write` alias
-instead. See the [Metrics Index Rotation](../../../../../../configuration/observability/metrics-index-rotation)
+instead. See the <a href={props.metricsIndexRotationLink ?? '../../../../../../configuration/observability/metrics-index-rotation'}>Metrics Index Rotation</a>
 guide for the migration and configuration steps.
 
 **2. Infrastructure Logs (Optional)**
@@ -53,6 +53,17 @@ kubectl get secret elasticsearch-master-credentials -n elastic -o yaml | \
 ```
 
 ### Step 3: Install Fluent Bit Helm Chart
+
+:::warning Fluent Bit image registry
+If the image is not pulled, Fluent Bit does not start and logs do not reach Elasticsearch.
+
+| `fluent-bit.image.repository`                 | Use it?                                                      |
+| --------------------------------------------- | ------------------------------------------------------------ |
+| `ghcr.io/fluent/fluent-bit`                   | Yes, recommended                                             |
+| `cr.fluentbit.io/fluent/fluent-bit` (default) | No: sometimes unavailable (HTTP 503/504)                     |
+| `docker.io/fluent/fluent-bit`                 | Only with a Docker Hub login (`fluent-bit.imagePullSecrets`) |
+
+:::
 
 Deploy Fluent Bit:
 

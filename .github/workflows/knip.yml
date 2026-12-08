@@ -1,0 +1,16 @@
+name: Knip
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  knip:
+    name: Knip
+    uses: codemie-ai/ci-workflows/.github/workflows/reusable-knip.yml@main
+    with:
+      node-version: '24'

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "docusaurus": {
+    "entry": [
+      "docusaurus.config.ts!",
+      "sidebars.ts!",
+      "src/clientModules/**/*.{js,ts}!",
+      "src/theme/**/*.{js,jsx,ts,tsx}!",
+      "src/components/**/*.{js,jsx,ts,tsx}!",
+      "src/css/**/*.css!",
+      "{blog,docs}/**/*.{md,mdx}"
+    ]
+  },
+  "ignore": ["src/utils/themeHelpers.ts"],
+  "ignoreDependencies": ["prettier-plugin-tailwindcss"]
+}

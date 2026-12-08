@@ -27,6 +27,10 @@ Projects Management is only available when **Platform-managed mode** is enabled.
 guide.
 :::
 
+:::note IdP-managed mode
+In [IdP-managed mode](../../admin/configuration/access-control/idp-managed-mode-configuration.md) (Enterprise package), the identity provider (IdP) owns project membership. The controls for these changes are hidden in the interface, and the platform API refuses the requests. Changes are made in the IdP and reach the platform with the next run of the sync job.
+:::
+
 ## Projects List
 
 The projects list displays all projects you have access to. For each project, the table shows:
@@ -36,8 +40,13 @@ The projects list displays all projects you have access to. For each project, th
 - **Created** — date the project was created
 - **Assignments** — entity counts for linked items (users, assistants, workflows, data sources,
   and other resources), shown as icons with numbers
-- **Users** — total number of members in the project
-- **Actions** — row-level actions: **View**, **Edit**, and **Delete**
+- **Users** — total number of members in the project, shown as a user-icon badge with the count.
+  Clicking the badge opens [Users Management](./users.md) with that project already applied in the
+  **Project** filter, so you see only its members. A project with no members shows **0**.
+  The badge is clickable only for Platform Admins, Maintainers, and Auditors; other users see the
+  count without a link.
+- **Actions** — row-level actions: **View**, **Edit**, **Delete**, and **Change ownership**
+  (available to Platform Admins and Project Admins; not shown for personal projects)
 
 ![Projects list](./images/projects-list.png)
 
@@ -62,11 +71,22 @@ Project names must be **lowercase**. Uppercase characters are not accepted.
 Click the **⋮ (Actions)** menu on any project row and select **View**, or click directly on
 the project name. This opens the **project detail page**.
 
-The project detail page shows:
+The project detail page is organized into tabs. The tabs available depend on the user's role
+and the features enabled for the deployment:
+
+| Tab              | Visible to                             | Requires                                     |
+| ---------------- | -------------------------------------- | -------------------------------------------- |
+| **Overview**     | All project members                    | —                                            |
+| **Members**      | All members (not on personal projects) | —                                            |
+| **Models**       | Project Admins and Platform Admins     | `features:projectModelOverride` flag enabled |
+| **Budgets**      | Members with budget view access        | `features:budgetManagement` flag enabled     |
+| **Integrations** | Project Admins and Platform Admins     | —                                            |
+
+The **Overview** tab shows:
 
 - Project **description**, **type**, **created by**, and timestamps
 - **Total users** count and **last access** date
-- The **Project Members** table listing all team members and their roles
+- Quick-action links to other project tabs
 
 ![Project detail page with members table](./images/project-detail.png)
 
@@ -98,6 +118,30 @@ and an error will list the blocking entities.
 2. Confirm the deletion.
 
 The project is removed from the list immediately.
+
+## Change Project Ownership
+
+Platform Admins and Project Admins can transfer ownership of any project to another registered
+user. Personal projects cannot have their ownership changed.
+
+1. Click the **⋮ (Actions)** menu on the project row and select **Change ownership**.
+
+![Project actions menu with Change ownership option highlighted](./images/project-change-ownership-menu.png)
+
+2. In the **Change Ownership** dialog, the current owner is displayed.
+3. In the **New owner** field, type to search by name or email, then select the target user
+   from the results.
+
+![Change Ownership dialog with new owner search open](./images/change-ownership-dialog.png)
+
+4. Click **Confirm**.
+
+A confirmation message appears and the projects list refreshes automatically to reflect the
+updated owner.
+
+:::note
+The **Change ownership** option does not appear in the actions menu for personal projects.
+:::
 
 ## Managing Project Members
 
@@ -164,6 +208,60 @@ Each row represents one user to be added to the project.
 In the **Project Members** table, use the **Role** dropdown next to a user's name to switch
 their role between **User** and **Project Admin**. The change takes effect immediately.
 
+### Override Models for a Member
+
+:::info Requires admin enablement
+The **Override models** action is shown only to Platform Admins and Project Admins, and only when
+the `features:userModelOverride` flag is enabled in `customer-config.yaml`.
+:::
+
+The models available to an individual project member can be overridden. The override applies only to
+that member within the project and takes precedence over the project's
+[model configuration](#model-configuration):
+
+- It can **expand** access by enabling models that the project does not offer.
+- It can **narrow** access by disabling models that the rest of the project can use.
+- Models disabled at the platform level cannot be enabled by an override.
+- When a member cannot use the model selected for an assistant or workflow, the platform falls back
+  to the member's default model, then to the project default model, and finally to the platform
+  default model.
+
+Path: **Profile → Settings → Administration → Projects management → select a project → Members**
+
+1. Click the **⋮ (Actions)** menu on the member's row and select **Override models**.
+
+![Member actions menu with the Override models option](./images/member-override-models-menu.png)
+
+2. In the **Model Override** dialog, use the checkboxes to enable or disable models for the member.
+   The dialog opens with the member's current models selected, and the header checkbox toggles all
+   models at once.
+3. Select the member's default model in the **Default** column. Only an enabled model can be the
+   default.
+
+![Model Override dialog with enabled models and the default model selected](./images/member-model-override-dialog.png)
+
+4. Click **Apply changes**. **Cancel** closes the dialog without saving.
+
+Members with custom model settings are marked with a sparkle icon in the **Members** table. To list
+only these members, set the **Model Settings** filter to **Custom**.
+
+### Reset Member Models to Project Defaults
+
+Resetting removes the member's override. The member then uses the project's model configuration and
+the project default model again.
+
+1. Click the **⋮ (Actions)** menu on the member's row and select **Override models**.
+2. In the **Model Override** dialog, click **Reset to project settings** and confirm the prompt.
+3. Click **Apply changes**.
+
+The sparkle icon is removed from the member's row, and the member is no longer listed when the
+**Model Settings** filter is set to **Custom**.
+
+:::note
+**Reset to project settings** is disabled for members without custom model settings. The reset is
+saved only after **Apply changes** is clicked; **Cancel** keeps the existing override.
+:::
+
 ### Remove a Member
 
 1. In the **Project Members** table, click the **Unassign** button (or the action icon) next
@@ -174,3 +272,121 @@ their role between **User** and **Project Admin**. The change takes effect immed
 
 The user is removed from the project immediately. Their account is not deleted — they simply
 lose access to this project.
+
+If this project was the user's default project, it stops being charged for the user's usage and
+a new default is determined automatically. See
+[Default Project](./users.md#default-project).
+
+## Model Configuration
+
+:::info Requires admin enablement
+The **Models** tab is only visible when the `features:projectModelOverride` flag is enabled in
+`customer-config.yaml`. See [Customer Feature Configuration](../../admin/configuration/codemie/customer-feature-configuration.md#project-model-override) for
+how to enable it. The **Models** tab is not shown on personal projects.
+:::
+
+The **Models** tab on the project detail page lets Project Admins and Platform Admins control
+which LLM models are available within a project and set a project-level default model. The
+configuration applies to all chats, assistants, and workflows that belong to the project —
+including shared assistants, marketplace assistants, and workflows shared across projects.
+
+Models can also be overridden for an individual member of the project. See
+[Override Models for a Member](#override-models-for-a-member).
+
+**How model availability works:**
+
+- By default, every project has access to the full platform model catalog. Narrowing is
+  opt-in — no existing project loses access when the feature is enabled.
+- Model configuration works as an **exclusion set**: models are deselected to rule them out.
+  Any model newly added to the platform catalog becomes available to all projects automatically,
+  without re-opening project settings.
+- Once a project has a custom model configuration, that configuration **replaces** the global
+  defaults entirely — it does not merge with them.
+- A mandatory **Project default model** must be selected from the allowed models when saving
+  a custom configuration.
+- When an assistant or workflow in the project is configured to use a model that has since been
+  ruled out, it silently falls back to the project's default model at runtime, without error.
+- When starting a chat from the sidebar without a project-specific context, the model selector
+  shows the global model list rather than a single project's restricted list.
+
+:::info LiteLLM enforcement
+When [LiteLLM Proxy](../../admin/deployment/extensions/litellm-proxy/index.md) is deployed,
+model restrictions are enforced at the API level: the project's per-category virtual keys are
+regenerated with the updated allow-list on each save, so narrowing takes effect on the next
+request without any restart or redeploy.
+:::
+
+### Access
+
+Path: **Profile → Settings → Administration → Projects Management → select a project → Models**
+
+The **Models** tab is accessible to users with the **Project Admin** role within the project,
+and to **Platform Admins** across all projects.
+
+![Models tab — model configuration table with default model selector, search filters, and per-model checkboxes](./images/project-models-tab.png)
+
+### Project Default Model
+
+At the top of the **Models** tab, the **Project default model** selector sets the model
+pre-selected when members open a new chat or create an assistant in the project. Only models
+currently enabled in the project's configuration appear in this dropdown.
+
+Selecting a default model is required when saving a custom model configuration. If a **Premium**
+model is selected as the default, a note appears indicating the model incurs additional usage
+charges with a link to the models catalog.
+
+### Model Configuration Table
+
+Below the default model selector, the model configuration table lists all platform models
+available for selection, including **routing models** (auto-routing profiles such as "Claude
+Router Standard v1"). The routing Premium option is filtered out automatically when no premium
+models are enabled for the project.
+
+| Column                          | Description                                          |
+| ------------------------------- | ---------------------------------------------------- |
+| **Checkbox**                    | Enables or disables the model for the project        |
+| **Model**                       | Model name; a **Premium** badge marks premium models |
+| **Provider**                    | Cloud provider (e.g., Azure OpenAI, Anthropic)       |
+| **Capabilities**                | Supported capabilities (`multimodal`, `tools`)       |
+| **Cost / 1M tokens (IN / OUT)** | Per-million-token cost for input and output          |
+
+Use the **Search models** field, the **Provider** dropdown, and the **Premium only** or
+**Selected only** checkboxes to filter the list. The header checkbox toggles all currently
+visible rows on or off.
+
+:::note At least one chat model required
+At least one chat model must remain enabled. Attempting to save with all chat models disabled
+is rejected with a validation message.
+:::
+
+Models that have been removed from the platform catalog appear as **no longer available** in
+the configuration table. They remain in the list for visibility but cannot be re-enabled, and
+are not offered in the model selector for members.
+
+### Applying and Resetting Changes
+
+After making changes, click **Apply changes** to save the configuration. If navigation away from
+the **Models** tab is attempted with unsaved changes, a dialog prompts to apply the changes,
+discard them, or stay on the page.
+
+To restore the project to the platform-wide defaults, click **Reset to global settings**. This
+stages the global defaults in the form without saving immediately — click **Apply changes** to
+confirm the reset. This button is disabled when no project-specific configuration is active.
+
+The counter next to **Model configuration** shows how many models are currently enabled out of
+the total available (for example, `12 of 18 models available`).
+
+### Overview Tab — Models and Usage
+
+When the feature is enabled, the project **Overview** tab gains a **Models and usage** section
+showing a real-time summary of the project's model configuration:
+
+| Indicator              | Description                                                                  |
+| ---------------------- | ---------------------------------------------------------------------------- |
+| **Model availability** | Number of enabled models out of the full catalog (e.g., "12 of 18 models")   |
+| **Automatic routing**  | Whether routing models (auto-routing profiles) are on or off for the project |
+| **Premium models**     | "Visible" if at least one premium model is enabled; "Not visible" otherwise  |
+
+A **Configure** link on the **Model availability** card navigates directly to the **Models** tab.
+
+![Overview tab — Models and usage section showing model availability count, automatic routing status, and premium models visibility](./images/project-overview-models-usage.png)

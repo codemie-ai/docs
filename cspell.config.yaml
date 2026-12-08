@@ -24,6 +24,8 @@ ignorePaths:
 words:
   # Project/Brand names
   - HMAC
+  - dbuser
+  - serviceaccount
   - codemie
   - passwordless
   - SAMEORIGIN
@@ -35,10 +37,10 @@ words:
   - EPAM
   - epmd
   - cdme
+  - datadoghq
   - EPMDEDP
   - Tavily
   - SonarQube
-  - DevForce
   - EPMCDME
   - crunchydata
   - DALL-E
@@ -54,6 +56,20 @@ words:
   - reportportal
   - berriai
   - Ollama
+  - Entra
+  - NTLM
+  - EWS
+  - Autodiscover
+  - sentitems
+  - deleteditems
+  - junkemail
+  - msgfolderroot
+  - subfolders
+  - CIDR
+  - CIDRs
+  - CGNAT
+  - ULA
+  - exchangelib
   # Cloud/Infrastructure
   - kubernetes
   - kubectl
@@ -84,6 +100,7 @@ words:
   - awscli
   - NACLs
   - xlarge
+  - xhigh
   - AWSIRSA
   - envsubst
   - superadmin
@@ -141,6 +158,7 @@ words:
   - fluentbit
   - tfstate
   - nslookup
+  - nofile
   # Data
   - PostgreSQL
   - Postgres
@@ -155,6 +173,7 @@ words:
   - elasticvue
   - valkey
   # Technical terms
+  - nums
   - backend
   - exfiltration
   - srcset
@@ -328,6 +347,7 @@ words:
   - Presales
   - agentic
   - keycloakx
+  - dbchecker
   - backchannel
   - xforwarded
   - CIBA

@@ -56,6 +56,7 @@ const sidebars: SidebarsConfig = {
             'user-guide/assistants/assistant-categories-management',
             'user-guide/assistants/clone-assistant-from-marketplace',
             'user-guide/assistants/sub-assistants-multi-assistant-orchestrator',
+            'user-guide/assistants/context-compression',
             {
               type: 'category',
               label: 'Organizing and Managing Communication with Assistants',
@@ -72,6 +73,7 @@ const sidebars: SidebarsConfig = {
                 'user-guide/assistants/html-preview',
                 'user-guide/assistants/copy-table',
                 'user-guide/assistants/chat-input-settings',
+                'user-guide/assistants/chat-notifications',
               ],
             },
           ],
@@ -112,6 +114,7 @@ const sidebars: SidebarsConfig = {
             'user-guide/workflows/create-workflow-from-template',
             'user-guide/workflows/share-workflow-execution',
             'user-guide/workflows/exporting-workflow-execution',
+            'user-guide/workflows/exporting-node-call-history',
             'user-guide/workflows/assistant-panel-in-executions',
             'user-guide/workflows/marketplace-overview',
             'user-guide/workflows/marketplace-publishing',
@@ -188,6 +191,7 @@ const sidebars: SidebarsConfig = {
                 'user-guide/tools_integrations/tools/plugin',
                 'user-guide/tools_integrations/tools/filesystem',
                 'user-guide/tools_integrations/tools/ms-teams-bot',
+                'user-guide/tools_integrations/tools/ms-exchange',
                 {
                   type: 'category',
                   label: 'Git',
@@ -226,6 +230,9 @@ const sidebars: SidebarsConfig = {
                   items: [
                     'user-guide/tools_integrations/tools/mcp/adding-an-mcp-server',
                     'user-guide/tools_integrations/tools/mcp/mcp-integration-credentials',
+                    'user-guide/tools_integrations/tools/mcp/clone-mcp-server',
+                    'user-guide/tools_integrations/tools/mcp/mcp-server-instructions',
+                    'user-guide/tools_integrations/tools/mcp/mcp-generated-files',
                   ],
                 },
               ],
@@ -277,6 +284,16 @@ const sidebars: SidebarsConfig = {
         },
         {
           type: 'category',
+          label: 'Schedulers',
+          link: {
+            type: 'doc',
+            id: 'user-guide/schedulers/schedulers',
+          },
+          collapsed: true,
+          items: ['user-guide/schedulers/create-scheduler', 'user-guide/schedulers/monitor-runs'],
+        },
+        {
+          type: 'category',
           label: 'AI Katas',
           link: {
             type: 'doc',
@@ -299,11 +316,23 @@ const sidebars: SidebarsConfig = {
           },
           collapsed: true,
           items: [
+            'user-guide/codemie-cli/enable-analytics',
             'user-guide/codemie-cli/assistants-integration',
             'user-guide/codemie-cli/skills-integration',
-            'user-guide/codemie-cli/codemie-claude-skills',
-            'user-guide/codemie-cli/sdk-cli-reference',
-            'user-guide/codemie-cli/claude-desktop',
+            {
+              type: 'category',
+              label: 'Claude',
+              link: {
+                type: 'doc',
+                id: 'user-guide/codemie-cli/claude/codemie-claude',
+              },
+              collapsed: true,
+              items: [
+                'user-guide/codemie-cli/claude/codemie-claude-skills',
+                'user-guide/codemie-cli/claude/sdk-cli-reference',
+                'user-guide/codemie-cli/claude/claude-desktop',
+              ],
+            },
           ],
         },
         {
@@ -335,13 +364,41 @@ const sidebars: SidebarsConfig = {
         },
         {
           type: 'category',
+          label: 'Standalone',
+          link: {
+            type: 'doc',
+            id: 'user-guide/standalone/index',
+          },
+          collapsed: true,
+          items: ['user-guide/standalone/run-guide'],
+        },
+        {
+          type: 'category',
+          label: 'Control Plane',
+          link: {
+            type: 'doc',
+            id: 'user-guide/control-plane/control-plane',
+          },
+          collapsed: true,
+          items: [
+            'user-guide/control-plane/on-dedicated-vdi',
+            'user-guide/control-plane/configuration',
+          ],
+        },
+        {
+          type: 'category',
           label: 'Analytics',
           link: {
             type: 'doc',
             id: 'user-guide/analytics/analytics-overview',
           },
           collapsed: true,
-          items: ['user-guide/analytics/ai-champions-leaderboard'],
+          items: [
+            'user-guide/analytics/spend-inventory',
+            'user-guide/analytics/ai-attribution',
+            'user-guide/analytics/ai-champions-leaderboard',
+            'user-guide/analytics/routing-analytics',
+          ],
         },
         {
           type: 'category',
@@ -351,7 +408,26 @@ const sidebars: SidebarsConfig = {
             id: 'user-guide/applications/index',
           },
           collapsed: true,
-          items: ['user-guide/applications/integration-guide'],
+          items: [
+            {
+              type: 'category',
+              label: 'Hosted Applications',
+              link: {
+                type: 'doc',
+                id: 'user-guide/applications/hosted-applications/hosted-applications',
+              },
+              collapsed: true,
+              items: [
+                'user-guide/applications/hosted-applications/create-and-upload',
+                'user-guide/applications/hosted-applications/versions-and-validation',
+                'user-guide/applications/hosted-applications/card-cover',
+                'user-guide/applications/hosted-applications/share',
+                'user-guide/applications/hosted-applications/open-and-view',
+                'user-guide/applications/hosted-applications/manage',
+              ],
+            },
+            'user-guide/applications/integration-guide',
+          ],
         },
         {
           type: 'category',
@@ -361,7 +437,11 @@ const sidebars: SidebarsConfig = {
             id: 'user-guide/api/index',
           },
           collapsed: true,
-          items: ['user-guide/api/client-secret-access', 'user-guide/api/user-password-access'],
+          items: [
+            'user-guide/api/client-secret-access',
+            'user-guide/api/user-password-access',
+            'user-guide/api/settings-transfer',
+          ],
         },
         {
           type: 'category',
@@ -387,6 +467,7 @@ const sidebars: SidebarsConfig = {
           items: [
             'user-guide/budget-management/project-budgets',
             'user-guide/budget-management/chargeback-cost-centers',
+            'user-guide/budget-management/budget-attribution',
           ],
         },
       ],
@@ -402,6 +483,19 @@ const sidebars: SidebarsConfig = {
       items: [
         {
           type: 'category',
+          label: 'Architecture',
+          link: {
+            type: 'doc',
+            id: 'admin/architecture/architecture-overview',
+          },
+          collapsed: true,
+          items: [
+            'admin/architecture/architecture-kubernetes',
+            'admin/architecture/architecture-on-vm',
+          ],
+        },
+        {
+          type: 'category',
           label: 'Deployment',
           link: {
             type: 'doc',
@@ -411,100 +505,88 @@ const sidebars: SidebarsConfig = {
           items: [
             {
               type: 'category',
-              label: 'AWS',
+              label: 'Prerequisites',
+              link: {
+                type: 'doc',
+                id: 'admin/deployment/prerequisites/prerequisites-overview',
+              },
               collapsed: true,
               items: [
                 {
                   type: 'category',
-                  label: 'Kubernetes (EKS)',
+                  label: 'Kubernetes',
                   link: {
                     type: 'doc',
-                    id: 'admin/deployment/aws/kubernetes/overview',
+                    id: 'admin/deployment/prerequisites/prerequisites-kubernetes',
                   },
                   collapsed: true,
                   items: [
-                    {
-                      type: 'doc',
-                      id: 'admin/deployment/aws/kubernetes/prerequisites',
-                      label: 'Prerequisites',
-                    },
-                    {
-                      type: 'doc',
-                      id: 'admin/deployment/aws/kubernetes/architecture',
-                      label: 'Architecture',
-                    },
-                    {
-                      type: 'category',
-                      label: 'Infrastructure Deployment',
-                      link: {
-                        type: 'doc',
-                        id: 'admin/deployment/aws/kubernetes/infrastructure-deployment/infrastructure-deployment-overview',
-                      },
-                      collapsed: true,
-                      items: [
-                        'admin/deployment/aws/kubernetes/infrastructure-deployment/infrastructure-scripted-deployment',
-                        'admin/deployment/aws/kubernetes/infrastructure-deployment/infrastructure-manual-deployment',
-                      ],
-                    },
-                    {
-                      type: 'category',
-                      label: 'CodeMie Components Deployment',
-                      link: {
-                        type: 'doc',
-                        id: 'admin/deployment/aws/kubernetes/components-deployment/components-deployment-overview',
-                      },
-                      collapsed: true,
-                      items: [
-                        'admin/deployment/aws/kubernetes/components-deployment/components-scripted-deployment',
-                        {
-                          type: 'category',
-                          label: 'CodeMie Manual Deployment',
-                          link: {
-                            type: 'doc',
-                            id: 'admin/deployment/aws/kubernetes/components-deployment/manual-deployment/manual-deployment-overview',
-                          },
-                          collapsed: true,
-                          items: [
-                            'admin/deployment/aws/kubernetes/components-deployment/manual-deployment/k8s-components',
-                            'admin/deployment/aws/kubernetes/components-deployment/manual-deployment/data-layer',
-                            'admin/deployment/aws/kubernetes/components-deployment/manual-deployment/security-and-identity',
-                            'admin/deployment/aws/kubernetes/components-deployment/manual-deployment/plugin-engine',
-                            'admin/deployment/aws/kubernetes/components-deployment/manual-deployment/core-components',
-                            'admin/deployment/aws/kubernetes/components-deployment/manual-deployment/observability',
-                          ],
-                        },
-                      ],
-                    },
-                    {
-                      type: 'doc',
-                      id: 'admin/deployment/aws/kubernetes/accessing-applications',
-                      label: 'Accessing Applications',
-                    },
+                    'admin/deployment/prerequisites/kubernetes/aws-iam-roles-and-permissions',
+                  ],
+                },
+                'admin/deployment/prerequisites/prerequisites-on-vm',
+              ],
+            },
+            {
+              type: 'category',
+              label: 'Infrastructure Deployment',
+              link: {
+                type: 'doc',
+                id: 'admin/deployment/infrastructure-deployment/infrastructure-deployment-overview',
+              },
+              collapsed: true,
+              items: [
+                'admin/deployment/infrastructure-deployment/infrastructure-deployment-kubernetes',
+                'admin/deployment/infrastructure-deployment/infrastructure-deployment-on-vm',
+              ],
+            },
+            {
+              type: 'category',
+              label: 'Platform Deployment',
+              link: {
+                type: 'doc',
+                id: 'admin/deployment/platform-deployment/platform-deployment-overview',
+              },
+              collapsed: true,
+              items: [
+                {
+                  type: 'category',
+                  label: 'Automated Deployment',
+                  link: {
+                    type: 'doc',
+                    id: 'admin/deployment/platform-deployment/automated/platform-automated-overview',
+                  },
+                  collapsed: true,
+                  items: [
+                    'admin/deployment/platform-deployment/automated/platform-automated-kubernetes',
+                    'admin/deployment/platform-deployment/automated/on-vm',
                   ],
                 },
                 {
                   type: 'category',
-                  label: 'On VM (EC2)',
+                  label: 'Manual Deployment',
                   link: {
                     type: 'doc',
-                    id: 'admin/deployment/aws/on-vm/overview',
+                    id: 'admin/deployment/platform-deployment/manual/platform-manual-overview',
                   },
                   collapsed: true,
                   items: [
-                    'admin/deployment/aws/on-vm/prerequisites',
-                    'admin/deployment/aws/on-vm/architecture',
                     {
                       type: 'category',
-                      label: 'Deployment',
+                      label: 'Kubernetes',
                       link: {
                         type: 'doc',
-                        id: 'admin/deployment/aws/on-vm/deployment/deployment',
+                        id: 'admin/deployment/platform-deployment/manual/kubernetes/platform-manual-kubernetes-overview',
                       },
                       collapsed: true,
                       items: [
-                        'admin/deployment/aws/on-vm/deployment/scripted-deployment',
-                        'admin/deployment/aws/on-vm/deployment/manual-deployment',
-                        'admin/deployment/aws/on-vm/deployment/byo',
+                        'admin/deployment/platform-deployment/manual/kubernetes/k8s-components',
+                        'admin/deployment/platform-deployment/manual/kubernetes/data-layer',
+                        'admin/deployment/platform-deployment/manual/kubernetes/security-and-identity',
+                        'admin/deployment/platform-deployment/manual/kubernetes/platform-config',
+                        'admin/deployment/platform-deployment/manual/kubernetes/plugin-engine',
+                        'admin/deployment/platform-deployment/manual/kubernetes/core-components',
+                        'admin/deployment/platform-deployment/manual/kubernetes/observability',
                       ],
                     },
                   ],
@@ -512,208 +594,9 @@ const sidebars: SidebarsConfig = {
               ],
             },
             {
-              type: 'category',
-              label: 'Azure',
-              collapsed: true,
-              items: [
-                {
-                  type: 'category',
-                  label: 'Kubernetes (AKS)',
-                  link: {
-                    type: 'doc',
-                    id: 'admin/deployment/azure/kubernetes/overview',
-                  },
-                  collapsed: true,
-                  items: [
-                    {
-                      type: 'doc',
-                      id: 'admin/deployment/azure/kubernetes/prerequisites',
-                      label: 'Prerequisites',
-                    },
-                    {
-                      type: 'doc',
-                      id: 'admin/deployment/azure/kubernetes/architecture',
-                      label: 'Architecture',
-                    },
-                    {
-                      type: 'category',
-                      label: 'Infrastructure Deployment',
-                      link: {
-                        type: 'doc',
-                        id: 'admin/deployment/azure/kubernetes/infrastructure-deployment/infrastructure-deployment-overview',
-                      },
-                      collapsed: true,
-                      items: [
-                        'admin/deployment/azure/kubernetes/infrastructure-deployment/infrastructure-scripted-deployment',
-                      ],
-                    },
-                    {
-                      type: 'category',
-                      label: 'CodeMie Components Deployment',
-                      link: {
-                        type: 'doc',
-                        id: 'admin/deployment/azure/kubernetes/components-deployment/components-deployment-overview',
-                      },
-                      collapsed: true,
-                      items: [
-                        'admin/deployment/azure/kubernetes/components-deployment/components-scripted-deployment',
-                        {
-                          type: 'category',
-                          label: 'CodeMie Manual Deployment',
-                          link: {
-                            type: 'doc',
-                            id: 'admin/deployment/azure/kubernetes/components-deployment/manual-deployment/manual-deployment-overview',
-                          },
-                          collapsed: true,
-                          items: [
-                            'admin/deployment/azure/kubernetes/components-deployment/manual-deployment/k8s-components',
-                            'admin/deployment/azure/kubernetes/components-deployment/manual-deployment/data-layer',
-                            'admin/deployment/azure/kubernetes/components-deployment/manual-deployment/security-and-identity',
-                            'admin/deployment/azure/kubernetes/components-deployment/manual-deployment/plugin-engine',
-                            'admin/deployment/azure/kubernetes/components-deployment/manual-deployment/core-components',
-                            'admin/deployment/azure/kubernetes/components-deployment/manual-deployment/observability',
-                          ],
-                        },
-                      ],
-                    },
-                    {
-                      type: 'doc',
-                      id: 'admin/deployment/azure/kubernetes/accessing-applications',
-                      label: 'Accessing Applications',
-                    },
-                  ],
-                },
-                {
-                  type: 'category',
-                  label: 'On VM (Azure VM)',
-                  link: {
-                    type: 'doc',
-                    id: 'admin/deployment/azure/on-vm/overview',
-                  },
-                  collapsed: true,
-                  items: [
-                    'admin/deployment/azure/on-vm/prerequisites',
-                    'admin/deployment/azure/on-vm/architecture',
-                    {
-                      type: 'category',
-                      label: 'Deployment',
-                      link: {
-                        type: 'doc',
-                        id: 'admin/deployment/azure/on-vm/deployment/deployment',
-                      },
-                      collapsed: true,
-                      items: [
-                        'admin/deployment/azure/on-vm/deployment/scripted-deployment',
-                        'admin/deployment/azure/on-vm/deployment/manual-deployment',
-                        'admin/deployment/azure/on-vm/deployment/byo',
-                      ],
-                    },
-                  ],
-                },
-              ],
-            },
-            {
-              type: 'category',
-              label: 'GCP',
-              collapsed: true,
-              items: [
-                {
-                  type: 'category',
-                  label: 'Kubernetes (GKE)',
-                  link: {
-                    type: 'doc',
-                    id: 'admin/deployment/gcp/kubernetes/overview',
-                  },
-                  collapsed: true,
-                  items: [
-                    {
-                      type: 'doc',
-                      id: 'admin/deployment/gcp/kubernetes/prerequisites',
-                      label: 'Prerequisites',
-                    },
-                    {
-                      type: 'doc',
-                      id: 'admin/deployment/gcp/kubernetes/architecture',
-                      label: 'Architecture',
-                    },
-                    {
-                      type: 'category',
-                      label: 'Infrastructure Deployment',
-                      link: {
-                        type: 'doc',
-                        id: 'admin/deployment/gcp/kubernetes/infrastructure-deployment/infrastructure-deployment-overview',
-                      },
-                      collapsed: true,
-                      items: [
-                        'admin/deployment/gcp/kubernetes/infrastructure-deployment/infrastructure-scripted-deployment',
-                        'admin/deployment/gcp/kubernetes/infrastructure-deployment/infrastructure-manual-deployment',
-                        'admin/deployment/gcp/kubernetes/infrastructure-deployment/infrastructure-bastion-host-access',
-                      ],
-                    },
-                    {
-                      type: 'category',
-                      label: 'CodeMie Components Deployment',
-                      link: {
-                        type: 'doc',
-                        id: 'admin/deployment/gcp/kubernetes/components-deployment/components-deployment-overview',
-                      },
-                      collapsed: true,
-                      items: [
-                        'admin/deployment/gcp/kubernetes/components-deployment/components-scripted-deployment',
-                        {
-                          type: 'category',
-                          label: 'CodeMie Manual Deployment',
-                          link: {
-                            type: 'doc',
-                            id: 'admin/deployment/gcp/kubernetes/components-deployment/manual-deployment/manual-deployment-overview',
-                          },
-                          collapsed: true,
-                          items: [
-                            'admin/deployment/gcp/kubernetes/components-deployment/manual-deployment/k8s-components',
-                            'admin/deployment/gcp/kubernetes/components-deployment/manual-deployment/data-layer',
-                            'admin/deployment/gcp/kubernetes/components-deployment/manual-deployment/security-and-identity',
-                            'admin/deployment/gcp/kubernetes/components-deployment/manual-deployment/plugin-engine',
-                            'admin/deployment/gcp/kubernetes/components-deployment/manual-deployment/core-components',
-                            'admin/deployment/gcp/kubernetes/components-deployment/manual-deployment/observability',
-                          ],
-                        },
-                      ],
-                    },
-                    {
-                      type: 'doc',
-                      id: 'admin/deployment/gcp/kubernetes/accessing-applications',
-                      label: 'Accessing Applications',
-                    },
-                  ],
-                },
-                {
-                  type: 'category',
-                  label: 'On VM (GCE)',
-                  link: {
-                    type: 'doc',
-                    id: 'admin/deployment/gcp/on-vm/overview',
-                  },
-                  collapsed: true,
-                  items: [
-                    'admin/deployment/gcp/on-vm/prerequisites',
-                    'admin/deployment/gcp/on-vm/architecture',
-                    {
-                      type: 'category',
-                      label: 'Deployment',
-                      link: {
-                        type: 'doc',
-                        id: 'admin/deployment/gcp/on-vm/deployment/deployment',
-                      },
-                      collapsed: true,
-                      items: [
-                        'admin/deployment/gcp/on-vm/deployment/scripted-deployment',
-                        'admin/deployment/gcp/on-vm/deployment/manual-deployment',
-                        'admin/deployment/gcp/on-vm/deployment/byo',
-                      ],
-                    },
-                  ],
-                },
-              ],
+              type: 'doc',
+              id: 'admin/deployment/accessing-applications',
+              label: 'Accessing Applications',
             },
             {
               type: 'category',
@@ -733,6 +616,7 @@ const sidebars: SidebarsConfig = {
                   },
                   collapsed: true,
                   items: [
+                    'admin/deployment/extensions/litellm-proxy/postgres-setup',
                     'admin/deployment/extensions/litellm-proxy/configure-values',
                     'admin/deployment/extensions/litellm-proxy/auth-secrets',
                     'admin/deployment/extensions/litellm-proxy/model-config',
@@ -782,9 +666,8 @@ const sidebars: SidebarsConfig = {
                   ],
                 },
                 'admin/deployment/extensions/ai-code-explorer/ai-code-explorer',
-                'admin/deployment/extensions/angular-upgrade-assistant/angular-upgrade-assistant',
-                'admin/deployment/extensions/salesforce-devforce-ai/salesforce-devforce-ai',
                 'admin/deployment/extensions/mf-lens/mf-lens',
+                'admin/deployment/extensions/control-plane/control-plane',
               ],
             },
           ],
@@ -805,8 +688,10 @@ const sidebars: SidebarsConfig = {
               items: [
                 'admin/configuration/codemie/datasources-configuration',
                 'admin/configuration/codemie/customer-feature-configuration',
+                'admin/configuration/codemie/hosted-applications',
                 'admin/configuration/codemie/dynamic-customer-configuration',
                 'admin/configuration/codemie/code-executor-configuration',
+                'admin/configuration/codemie/headroom-configuration',
                 'admin/configuration/codemie/scaling-configuration',
                 {
                   type: 'category',
@@ -818,6 +703,8 @@ const sidebars: SidebarsConfig = {
                   collapsed: true,
                   items: [
                     'admin/configuration/codemie/ai-models-integration/codemie-native-llm-config',
+                    'admin/configuration/codemie/ai-models-integration/switchyard-model-routing',
+                    'admin/configuration/codemie/ai-models-integration/litellm-native-auto-routing',
                     {
                       type: 'category',
                       label: 'Enable LLM Models in Cloud accounts',
@@ -831,8 +718,13 @@ const sidebars: SidebarsConfig = {
                   ],
                 },
                 'admin/configuration/codemie/api-configuration',
+                'admin/configuration/codemie/speech-to-text-configuration',
                 'admin/configuration/codemie/platform-administration',
+                'admin/configuration/codemie/global-model-management',
+                'admin/configuration/codemie/marketplace-management',
                 'admin/configuration/codemie/project-budget-management',
+                'admin/configuration/codemie/provisioning-clients',
+                'admin/configuration/codemie/servicenow-budget-integration',
               ],
             },
             {
@@ -846,6 +738,7 @@ const sidebars: SidebarsConfig = {
               items: [
                 'admin/configuration/access-control/initial-realm-setup',
                 'admin/configuration/access-control/platform-managed-mode-configuration',
+                'admin/configuration/access-control/idp-managed-mode-configuration',
                 {
                   type: 'category',
                   label: 'User Provisioning',
@@ -975,6 +868,18 @@ const sidebars: SidebarsConfig = {
               collapsed: true,
               items: [
                 'admin/update/codemie-platform/update-core-components',
+                {
+                  type: 'category',
+                  label: 'CodeMie Platform Config',
+                  link: {
+                    type: 'doc',
+                    id: 'admin/update/codemie-platform/codemie-platform-config/codemie-platform-config',
+                  },
+                  collapsed: true,
+                  items: [
+                    'admin/update/codemie-platform/codemie-platform-config/codemie-platform-config-1.0.0',
+                  ],
+                },
                 'admin/update/codemie-platform/update-image-pull-secret',
               ],
             },
@@ -1005,6 +910,10 @@ const sidebars: SidebarsConfig = {
                       },
                       collapsed: true,
                       items: [
+                        'admin/update/3rd-party-components/keycloak/keycloak-upgrade/keycloak-26-7-to-26-8',
+                        'admin/update/3rd-party-components/keycloak/keycloak-upgrade/keycloak-26-6-to-26-7',
+                        'admin/update/3rd-party-components/keycloak/keycloak-upgrade/keycloak-26-5-to-26-6',
+                        'admin/update/3rd-party-components/keycloak/keycloak-upgrade/keycloak-26-4-to-26-5',
                         'admin/update/3rd-party-components/keycloak/keycloak-upgrade/keycloak-24-to-26',
                       ],
                     },

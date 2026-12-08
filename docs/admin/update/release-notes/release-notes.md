@@ -9,14 +9,602 @@ pagination_next: null
 
 # Release Notes
 
-This page provides information about updated third-party components and configuration changes available in new CodeMie releases.
+This page lists third-party component updates and configuration changes introduced in each CodeMie release. Releases are grouped by month, newest first. Click a release to expand its details. Releases older than two months are collapsed under [Older Releases](#older-releases).
 
----
+Badges show what each release requires from administrators:
 
-### CodeMie 2.53.0 {#v2-53-0}
+- <span className="badge badge--secondary">Hotfixes</span> — Hotfix releases were published on top of this version
+- <span className="badge badge--danger">Breaking</span> — Configuration changes that break existing setups if not applied
+- <span className="badge badge--warning">Config changes</span> — Configuration updates to review before upgrading
+- <span className="badge badge--info">Component updates</span> — Third-party components were updated and upgrading them is recommended as part of this release
 
-<details>
-<summary>Release details</summary>
+:::tip Upgrade regularly
+Keeping CodeMie up to date is highly recommended. Regular upgrades deliver the latest security fixes and keep each upgrade small, with fewer configuration changes to review at once.
+
+Review every release between the current and target version that has a **Breaking**, **Config changes**, or **Component updates** badge. Releases marked **No admin action required** can be skipped.
+:::
+
+:::warning Use the verified LiteLLM version
+While regular CodeMie upgrades are recommended, keep LiteLLM at the version that has been tested and verified with the deployed CodeMie release.
+The currently tested and verified LiteLLM version is **1.101.6**.
+
+Do not upgrade LiteLLM beyond this version until it has been verified with CodeMie. Newer LiteLLM releases are not validated against CodeMie and may be incompatible with it or introduce unexpected bugs that affect platform stability.
+:::
+
+## December 2026 {#2026-12}
+
+<details className="release" id="v2-74-0">
+<summary><span className="release__version">CodeMie 2.74.0</span><span className="release__date">Dec 7, 2026</span><span className="release__no-action">No admin action required</span></summary>
+
+**Release Date:** December 7, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.74.0)
+
+<h3>Third-Party Component Updates</h3>
+
+No third-party component updates in this release.
+
+<h3>Configuration Changes</h3>
+
+No breaking configuration changes were introduced in this release.
+
+</details>
+
+<details className="release" id="v2-73-0">
+<summary><span className="release__version">CodeMie 2.73.0</span><span className="release__date">Dec 3, 2026</span><span className="badge badge--danger">Breaking</span><span className="badge badge--warning">Config changes</span></summary>
+
+**Release Date:** December 3, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.73.0)
+
+<h3>Third-Party Component Updates</h3>
+
+No third-party component updates in this release.
+
+<h3>Configuration Changes</h3>
+
+<h4>CodeMie Platform Config</h4>
+
+1. **New `codemie-platform-config` Helm chart** — manages platform-specific configuration. The chart configures Keycloak through Keycloak Operator resources, which were previously part of the `oauth2-proxy` chart.
+
+   The `oauth2-proxy` component is planned for deprecation and removal from the default platform installation, so all CodeMie-specific resources are moved out of it.
+
+   :::warning Keycloak configuration enabled by default
+   Installations that do not use Keycloak or Keycloak Operator must disable the `keycloak-config` sub-component in `codemie-platform-config/values-<cloud-provider>.yaml`.
+   :::
+
+   :::warning Manual deployments require migration
+   The Keycloak Operator resources move to the `security` namespace, and Keycloak Operator must be upgraded to 1.36.0. Follow the [Initial Setup guide](../codemie-platform/codemie-platform-config/codemie-platform-config-1.0.0) for existing installations.
+   :::
+
+</details>
+
+## November 2026 {#2026-11}
+
+<details className="release" id="v2-72-0">
+<summary><span className="release__version">CodeMie 2.72.0</span><span className="release__date">Nov 30, 2026</span><span className="badge badge--warning">Config changes</span><span className="badge badge--info">Component updates</span></summary>
+
+**Release Date:** November 30, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.72.0)
+
+<h3>Third-Party Component Updates</h3>
+
+<h4>LiteLLM 1.101.6</h4>
+
+Updated from 1.99.4. For details, see the [LiteLLM 1.101.6 Release Notes ↗](https://github.com/BerriAI/litellm/releases/tag/v1.101.6).
+
+<h3>Configuration Changes</h3>
+
+<h4>LiteLLM Spend Logs</h4>
+
+1. **LiteLLM spend logs enabled by default** — the `disable_spend_logs: true` setting has been removed from the LiteLLM proxy configuration (`litellm/config/litellm-*-config.yaml`). The CodeMie spend ledger is filled from LiteLLM spend logs, so spend, budget, and limit figures require them.
+
+   If the LiteLLM configuration still contains `disable_spend_logs: true`, remove it (or set it to `false`) and restart the LiteLLM proxy pods.
+
+   :::warning Database growth
+   Spend logs increase the write load and the size of the LiteLLM database. The default LiteLLM configuration keeps spend logs for 30 days (`maximum_spend_logs_retention_period: "30d"`) and deletes older rows daily at 02:00 (`maximum_spend_logs_cleanup_cron: "0 2 * * *"`). Without a retention period, LiteLLM keeps spend logs indefinitely. Keep both settings configured, and make sure the retention period is long enough for the spend uploader to copy rows before they are deleted. See [Spend Logs Retention](../../configuration/extensions/litellm-proxy/spend-logs-retention.md).
+   :::
+
+</details>
+
+<details className="release" id="v2-71-0">
+<summary><span className="release__version">CodeMie 2.71.0</span><span className="release__date">Nov 26, 2026</span><span className="badge badge--warning">Config changes</span><span className="badge badge--info">Component updates</span></summary>
+
+**Release Date:** November 26, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.71.0)
+
+<h3>Third-Party Component Updates</h3>
+
+<h4>Elasticsearch and Kibana 8.19.26</h4>
+
+Elasticsearch and Kibana updated to 8.19.26. Follow the [Elasticsearch and Kibana Upgrade](../3rd-party-components/elasticsearch/elasticsearch-kibana-upgrade.md) guide to upgrade existing deployments.
+
+<h4>Fluent Bit 5.2.0</h4>
+
+- **Fluent Bit:** 5.0.7 → 5.2.0
+- **`fluent-bit` Helm chart:** 0.57.7 → 0.58.3
+
+For details, see the [Fluent Bit 5.2.0 Release Notes](https://github.com/fluent/fluent-bit/releases/tag/v5.2.0).
+
+**Upgrade instructions:** [Fluent Bit Upgrade](../3rd-party-components/fluent-bit/fluent-bit-upgrade.md)
+
+<h4>CodeMie Keycloak Theme 2.71.0</h4>
+
+- **CodeMie Keycloak Theme:** 2.62.0 → 2.71.0
+
+The 2.62.0 image was published in a manifest format that Docker and containerd cannot unpack. The 2.71.0 image is published in OCI format and pulls correctly.
+
+<h3>Configuration Changes</h3>
+
+<h4>Azure Deployment Scripts</h4>
+
+1. **`AZURE_CLIENT_ID` renamed to `CODEMIE_AZURE_CLIENT_ID`** — the Azure deployment scripts no longer export `AZURE_CLIENT_ID`, which conflicts with Azure CLI and kubelogin authentication.
+
+   If `deployment_outputs.env` was generated by an earlier script version, rename `AZURE_CLIENT_ID` to `CODEMIE_AZURE_CLIENT_ID`. The old name still works but logs a deprecation warning.
+
+</details>
+
+<details className="release" id="v2-70-0">
+<summary><span className="release__version">CodeMie 2.70.0</span><span className="release__date">Nov 23, 2026</span><span className="release__no-action">No admin action required</span></summary>
+
+**Release Date:** November 23, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.70.0)
+
+<h3>Third-Party Component Updates</h3>
+
+No third-party component updates in this release.
+
+<h3>Configuration Changes</h3>
+
+No breaking configuration changes were introduced in this release.
+
+</details>
+
+<details className="release" id="v2-69-0">
+<summary><span className="release__version">CodeMie 2.69.0</span><span className="release__date">Nov 19, 2026</span><span className="badge badge--info">Component updates</span></summary>
+
+**Release Date:** November 19, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.69.0)
+
+<h3>Third-Party Component Updates</h3>
+
+<h4>Keycloak Operator 1.36.0</h4>
+
+Updated Keycloak Operator to 1.36.0.
+
+**Upgrade instructions:** [Keycloak Operator Upgrade 1.35.0 → 1.36.0](../3rd-party-components/keycloak/operator-upgrade.md#upgrade-keycloak-operator-from-1350-to-1360)
+
+<h4>Keycloak</h4>
+
+This release contains two Keycloak updates. They are independent and can be applied separately.
+
+1. **Keycloak image 26.8.2**
+
+   Updated Keycloak to 26.8.2.
+
+   **Upgrade instructions**, in this order:
+   1. [Keycloak Upgrade 26.5.7 → 26.6.4](../3rd-party-components/keycloak/keycloak-upgrade/keycloak-26-5-to-26-6.md)
+   2. [Keycloak Upgrade 26.6.4 → 26.7.5](../3rd-party-components/keycloak/keycloak-upgrade/keycloak-26-6-to-26-7.md)
+   3. [Keycloak Upgrade 26.7.5 → 26.8.2](../3rd-party-components/keycloak/keycloak-upgrade/keycloak-26-7-to-26-8.md)
+
+2. **Keycloak Helm chart 7.4.0**
+
+   Updated the `keycloakx` Helm chart from 7.1.9 to 7.4.0 to prepare for the Envoy Gateway migration.
+   - Keycloak keeps the version pinned in `keycloakx.image.tag` in the custom values.
+   - The `dbchecker` init container image changed from `docker.io/busybox:1.32` to `docker.io/busybox:1.37`.
+
+   **Upgrade instructions:** [Keycloak Upgrade](../3rd-party-components/keycloak/keycloak-upgrade/index.md)
+
+<h3>Configuration Changes</h3>
+
+No breaking configuration changes were introduced in this release.
+
+</details>
+
+<details className="release" id="v2-68-0">
+<summary><span className="release__version">CodeMie 2.68.0</span><span className="release__date">Nov 16, 2026</span><span className="badge badge--info">Component updates</span></summary>
+
+**Release Date:** November 16, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.68.0)
+
+<h3>Third-Party Component Updates</h3>
+
+<h4>Keycloak 26.5.7</h4>
+
+Updated Keycloak to 26.5.7.
+
+**Upgrade instructions:** [Keycloak Upgrade 26.4.5 → 26.5.7](../3rd-party-components/keycloak/keycloak-upgrade/keycloak-26-4-to-26-5.md)
+
+<h3>Configuration Changes</h3>
+
+No breaking configuration changes were introduced in this release.
+
+</details>
+
+<details className="release" id="v2-67-0">
+<summary><span className="release__version">CodeMie 2.67.0</span><span className="release__date">Nov 12, 2026</span><span className="badge badge--warning">Config changes</span><span className="badge badge--info">Component updates</span></summary>
+
+**Release Date:** November 12, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.67.0)
+
+<h3>Third-Party Component Updates</h3>
+
+<h4>oauth2-proxy 7.15.6</h4>
+
+Updated from 7.15.3 (Helm chart 10.7.4, previously 10.6.1). The update addresses multiple security vulnerabilities, including two critical authentication bypass advisories. For details, see the release notes for [7.15.4 ↗](https://github.com/oauth2-proxy/oauth2-proxy/releases/tag/v7.15.4), [7.15.5 ↗](https://github.com/oauth2-proxy/oauth2-proxy/releases/tag/v7.15.5), and [7.15.6 ↗](https://github.com/oauth2-proxy/oauth2-proxy/releases/tag/v7.15.6).
+
+<h3>Configuration Changes</h3>
+
+No breaking configuration changes were introduced in this release.
+
+<h4>AI Katas</h4>
+
+1. **AI Katas are no longer enabled by default** — the UI hides the Katas navigation, pages, floating kata window, and kata leaderboard metrics unless the `features:katas` component is enabled. If users work with [AI Katas](../../../user-guide/ai-katas/katas-overview.md), administrators must enable the feature explicitly by adding the following component to the customer feature configuration. See [Customer Feature Configuration](../../configuration/codemie/customer-feature-configuration.md) for details.
+
+   ```yaml
+   components:
+     - id: "features:katas"
+       settings:
+         enabled: true
+         name: "AI Katas"
+         description: "Show AI Katas navigation, pages, floating kata window and kata metrics in the leaderboard"
+   ```
+
+   :::warning AI Katas are unavailable after the upgrade unless enabled
+   Deployments that relied on the previous default lose access to AI Katas after upgrading to this release. Add the component above before upgrading to keep the feature available.
+   :::
+
+<h4>oauth2-proxy Behavior Changes</h4>
+
+The oauth2-proxy security fixes tighten request handling. The default CodeMie configuration is not affected. Administrators who customized oauth2-proxy should review the [oauth2-proxy changelog ↗](https://github.com/oauth2-proxy/oauth2-proxy/blob/master/CHANGELOG.md) for the 7.15.4, 7.15.5, and 7.15.6 releases.
+
+</details>
+
+<details className="release" id="v2-66-0">
+<summary><span className="release__version">CodeMie 2.66.0</span><span className="release__date">Nov 10, 2026</span><span className="badge badge--warning">Config changes</span><span className="badge badge--secondary">1 hotfix</span></summary>
+
+**Release Date:** November 10, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.66.0)
+
+<h3>Third-Party Component Updates</h3>
+
+No third-party component updates in this release.
+
+<h3>Configuration Changes</h3>
+
+<h4>PostgreSQL Database Names</h4>
+
+1. **LiteLLM and Langfuse default database names changed** — the Helm defaults changed from `postgres_litellm` to `litellm` and from `postgres_langfuse` to `langfuse`, matching the databases Terraform creates for dedicated instances (`TF_VAR_litellm_db_config`, `TF_VAR_langfuse_db_config`).
+
+   :::warning Shared database upgrades
+   If LiteLLM or Langfuse already runs on the shared CodeMie PostgreSQL instance under the old name, set `db.database` (LiteLLM) and `langfuse.postgresql.database` (Langfuse) to the old name in the values files. Otherwise the services connect to a new, empty database.
+   :::
+
+<h3>Hotfixes</h3>
+
+- **2.66.1** · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.66.1) – November 10, 2026
+
+</details>
+
+<details className="release" id="v2-65-0">
+<summary><span className="release__version">CodeMie 2.65.0</span><span className="release__date">Nov 6, 2026</span><span className="badge badge--danger">Breaking</span><span className="badge badge--warning">Config changes</span><span className="badge badge--secondary">3 hotfixes</span><span className="badge badge--info">Component updates</span></summary>
+
+**Release Date:** November 6, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.65.0)
+
+<h3>Third-Party Component Updates</h3>
+
+<h4>NATS 2.15.2</h4>
+
+NATS upgraded from 2.11.0
+
+<h3>Configuration Changes</h3>
+
+<h4>LiteLLM Spend Ledger</h4>
+
+1. **[BREAKING] LiteLLM spend collector and related variables removed** — spend, budget, limit, and analytics figures are now served from a single spend ledger (`litellm_spend_logs`) that is filled by the spend uploader. The following variables are no longer read and must be removed from `extraEnv` if present.
+
+   | Removed variable                                                                                                       | Replaced by                                                                                                                                             |
+   | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `LITELLM_SPEND_COLLECTOR_ENABLED`, `LITELLM_SPEND_COLLECTOR_SCHEDULE`                                                  | `LITELLM_SPEND_UPLOADER_ENABLED`, `LITELLM_SPEND_UPLOADER_SCHEDULE` (see the next item)                                                                 |
+   | `LITELLM_BUDGET_RESET_TRACKER_ENABLED`, `LITELLM_BUDGET_RESET_TRACKER_SCHEDULE`, `LITELLM_BUDGET_RESET_WINDOW_MINUTES` | No replacement; budget periods are calculated from the ledger. Daily reset reconciliation remains available via `LITELLM_BUDGET_RESET_RECONCILIATION_*` |
+   | `BUDGET_USAGE_STALENESS_THRESHOLD_MS`, `BUDGET_MEMBER_SPEND_STALENESS_THRESHOLD_MS`                                    | No replacement; figures are calculated from the ledger on read                                                                                          |
+   | `CLI_METRICS_CUTOFF_DATE`                                                                                              | No replacement                                                                                                                                          |
+
+   :::warning Spend figures depend on the spend uploader
+   Deployments that relied on the spend collector must enable the spend uploader, otherwise spend and budget consumption figures are missing or incomplete.
+   :::
+
+2. **Enable the spend uploader and activate the ledger** — required for deployments that route requests through LiteLLM.
+
+   :::warning LiteLLM spend logs must be enabled
+   The spend ledger is filled from the LiteLLM `LiteLLM_SpendLogs` table. If LiteLLM spend logs are disabled (`disable_spend_logs: true` in `general_settings`), the table stays empty and spend, budget, and limit figures are missing. Remove `disable_spend_logs: true` from the LiteLLM configuration (or set it to `false`) and restart the LiteLLM proxy pods before enabling the spend uploader. See [Spend Logs Retention](../../configuration/extensions/litellm-proxy/spend-logs-retention.md#enabling-spend-logs).
+   :::
+   1. Set `LITELLM_SPEND_UPLOADER_ENABLED: "true"` and configure the LiteLLM database connection (`LITELLM_SPEND_UPLOADER_LITELLM_DB_URL`, or `LITELLM_SPEND_UPLOADER_LITELLM_DB_HOST` and `LITELLM_SPEND_UPLOADER_LITELLM_DB_USER` with the related variables).
+   2. Wait for the first run to finish loading the historical spend logs.
+   3. Set `SPEND_LEDGER_COVERAGE_FLOOR` to the timestamp of the earliest request in the completed load and restart the API pods.
+
+   The LiteLLM database connection supports IAM token authentication: with `PG_IAM_AUTH_PROVIDER` set, leave the password empty (or omit it from the URL) and a short-lived token is used.
+
+   :::warning API validates the LiteLLM database connection at startup
+   When `LITELLM_SPEND_UPLOADER_ENABLED` is `true` and the LiteLLM database is configured, the API connects to the LiteLLM database at startup and does not start if the credentials are rejected or the database is unreachable. Verify the connection settings before upgrading.
+   :::
+
+   See [Project Budget Management](../../configuration/codemie/project-budget-management.md#spend-tracking) for details.
+
+3. **New optional variables** — `SPEND_LEDGER_*` settings for coverage, projection, and read isolation, and `EVENT_LOOP_LAG_*` settings for event loop monitoring. All have defaults. See [API Configuration](../../configuration/codemie/api-configuration.md#litellm-spend-ledger).
+
+<h4>Model Retirements</h4>
+
+The following models are retired on **November 19, 2026** according to the [Azure OpenAI model retirement schedule ↗](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule) and the [Gemini 3.6 Flash model page ↗](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-6-flash). After this date, requests to these models fail. Their configuration examples have been removed from [LiteLLM Model Configuration](../../configuration/extensions/litellm-proxy/model-configuration.md).
+
+| Retired model        | Provider     | Retirement date | Recommended replacement |
+| -------------------- | ------------ | --------------- | ----------------------- |
+| `o1`                 | Azure OpenAI | Nov 19, 2026    | `gpt-5.6-sol`           |
+| `o3-2025-04-16`      | Azure OpenAI | Nov 19, 2026    | `gpt-5.6-sol`           |
+| `o3-mini`            | Azure OpenAI | Nov 19, 2026    | `gpt-5.6-terra`         |
+| `o4-mini-2025-04-16` | Azure OpenAI | Nov 19, 2026    | `gpt-5.6-terra`         |
+| `gemini-3.6-flash`   | Vertex AI    | Nov 19, 2026    | `gemini-3.8-flash`      |
+
+:::warning Update model references before November 19, 2026
+Remove the retired models from the LiteLLM configuration and replace them with the recommended models. Also update any assistants, workflows, and premium model lists that still reference them.
+:::
+
+<h4>NATS Configuration</h4>
+
+**[BREAKING] NATS configuration values moved to `nats` root section** - NATS is now dependency of `codemie-nats` helm chart.
+
+<h3>Hotfixes</h3>
+
+- **2.65.1** · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.65.1) – November 6, 2026
+- **2.65.2** · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.65.2) – November 6, 2026
+- **2.65.3** · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.65.3) – November 6, 2026
+
+</details>
+
+<details className="release" id="v2-64-0">
+<summary><span className="release__version">CodeMie 2.64.0</span><span className="release__date">Nov 3, 2026</span><span className="release__no-action">No admin action required</span></summary>
+
+**Release Date:** November 3, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.64.0)
+
+<h3>Third-Party Component Updates</h3>
+
+No third-party component updates in this release.
+
+<h3>Configuration Changes</h3>
+
+No breaking configuration changes were introduced in this release.
+
+</details>
+
+## Older Releases {#older-releases}
+
+Releases from previous months, grouped by year and month. Expand a month to see its releases.
+
+### 2026 {#older-2026}
+
+<details className="release-archive" id="2026-10">
+<summary><span className="release-archive__month">October</span><span className="release-archive__count">9 releases</span><span className="release-archive__range">2.55.0 – 2.63.0</span></summary>
+
+<details className="release" id="v2-63-0">
+<summary><span className="release__version">CodeMie 2.63.0</span><span className="release__date">Oct 30, 2026</span><span className="badge badge--info">Component updates</span></summary>
+
+**Release Date:** October 30, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.63.0)
+
+<h3>Third-Party Component Updates</h3>
+
+<h4>LiteLLM 1.99.4</h4>
+
+Updated from 1.99.2. For details, see the [LiteLLM 1.99.4 Release Notes ↗](https://github.com/BerriAI/litellm/releases/tag/v1.99.4).
+
+<h3>Configuration Changes</h3>
+
+No breaking configuration changes were introduced in this release.
+
+</details>
+
+<details className="release" id="v2-62-0">
+<summary><span className="release__version">CodeMie 2.62.0</span><span className="release__date">Oct 26, 2026</span><span className="badge badge--warning">Config changes</span></summary>
+
+**Release Date:** October 26, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.62.0)
+
+<h3>Third-Party Component Updates</h3>
+
+No third-party component updates in this release.
+
+<h3>Configuration Changes</h3>
+
+<h4>CodeMie Keycloak Theme</h4>
+
+Updated from 2.50.0 to 2.62.0. This update upgrades the base build container image to Node.js 24 (`dhi.io/node:24-alpine3.23-dev`).
+
+</details>
+
+<details className="release" id="v2-61-0">
+<summary><span className="release__version">CodeMie 2.61.0</span><span className="release__date">Oct 22, 2026</span><span className="badge badge--warning">Config changes</span></summary>
+
+**Release Date:** October 22, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.61.0)
+
+<h3>Third-Party Component Updates</h3>
+
+No third-party component updates in this release.
+
+<h3>Configuration Changes</h3>
+
+<h4>LiteLLM graceful drain</h4>
+
+LiteLLM pods now drain in-flight requests through the `/health/drain` endpoint before they stop. This was added so that rollouts and scale-down no longer drop requests that are still being served. The drain call is authorized with a token stored in the new `litellm-drain-token` secret. The `general_settings.enable_drain_endpoint: true` setting and the `preStop` hook are already included in the updated `litellm/config/litellm-<cloud>-config.yaml` and `litellm/values-<cloud>.yaml` files.
+
+**Actions required**
+
+- Only if LiteLLM Proxy is deployed:
+  - Automated deployment: no action required, `helm-charts.sh` creates the `litellm-drain-token` secret.
+  - Manual deployment: create the secret before upgrading, see [Manual Deployment](../../deployment/extensions/litellm-proxy/deployment/manual-deployment.md).
+  - Custom LiteLLM `values.yaml` or config files: copy the `extraEnvVars`, `lifecycle.preStop` and `enable_drain_endpoint` settings from the updated files.
+
+</details>
+
+<details className="release" id="v2-60-0">
+<summary><span className="release__version">CodeMie 2.60.0</span><span className="release__date">Oct 19, 2026</span><span className="badge badge--info">Component updates</span></summary>
+
+**Release Date:** October 19, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.60.0)
+
+<h3>Third-Party Component Updates</h3>
+
+<h4>Keycloak Operator 1.35.0</h4>
+
+Existing deployments need [CRDs update](../3rd-party-components/keycloak/operator-upgrade.md).
+
+<h3>Configuration Changes</h3>
+
+No breaking configuration changes were introduced in this release.
+
+</details>
+
+<details className="release" id="v2-59-0">
+<summary><span className="release__version">CodeMie 2.59.0</span><span className="release__date">Oct 16, 2026</span><span className="release__no-action">No admin action required</span></summary>
+
+**Release Date:** October 16, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.59.0)
+
+<h3>Third-Party Component Updates</h3>
+
+No third-party component updates in this release.
+
+<h3>Configuration Changes</h3>
+
+No breaking configuration changes were introduced in this release.
+
+</details>
+
+<details className="release" id="v2-58-0">
+<summary><span className="release__version">CodeMie 2.58.0</span><span className="release__date">Oct 12, 2026</span><span className="badge badge--warning">Config changes</span></summary>
+
+**Release Date:** October 12, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.58.0)
+
+<h3>Third-Party Component Updates</h3>
+
+No third-party component updates in this release.
+
+<h3>Configuration Changes</h3>
+
+<h4>Code Executor</h4>
+
+These applicable only if the Code Executor tool is enabled:
+
+- The meaning of `CODE_EXECUTOR_SECURITY_THRESHOLD` values is corrected. Previously the values were inverted: `LOW` enforced the strictest policy and `HIGH` the most permissive. They now match the parameter name: `LOW` is permissive and `HIGH` is the most restrictive. The default value changed from `LOW` to `HIGH`, which enforces the same policy the old default did.
+- CodeExecutor Docker image name has changed from `codemie-python` to `codemie-code-executor`. `codemie-python` image is available but no longer supported in favor to `codemie-code-executor` image.
+
+**Actions required**
+
+- Only if `CODE_EXECUTOR_SECURITY_THRESHOLD` is set explicitly:
+  - Previously set to `LOW`: change it to `HIGH` to keep the same enforcement level.
+  - Previously set to `HIGH`: change it to `LOW` to keep the same enforcement level.
+  - Not set, or the Code Executor tool is disabled: no action required.
+- Only if `CODE_EXECUTOR_DOCKER_IMAGE` is set explicitly:
+  - Update docker image name from `codemie-python` to `codemie-code-executor`. Ensure image tag is set to `2.58.0` or newer.
+  - Not set, or the Code Executor tool is disabled: no action required.
+
+</details>
+
+<details className="release" id="v2-57-0">
+<summary><span className="release__version">CodeMie 2.57.0</span><span className="release__date">Oct 9, 2026</span><span className="badge badge--info">Component updates</span><span className="badge badge--warning">Config changes</span><span className="badge badge--secondary">2 hotfixes</span></summary>
+
+:::danger Upgrade not recommended
+Versions **2.57.0** and **2.57.1** contain known issues and are not recommended for upgrade. Environments already running either version should move to the latest hotfix release, **2.57.2**.
+:::
+
+**Release Date:** October 9, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.57.0)
+
+<h3>Third-Party Component Updates</h3>
+
+<h4>CodeMie Code CLI 0.15.8</h4>
+
+The recommended CLI version is updated to [v0.15.8](https://github.com/codemie-ai/codemie-code/releases/tag/v0.15.8).
+
+<h3>Configuration Changes</h3>
+
+<h4>CodeMie Code CLI</h4>
+
+1. **Minimum CodeMie Code CLI version**: the backend environment variable `CODEMIE_MIN_CLI_VERSION` enforces a minimum CLI version of `0.15.6`. Upgrading to `0.15.8` is recommended.
+
+<h3>Hotfixes</h3>
+
+- **2.57.1** · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.57.1) – October 9, 2026
+- **2.57.2** · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.57.2) – October 9, 2026
+
+</details>
+
+<details className="release" id="v2-56-0">
+<summary><span className="release__version">CodeMie 2.56.0</span><span className="release__date">Oct 5, 2026</span><span className="badge badge--warning">Config changes</span></summary>
+
+**Release Date:** October 5, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.56.0)
+
+<h3>Third-Party Component Updates</h3>
+
+No third-party component updates in this release.
+
+<h3>Configuration Changes</h3>
+
+1. **LiteLLM Bedrock route for Claude Haiku 4.5**: updated `litellm_params.model` from `bedrock/converse/<model_id>` to `bedrock/<model_id>`. When LiteLLM WebSearch interception is configured, searches on Haiku 4.5 executed successfully under both routes, but the Converse adapter did not return the native Anthropic search metadata blocks expected by Claude Code (`codemie-code`), displaying `WebSearch 0`. Switching to native `bedrock/` delivers the proper `server_tool_use` and `web_search_tool_result` structures, so search events are accurately reflected. CodeMie UI and workflows remain unaffected.
+
+   :::note
+   LiteLLM WebSearch interception is an optional proxy feature that requires [separate setup](https://docs.litellm.ai/docs/integrations/websearch_interception).
+   :::
+
+   See [LiteLLM Model Configuration](../../configuration/extensions/litellm-proxy/model-configuration.md#claude-haiku-45) for details.
+
+</details>
+
+<details className="release" id="v2-55-0">
+<summary><span className="release__version">CodeMie 2.55.0</span><span className="release__date">Oct 1, 2026</span><span className="badge badge--warning">Config changes</span></summary>
+
+**Release Date:** October 1, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.55.0)
+
+<h3>Third-Party Component Updates</h3>
+
+No third-party component updates in this release.
+
+<h3>Configuration Changes</h3>
+
+1. **Code Executor** — changes in `codemie-api` — only applies if Code Executor tool is enabled:
+   - `CODE_EXECUTOR_SANDBOX_MODE` env var now defaults to `sandbox-jobs` — `sandbox-shared` will be removed in next releases.
+   - `CODE_EXECUTOR_NAMESPACE` env var default value changed to `codemie-code-executor` (previously `codemie-runtime`).
+
+   :::warning
+   If the Code Executor already uses a custom namespace, keep `CODE_EXECUTOR_NAMESPACE` and `features.tools.code_executor.namespace.name` set to that namespace and ensure RBAC stays enabled in codemie-api helm chart — otherwise the executor now defaults to the `codemie-code-executor` namespace.
+
+   The old `rbac.namespace` key is removed; migrate to `namespace.name`:
+
+   ```yaml
+   features:
+     tools:
+       code_executor:
+         namespace:
+           name: "<namespace>"
+   ```
+
+   :::
+
+   See [Code Executor Configuration](../../configuration/codemie/code-executor-configuration.md#namespace-configuration) for details.
+
+</details>
+
+</details>
+
+<details className="release-archive" id="2026-09">
+<summary><span className="release-archive__month">September</span><span className="release-archive__count">9 releases</span><span className="release-archive__range">2.46.0 – 2.54.0</span></summary>
+
+<details className="release" id="v2-54-0">
+<summary><span className="release__version">CodeMie 2.54.0</span><span className="release__date">Sep 29, 2026</span><span className="badge badge--info">Component updates</span></summary>
+
+**Release Date:** September 29, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.54.0)
+
+<h3>Third-Party Component Updates</h3>
+
+<h4>LiteLLM 1.99.2</h4>
+
+Updated from 1.96.2 (Helm chart 1.96.2 to 1.99.0). For details, see the [LiteLLM 1.99.2 Release Notes ↗](https://github.com/BerriAI/litellm/releases/tag/v1.99.2).
+
+:::note Container-only release
+LiteLLM 1.99.2 is a container-only release and is not published to PyPI.
+:::
+
+<h3>Configuration Changes</h3>
+
+No breaking configuration changes were introduced in this release.
+
+</details>
+
+<details className="release" id="v2-53-0">
+<summary><span className="release__version">CodeMie 2.53.0</span><span className="release__date">Sep 24, 2026</span><span className="badge badge--secondary">1 hotfix</span></summary>
 
 **Release Date:** September 24, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.53.0)
 
@@ -34,10 +622,8 @@ No breaking configuration changes were introduced in this release.
 
 </details>
 
-### CodeMie 2.52.0 {#v2-52-0}
-
-<details>
-<summary>Release details</summary>
+<details className="release" id="v2-52-0">
+<summary><span className="release__version">CodeMie 2.52.0</span><span className="release__date">Sep 21, 2026</span><span className="release__no-action">No admin action required</span></summary>
 
 **Release Date:** September 21, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.52.0)
 
@@ -51,10 +637,8 @@ No breaking configuration changes were introduced in this release.
 
 </details>
 
-### CodeMie 2.51.0 {#v2-51-0}
-
-<details>
-<summary>Release details</summary>
+<details className="release" id="v2-51-0">
+<summary><span className="release__version">CodeMie 2.51.0</span><span className="release__date">Sep 17, 2026</span><span className="badge badge--secondary">1 hotfix</span></summary>
 
 **Release Date:** September 17, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.51.0)
 
@@ -72,18 +656,12 @@ No breaking configuration changes were introduced in this release.
 
 </details>
 
-### CodeMie 2.50.0 {#v2-50-0}
-
-<details>
-<summary>Release details</summary>
+<details className="release" id="v2-50-0">
+<summary><span className="release__version">CodeMie 2.50.0</span><span className="release__date">Sep 14, 2026</span><span className="badge badge--info">Component updates</span><span className="badge badge--warning">Config changes</span></summary>
 
 **Release Date:** September 14, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.50.0)
 
 <h3>Third-Party Component Updates</h3>
-
-<h4>CodeMie Keycloak Theme 2.50.0</h4>
-
-Updated from 2.15.2. This update addresses security vulnerabilities in the base Alpine Linux image.
 
 <h4>LiteLLM 1.96.2</h4>
 
@@ -91,14 +669,14 @@ Updated from 1.93.0. For details, see the [LiteLLM 1.96.2 Release Notes ↗](htt
 
 <h3>Configuration Changes</h3>
 
-No breaking configuration changes were introduced in this release.
+<h4>CodeMie Keycloak Theme</h4>
+
+Updated from 2.15.2 to 2.50.0. This update addresses security vulnerabilities in the base Alpine Linux image.
 
 </details>
 
-### CodeMie 2.49.0 {#v2-49-0}
-
-<details>
-<summary>Release details</summary>
+<details className="release" id="v2-49-0">
+<summary><span className="release__version">CodeMie 2.49.0</span><span className="release__date">Sep 10, 2026</span><span className="release__no-action">No admin action required</span></summary>
 
 **Release Date:** September 10, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.49.0)
 
@@ -112,10 +690,8 @@ No breaking configuration changes were introduced in this release.
 
 </details>
 
-### CodeMie 2.48.0 {#v2-48-0}
-
-<details>
-<summary>Release details</summary>
+<details className="release" id="v2-48-0">
+<summary><span className="release__version">CodeMie 2.48.0</span><span className="release__date">Sep 8, 2026</span><span className="release__no-action">No admin action required</span></summary>
 
 **Release Date:** September 8, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.48.0)
 
@@ -129,10 +705,8 @@ No breaking configuration changes were introduced in this release.
 
 </details>
 
-### CodeMie 2.47.0 {#v2-47-0}
-
-<details>
-<summary>Release details</summary>
+<details className="release" id="v2-47-0">
+<summary><span className="release__version">CodeMie 2.47.0</span><span className="release__date">Sep 7, 2026</span><span className="release__no-action">No admin action required</span></summary>
 
 **Release Date:** September 7, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.47.0)
 
@@ -146,10 +720,8 @@ No breaking configuration changes were introduced in this release.
 
 </details>
 
-### CodeMie 2.46.0 {#v2-46-0}
-
-<details>
-<summary>Release details</summary>
+<details className="release" id="v2-46-0">
+<summary><span className="release__version">CodeMie 2.46.0</span><span className="release__date">Sep 1, 2026</span><span className="release__no-action">No admin action required</span></summary>
 
 **Release Date:** September 1, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.46.0)
 
@@ -163,10 +735,13 @@ No breaking configuration changes were introduced in this release.
 
 </details>
 
-### CodeMie 2.45.0 {#v2-45-0}
+</details>
 
-<details>
-<summary>Release details</summary>
+<details className="release-archive" id="2026-08">
+<summary><span className="release-archive__month">August</span><span className="release-archive__count">4 releases</span><span className="release-archive__range">2.42.0 – 2.45.0</span></summary>
+
+<details className="release" id="v2-45-0">
+<summary><span className="release__version">CodeMie 2.45.0</span><span className="release__date">Aug 28, 2026</span><span className="badge badge--info">Component updates</span><span className="badge badge--secondary">1 hotfix</span></summary>
 
 **Release Date:** August 28, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.45.0)
 
@@ -186,10 +761,8 @@ No breaking configuration changes were introduced in this release.
 
 </details>
 
-### CodeMie 2.44.0 {#v2-44-0}
-
-<details>
-<summary>Release details</summary>
+<details className="release" id="v2-44-0">
+<summary><span className="release__version">CodeMie 2.44.0</span><span className="release__date">Aug 20, 2026</span><span className="badge badge--warning">Config changes</span><span className="badge badge--secondary">1 hotfix</span></summary>
 
 **Release Date:** August 20, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.44.0)
 
@@ -205,8 +778,8 @@ No third-party component updates in this release.
         ```bash
         aws s3 cp s3://<AWS_S3_BUCKET_NAME>/ s3://<AWS_S3_BUCKET_NAME>/ --recursive
         ```
-   - **Terraform state bucket encryption switched to SSE-KMS**, restricted to the deployer role. `aws-terraform.sh` migrates existing deployments automatically; for manual deployments, see [updated backend init commands](../../deployment/aws/kubernetes/infrastructure-deployment/manual-deployment.md#phase-2-terraform-backend-resources-deployment).
-   - **RDS PostgreSQL now uses IAM database authentication** — `codemie-api` on AWS connects to the RDS PostgreSQL instance using short-lived IAM authentication tokens instead of a static password. Existing deployments must be migrated — see [Upgrading an Existing Deployment to IAM Authentication](../../deployment/aws/kubernetes/components-deployment/manual-deployment/data-layer.md#upgrading-an-existing-deployment-to-iam-authentication).
+   - **Terraform state bucket encryption switched to SSE-KMS**, restricted to the deployer role. `aws-terraform.sh` migrates existing deployments automatically; for manual deployments, see [updated backend init commands](../../deployment/infrastructure-deployment/kubernetes.mdx#manual-deployment).
+   - **RDS PostgreSQL now uses IAM database authentication** — `codemie-api` on AWS connects to the RDS PostgreSQL instance using short-lived IAM authentication tokens instead of a static password. Existing deployments must be migrated — see [Upgrading an Existing Deployment to IAM Authentication](../../deployment/platform-deployment/manual/kubernetes/data-layer.mdx#upgrading-an-existing-deployment-to-iam-authentication).
 
 <h3>Hotfixes</h3>
 
@@ -214,10 +787,8 @@ No third-party component updates in this release.
 
 </details>
 
-### CodeMie 2.43.0 {#v2-43-0}
-
-<details>
-<summary>Release details</summary>
+<details className="release" id="v2-43-0">
+<summary><span className="release__version">CodeMie 2.43.0</span><span className="release__date">Aug 12, 2026</span><span className="badge badge--info">Component updates</span></summary>
 
 **Release Date:** August 12, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.43.0)
 
@@ -237,10 +808,8 @@ No breaking configuration changes were introduced in this release.
 
 </details>
 
-### CodeMie 2.42.0 {#v2-42-0}
-
-<details>
-<summary>Release details</summary>
+<details className="release" id="v2-42-0">
+<summary><span className="release__version">CodeMie 2.42.0</span><span className="release__date">Aug 4, 2026</span><span className="badge badge--warning">Config changes</span></summary>
 
 **Release Date:** August 4, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.42.0)
 
@@ -255,15 +824,18 @@ No third-party component updates in this release.
    Affected charts: `codemie`, `codemie-ui`, `codemie-nats-auth-callout`, `codemie-mcp-connect-service`, `mermaid-server`.
 
    :::warning
-   All existing releases are available in both repositories, and future releases will continue to be published to both. Therefore, no immediate action is required. However, we recommend updating any custom `values.yaml` overrides that reference `prod` to use `codemie-clients-releases` instead.
+   All existing releases are available in both repositories, and future releases will continue to be published to both. Therefore, no immediate action is required. However, updating any custom `values.yaml` overrides that reference `prod` to use `codemie-clients-releases` is recommended.
    :::
 
 </details>
 
-### CodeMie 2.41.0 {#v2-41-0}
+</details>
 
-<details>
-<summary>Release details</summary>
+<details className="release-archive" id="2026-07">
+<summary><span className="release-archive__month">July</span><span className="release-archive__count">5 releases</span><span className="release-archive__range">2.37.0 – 2.41.0</span></summary>
+
+<details className="release" id="v2-41-0">
+<summary><span className="release__version">CodeMie 2.41.0</span><span className="release__date">Jul 27, 2026</span><span className="badge badge--danger">Breaking</span><span className="badge badge--warning">Config changes</span></summary>
 
 **Release Date:** July 27, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.41.0)
 
@@ -300,10 +872,8 @@ No third-party component updates in this release.
 
 </details>
 
-### CodeMie 2.40.0 {#v2-40-0}
-
-<details>
-<summary>Release details</summary>
+<details className="release" id="v2-40-0">
+<summary><span className="release__version">CodeMie 2.40.0</span><span className="release__date">Jul 20, 2026</span><span className="release__no-action">No admin action required</span></summary>
 
 **Release Date:** July 20, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.40.0)
 
@@ -317,10 +887,8 @@ No breaking configuration changes were introduced in this release.
 
 </details>
 
-### CodeMie 2.39.0 {#v2-39-0}
-
-<details>
-<summary>Release details</summary>
+<details className="release" id="v2-39-0">
+<summary><span className="release__version">CodeMie 2.39.0</span><span className="release__date">Jul 14, 2026</span><span className="badge badge--secondary">1 hotfix</span></summary>
 
 **Release Date:** July 14, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.39.0)
 
@@ -338,10 +906,8 @@ No breaking configuration changes were introduced in this release.
 
 </details>
 
-### CodeMie 2.38.0 {#v2-38-0}
-
-<details>
-<summary>Release details</summary>
+<details className="release" id="v2-38-0">
+<summary><span className="release__version">CodeMie 2.38.0</span><span className="release__date">Jul 9, 2026</span><span className="badge badge--warning">Config changes</span></summary>
 
 **Release Date:** July 9, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.38.0)
 
@@ -353,11 +919,11 @@ No third-party component updates in this release.
 
 1. **Google OAuth credentials required for Google Docs datasources** — Google Docs indexing now authenticates via per-user Google OAuth instead of a shared service account. Three new environment variables must be set before Google Docs datasources can be created:
 
-   | Variable                     | Description                                                                                                                                 |
-   | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-   | `GOOGLE_OAUTH_CLIENT_ID`     | OAuth 2.0 Client ID from Google Cloud Console                                                                                               |
-   | `GOOGLE_OAUTH_CLIENT_SECRET` | OAuth 2.0 Client Secret from Google Cloud Console                                                                                           |
-   | `CALLBACK_API_BASE_URL`      | Public HTTPS hostname of your deployment (defaults to `http://host.docker.internal:8080` — must be overridden in all non-local deployments) |
+   | Variable                     | Description                                                                                                                                |
+   | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+   | `GOOGLE_OAUTH_CLIENT_ID`     | OAuth 2.0 Client ID from Google Cloud Console                                                                                              |
+   | `GOOGLE_OAUTH_CLIENT_SECRET` | OAuth 2.0 Client Secret from Google Cloud Console                                                                                          |
+   | `CALLBACK_API_BASE_URL`      | Public HTTPS hostname of the deployment (defaults to `http://host.docker.internal:8080` — must be overridden in all non-local deployments) |
 
    See [Google OAuth](../../configuration/codemie/api-configuration.md#google-oauth) in the API Configuration guide for the full Google Cloud Console setup steps. See also [Add and Index Google Data Source](../../../user-guide/data-source/datasources-types/add-google-data-source.md) for datasource setup instructions.
 
@@ -366,7 +932,7 @@ No third-party component updates in this release.
    :::
 
 2. **Code Executor is disabled by default** — set `CODE_EXECUTOR_ENABLED=true` to opt in; while disabled, the tool is neither listed in the tools catalog nor executed.
-3. **`AUTHORIZED_APPS_ALLOWED_KEY_DOMAINS` required for Authorized Applications** — set it to the list of domains allowed to host `public_key_url` keys before relying on your Authorized Applications configuration. Requests referencing a `public_key_url` on a domain not in the allowlist are rejected.
+3. **`AUTHORIZED_APPS_ALLOWED_KEY_DOMAINS` required for Authorized Applications** — set it to the list of domains allowed to host `public_key_url` keys before relying on the Authorized Applications configuration. Requests referencing a `public_key_url` on a domain not in the allowlist are rejected.
 
 <h3>Other Improvements</h3>
 
@@ -377,10 +943,8 @@ This release also delivers a set of security and hardening improvements across t
 
 </details>
 
-### CodeMie 2.37.0 {#v2-37-0}
-
-<details>
-<summary>Release details</summary>
+<details className="release" id="v2-37-0">
+<summary><span className="release__version">CodeMie 2.37.0</span><span className="release__date">Jul 2, 2026</span><span className="badge badge--secondary">1 hotfix</span></summary>
 
 **Release Date:** July 2, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.37.0)
 
@@ -429,10 +993,13 @@ This release also delivers a set of security and hardening improvements across t
 
 </details>
 
-### CodeMie 2.36.0 {#v2-36-0}
+</details>
 
-<details>
-<summary>Release details</summary>
+<details className="release-archive" id="2026-06">
+<summary><span className="release-archive__month">June</span><span className="release-archive__count">6 releases</span><span className="release-archive__range">2.31.0 – 2.36.0</span></summary>
+
+<details className="release" id="v2-36-0">
+<summary><span className="release__version">CodeMie 2.36.0</span><span className="release__date">Jun 26, 2026</span><span className="badge badge--warning">Config changes</span><span className="badge badge--secondary">1 hotfix</span></summary>
 
 **Release Date:** June 26, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.36.0)
 
@@ -453,10 +1020,8 @@ No third-party component updates in this release.
 
 </details>
 
-### CodeMie 2.35.0 {#v2-35-0}
-
-<details>
-<summary>Release details</summary>
+<details className="release" id="v2-35-0">
+<summary><span className="release__version">CodeMie 2.35.0</span><span className="release__date">Jun 22, 2026</span><span className="badge badge--warning">Config changes</span></summary>
 
 **Release Date:** June 22, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.35.0)
 
@@ -472,7 +1037,7 @@ No third-party component updates in this release.
    If the **AI/Run CodeMie Backend** Helm chart values still contain `security.processAuthSecret`, it can be safely removed:
 
    ```yaml
-   # Remove the following block from your custom Helm values:
+   # Remove the following block from the custom Helm values:
    security:
      processAuthSecret:
        create: false
@@ -480,7 +1045,7 @@ No third-party component updates in this release.
        field: "bind-key"
    ```
 
-   If you created a Kubernetes Secret for `INTERNAL_BIND_KEY` manually (e.g. for ArgoRollout deployments), it can also be safely deleted.
+   If a Kubernetes Secret for `INTERNAL_BIND_KEY` was created manually (e.g. for ArgoRollout deployments), it can also be safely deleted.
    :::
 
 2. **MCP Connect Service isolated to a dedicated Kubernetes namespace** — `codemie-mcp-connect-service` is now deployed in its own `codemie-mcp-connect-service` namespace with Pod Security Admission (`restricted`) enforced. This improves workload isolation and aligns with security best practices.
@@ -525,10 +1090,8 @@ No third-party component updates in this release.
 
 </details>
 
-### CodeMie 2.34.0 {#v2-34-0}
-
-<details>
-<summary>Release details</summary>
+<details className="release" id="v2-34-0">
+<summary><span className="release__version">CodeMie 2.34.0</span><span className="release__date">Jun 15, 2026</span><span className="badge badge--warning">Config changes</span></summary>
 
 **Release Date:** June 15, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.34.0)
 
@@ -548,10 +1111,8 @@ No third-party component updates in this release.
 
 </details>
 
-### CodeMie 2.33.0 {#v2-33-0}
-
-<details>
-<summary>Release details</summary>
+<details className="release" id="v2-33-0">
+<summary><span className="release__version">CodeMie 2.33.0</span><span className="release__date">Jun 9, 2026</span><span className="release__no-action">No admin action required</span></summary>
 
 **Release Date:** June 9, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.33.0)
 
@@ -565,10 +1126,8 @@ No breaking configuration changes were introduced in this release.
 
 </details>
 
-### CodeMie 2.32.0 {#v2-32-0}
-
-<details>
-<summary>Release details</summary>
+<details className="release" id="v2-32-0">
+<summary><span className="release__version">CodeMie 2.32.0</span><span className="release__date">Jun 4, 2026</span><span className="badge badge--warning">Config changes</span></summary>
 
 **Release Date:** June 4, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.32.0)
 
@@ -588,10 +1147,8 @@ No third-party component updates in this release.
 
 </details>
 
-### CodeMie 2.31.0 {#v2-31-0}
-
-<details>
-<summary>Release details</summary>
+<details className="release" id="v2-31-0">
+<summary><span className="release__version">CodeMie 2.31.0</span><span className="release__date">Jun 1, 2026</span><span className="release__no-action">No admin action required</span></summary>
 
 **Release Date:** June 1, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.31.0)
 
@@ -605,10 +1162,13 @@ No breaking configuration changes were introduced in this release.
 
 </details>
 
-### CodeMie 2.30.0 {#v2-30-0}
+</details>
 
-<details>
-<summary>Release details</summary>
+<details className="release-archive" id="2026-05">
+<summary><span className="release-archive__month">May</span><span className="release-archive__count">6 releases</span><span className="release-archive__range">2.25.0 – 2.30.0</span></summary>
+
+<details className="release" id="v2-30-0">
+<summary><span className="release__version">CodeMie 2.30.0</span><span className="release__date">May 27, 2026</span><span className="badge badge--warning">Config changes</span><span className="badge badge--info">Component updates</span><span className="badge badge--secondary">1 hotfix</span></summary>
 
 **Release Date:** May 27, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.30.0)
 
@@ -618,7 +1178,7 @@ No breaking configuration changes were introduced in this release.
 
 keycloak-operator has been updated from 1.32.0 to 1.34.0 (Helm chart 1.32.0 to 1.34.0). For details, see the [keycloak-operator 1.34.0 Release Notes ↗](https://github.com/epam/edp-keycloak-operator/releases/tag/v1.34.0).
 
-Starting from v1.33.0, keycloak-operator no longer auto-appends the `/auth` context path. If your Keycloak is deployed with a context path (e.g. `/auth`), include it explicitly in `keycloak.url` in your `oauth2-proxy` Helm chart values (e.g. `http://keycloakx-http/auth`). If Keycloak runs without a context path, leave the URL as-is.
+Starting from v1.33.0, keycloak-operator no longer auto-appends the `/auth` context path. If Keycloak is deployed with a context path (e.g. `/auth`), include it explicitly in `keycloak.url` in the `oauth2-proxy` Helm chart values (e.g. `http://keycloakx-http/auth`). If Keycloak runs without a context path, leave the URL as-is.
 
 <h3>Configuration Changes</h3>
 
@@ -634,10 +1194,8 @@ Starting from v1.33.0, keycloak-operator no longer auto-appends the `/auth` cont
 
 </details>
 
-### CodeMie 2.29.0 {#v2-29-0}
-
-<details>
-<summary>Release details</summary>
+<details className="release" id="v2-29-0">
+<summary><span className="release__version">CodeMie 2.29.0</span><span className="release__date">May 22, 2026</span><span className="badge badge--danger">Breaking</span><span className="badge badge--warning">Config changes</span><span className="badge badge--secondary">1 hotfix</span></summary>
 
 **Release Date:** May 22, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.29.0)
 
@@ -667,10 +1225,8 @@ No third-party component updates in this release.
 
 </details>
 
-### CodeMie 2.28.0 {#v2-28-0}
-
-<details>
-<summary>Release details</summary>
+<details className="release" id="v2-28-0">
+<summary><span className="release__version">CodeMie 2.28.0</span><span className="release__date">May 21, 2026</span><span className="badge badge--warning">Config changes</span><span className="badge badge--secondary">1 hotfix</span></summary>
 
 **Release Date:** May 21, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.28.0)
 
@@ -707,10 +1263,8 @@ No third-party component updates in this release.
 
 </details>
 
-### CodeMie 2.27.0 {#v2-27-0}
-
-<details>
-<summary>Release details</summary>
+<details className="release" id="v2-27-0">
+<summary><span className="release__version">CodeMie 2.27.0</span><span className="release__date">May 18, 2026</span><span className="badge badge--warning">Config changes</span></summary>
 
 **Release Date:** May 18, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.27.0)
 
@@ -764,10 +1318,8 @@ No third-party component updates in this release.
 
 </details>
 
-### CodeMie 2.26.0 {#v2-26-0}
-
-<details>
-<summary>Release details</summary>
+<details className="release" id="v2-26-0">
+<summary><span className="release__version">CodeMie 2.26.0</span><span className="release__date">May 12, 2026</span><span className="badge badge--warning">Config changes</span><span className="badge badge--secondary">1 hotfix</span></summary>
 
 **Release Date:** May 12, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.26.0)
 
@@ -798,10 +1350,8 @@ No third-party component updates in this release.
 
 </details>
 
-### CodeMie 2.25.0 {#v2-25-0}
-
-<details>
-<summary>Release details</summary>
+<details className="release" id="v2-25-0">
+<summary><span className="release__version">CodeMie 2.25.0</span><span className="release__date">May 8, 2026</span><span className="release__no-action">No admin action required</span></summary>
 
 **Release Date:** May 8, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.25.0)
 
@@ -816,17 +1366,20 @@ No breaking configuration changes were introduced in this release.
 <h3>Known Issues</h3>
 
 :::warning Skip to 2.26.0 if using LiteLLM integration
-If your deployment has the **LiteLLM proxy integration enabled**, it is strongly recommended to **skip this version and upgrade directly to CodeMie 2.26.0**.
+If the deployment has the **LiteLLM proxy integration enabled**, it is strongly recommended to **skip this version and upgrade directly to CodeMie 2.26.0**.
 
 Version 2.25.0 contains a known issue that causes instability in environments with LiteLLM configured. Upgrading to 2.26.0 resolves this issue.
 :::
 
 </details>
 
-### CodeMie 2.24.0 {#v2-24-0}
+</details>
 
-<details>
-<summary>Release details</summary>
+<details className="release-archive" id="2026-04">
+<summary><span className="release-archive__month">April</span><span className="release-archive__count">5 releases</span><span className="release-archive__range">2.20.0 – 2.24.0</span></summary>
+
+<details className="release" id="v2-24-0">
+<summary><span className="release__version">CodeMie 2.24.0</span><span className="release__date">Apr 23, 2026</span><span className="badge badge--danger">Breaking</span><span className="badge badge--warning">Config changes</span><span className="badge badge--info">Component updates</span><span className="badge badge--secondary">1 hotfix</span></summary>
 
 **Release Date:** April 23, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.24.0)
 
@@ -858,7 +1411,7 @@ Updated from 1.81.0. For details, see the [LiteLLM 1.83.7 Release Notes ↗](htt
        Remove_key   trace_id
    ```
 
-   This filter is included in the updated `codemie-helm-charts`. No manual action is required if you are upgrading using the provided Helm charts.
+   This filter is included in the updated `codemie-helm-charts`. No manual action is required when upgrading with the provided Helm charts.
 
 2. **Keycloak Login Theme**
 
@@ -897,10 +1450,8 @@ Updated from 1.81.0. For details, see the [LiteLLM 1.83.7 Release Notes ↗](htt
 
 </details>
 
-### CodeMie 2.23.0 {#v2-23-0}
-
-<details>
-<summary>Release details</summary>
+<details className="release" id="v2-23-0">
+<summary><span className="release__version">CodeMie 2.23.0</span><span className="release__date">Apr 15, 2026</span><span className="badge badge--warning">Config changes</span><span className="badge badge--secondary">4 hotfixes</span></summary>
 
 **Release Date:** April 15, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.23.0)
 
@@ -946,10 +1497,8 @@ See [Budget Configuration](../../configuration/extensions/litellm-proxy/budget-c
 
 </details>
 
-### CodeMie 2.22.0 {#v2-22-0}
-
-<details>
-<summary>Release details</summary>
+<details className="release" id="v2-22-0">
+<summary><span className="release__version">CodeMie 2.22.0</span><span className="release__date">Apr 9, 2026</span><span className="badge badge--secondary">1 hotfix</span></summary>
 
 **Release Date:** April 9, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.22.0)
 
@@ -967,10 +1516,8 @@ No breaking configuration changes were introduced in this release.
 
 </details>
 
-### CodeMie 2.21.0 {#v2-21-0}
-
-<details>
-<summary>Release details</summary>
+<details className="release" id="v2-21-0">
+<summary><span className="release__version">CodeMie 2.21.0</span><span className="release__date">Apr 8, 2026</span><span className="badge badge--info">Component updates</span></summary>
 
 **Release Date:** April 8, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.21.0)
 
@@ -988,10 +1535,8 @@ No breaking configuration changes were introduced in this release.
 
 </details>
 
-### CodeMie 2.20.0 {#v2-20-0}
-
-<details>
-<summary>Release details</summary>
+<details className="release" id="v2-20-0">
+<summary><span className="release__version">CodeMie 2.20.0</span><span className="release__date">Apr 2, 2026</span><span className="badge badge--info">Component updates</span></summary>
 
 **Release Date:** April 2, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.20.0)
 
@@ -1033,10 +1578,13 @@ No breaking configuration changes were introduced in this release.
 
 </details>
 
-### CodeMie 2.19.0 {#v2-19-0}
+</details>
 
-<details>
-<summary>Release details</summary>
+<details className="release-archive" id="2026-03">
+<summary><span className="release-archive__month">March</span><span className="release-archive__count">5 releases</span><span className="release-archive__range">2.15.0 – 2.19.0</span></summary>
+
+<details className="release" id="v2-19-0">
+<summary><span className="release__version">CodeMie 2.19.0</span><span className="release__date">Mar 27, 2026</span><span className="badge badge--info">Component updates</span></summary>
 
 **Release Date:** March 27, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.19.0)
 
@@ -1052,7 +1600,7 @@ CodeMie 2.19.0 removes the `postgres-operator` Helm chart (PGO 5.4.3) used for K
 See the [Keycloak Database Migration Guide](../3rd-party-components/keycloak/database-migration.md) for upgrade instructions.
 
 :::note
-Migration to an external database is optional. If you prefer to continue using the in-cluster PostgreSQL, no migration is required when upgrading to 2.19.0.
+Migration to an external database is optional. To continue using the in-cluster PostgreSQL, no migration is required when upgrading to 2.19.0.
 :::
 
 <h3>Configuration Changes</h3>
@@ -1061,10 +1609,8 @@ No breaking configuration changes were introduced in this release.
 
 </details>
 
-### CodeMie 2.18.0 {#v2-18-0}
-
-<details>
-<summary>Release details</summary>
+<details className="release" id="v2-18-0">
+<summary><span className="release__version">CodeMie 2.18.0</span><span className="release__date">Mar 24, 2026</span><span className="release__no-action">No admin action required</span></summary>
 
 **Release Date:** March 24, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.18.0)
 
@@ -1078,10 +1624,8 @@ No breaking configuration changes were introduced in this release.
 
 </details>
 
-### CodeMie 2.17.0 {#v2-17-0}
-
-<details>
-<summary>Release details</summary>
+<details className="release" id="v2-17-0">
+<summary><span className="release__version">CodeMie 2.17.0</span><span className="release__date">Mar 20, 2026</span><span className="release__no-action">No admin action required</span></summary>
 
 **Release Date:** March 20, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.17.0)
 
@@ -1095,10 +1639,8 @@ No breaking configuration changes were introduced in this release.
 
 </details>
 
-### CodeMie 2.16.0 {#v2-16-0}
-
-<details>
-<summary>Release details</summary>
+<details className="release" id="v2-16-0">
+<summary><span className="release__version">CodeMie 2.16.0</span><span className="release__date">Mar 18, 2026</span><span className="release__no-action">No admin action required</span></summary>
 
 **Release Date:** March 18, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.16.0)
 
@@ -1112,10 +1654,8 @@ No breaking configuration changes were introduced in this release.
 
 </details>
 
-### CodeMie 2.15.0 {#v2-15-0}
-
-<details>
-<summary>Release details</summary>
+<details className="release" id="v2-15-0">
+<summary><span className="release__version">CodeMie 2.15.0</span><span className="release__date">Mar 16, 2026</span><span className="badge badge--info">Component updates</span></summary>
 
 **Release Date:** March 16, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.15.0)
 
@@ -1136,5 +1676,7 @@ To upgrade Fluent Bit to version 4.2.3.1, follow the [Fluent Bit Upgrade Guide](
 <h3>Configuration Changes</h3>
 
 No breaking configuration changes were introduced in this release. All existing Fluent Bit configurations remain compatible.
+
+</details>
 
 </details>

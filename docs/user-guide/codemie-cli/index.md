@@ -18,11 +18,13 @@ import EnterpriseFeature from '@site/src/components/EnterpriseFeature';
 
 ## Overview
 
-CodeMie CLI is a unified command-line interface that provides access to multiple AI coding assistants through a single NPM package. It serves as a wrapper for popular AI coding agents including Claude Code, Gemini CLI, OpenAI Codex, GitHub Copilot CLI, OpenCode, and a built-in agent powered by LangGraph.
+CodeMie CLI is a unified command-line interface that provides access to multiple AI coding assistants through a single NPM package. It serves as a wrapper for popular AI coding agents including Claude Code, Gemini CLI, OpenAI Codex, GitHub Copilot CLI, OpenCode, and a built-in agent powered by LangGraph. CodeMie Connect is the desktop app for CodeMie CLI: it covers setup, tool installation, and health checks from a window instead of the terminal (see [Using CodeMie Connect](#using-codemie-connect)).
 
 ### Key Capabilities
 
 **Multi-Agent Orchestration**: Manage multiple AI coding agents from one CLI — Claude Code, Gemini CLI, OpenAI Codex, GitHub Copilot CLI, OpenCode, and the built-in CodeMie agent. Each agent can be powered by different LLM models, allowing developers to choose the appropriate assistant for each task: Claude Code for complex refactoring, Gemini for rapid prototyping, or the built-in agent for file operations and planning.
+
+**Claude Code and Claude Desktop**: Run Claude Code through `codemie-claude` and connect Claude Desktop to the CodeMie gateway. By default, only Claude models are available in both; other models of the project catalog can be added per profile. See [Claude with CodeMie](./claude/index.md).
 
 **Profile Management**: Maintain separate configurations for different contexts (work, personal, team projects). Each profile can be configured with its own provider (Azure OpenAI, AWS Bedrock, or LiteLLM), enabling seamless switching between environments.
 
@@ -166,6 +168,65 @@ The built-in agent (`codemie-code`) is available immediately after setup without
 For detailed configuration, authentication methods, troubleshooting, and advanced usage, see the [CodeMie CLI GitHub Repository](https://github.com/codemie-ai/codemie-code).
 :::
 
+## Using CodeMie Connect
+
+CodeMie Connect is a desktop app for macOS. It sets up CodeMie CLI, manages the coding tools, and checks that everything works. The sidebar has Home, Tools, Connections, Health, and CLI usage analytics. Tools are run from a terminal; the app only sets them up.
+
+### Set up CodeMie
+
+Nothing needs to be installed beforehand. On first launch the app shows **Preparing CodeMie…** while it downloads Node.js and installs CodeMie CLI. This happens once and takes about a minute. If the download fails, the app asks to check the internet connection or proxy and offers a retry.
+
+Home then shows a checklist of four steps: sign in, choose how CodeMie reaches a model, install a tool, and verify health. Until sign-in and a model are set, Tools, Connections, Health, and CLI usage analytics are dimmed and cannot be opened. Home stays available, and the other screens unlock once the first two steps are done.
+
+![CodeMie Connect Home checklist](./images/connect-home-checklist.png)
+
+1. Click **Sign in** to start guided setup. The browser opens for sign-in only when CodeMie SSO is chosen in the next step.
+2. Pick how CodeMie reaches a model: CodeMie SSO (recommended), LiteLLM, AWS Bedrock, Anthropic Subscription, Moonshot Subscription, or Ollama. The choice can be changed later.
+
+   ![Choosing how CodeMie reaches a model](./images/connect-setup-provider-choice.png)
+
+3. Answer the questions for the chosen option, such as the Ollama base URL, and click **Continue**. Finished steps are marked with a check mark.
+
+The profile is saved right after the profile name is entered, before the questions about making it active and installing Claude Code.
+
+If a step fails before the profile is saved, setup stops and explains the cause, and nothing is saved. Fix the cause (for example, start Ollama) and click **Try again**. **Show details** displays the technical output.
+
+![Setup stopped because Ollama is not running](./images/connect-setup-failure.png)
+
+### Home
+
+After setup, Home replaces the checklist with four status cards: Profile, Health, Tools, and Connections. The Profile card has a **Set up again** button that re-runs setup.
+
+If the saved profile stops working, Home shows "Your profile is no longer working" and marks the profile as needing attention.
+
+When a newer version of CodeMie Connect is available, a banner on Home reads "CodeMie `<version>` is available". **Update and restart** downloads the update, installs it, and restarts the app; the existing setup is kept. The banner can be dismissed with **✕** and returns on the next launch.
+
+### Install, update, and remove tools
+
+Tools lists every available tool and how many are installed. CodeMie Code is built into the CLI and always shows as installed.
+
+![Tools list](./images/connect-tools-list.png)
+
+- **Install**: click **Install** next to a tool. The button shows **Installing…** until the installation finishes.
+- **Update**: when a newer version of an installed tool is available, click **Update** next to it. The button shows **Updating…** while the update runs.
+- **Remove**: an installed tool shows its version and a **Remove** button.
+
+![Installed tool with a Remove button](./images/connect-tools-installed.png)
+
+### Check health
+
+Health runs the same checks as `codemie doctor`, grouped into the CodeMie account, installed tools, and CodeMie itself. The header shows how many checks passed and when they ran.
+
+![Health screen](./images/connect-health.png)
+
+A failed check shows a **What to do** remedy where one is known, with the command to run and, where possible, a button that performs it, such as **Set up CodeMie** for a missing configuration or **Sign in again** when the CodeMie session has expired. **Open today's log** opens today's CodeMie debug log.
+
+### See what CodeMie ran
+
+The **what CodeMie ran** bar at the bottom of every screen lists each command the app ran: time, command, and result (`ok` or `failed` with the exit code). Click the bar to expand or collapse it.
+
+![Command log](./images/connect-command-log.png)
+
 ## Commands
 
 ### Core Commands
@@ -260,6 +321,8 @@ codemie-opencode --task "<prompt>"   # OpenCode agent
 - `--model <model>`: Override default model
 - `--help`: Show agent-specific help
 
+For `codemie-claude`, see also [Claude with CodeMie](./claude/index.md).
+
 **Example Workflows**
 
 ```bash
@@ -316,6 +379,9 @@ Tracked metrics include:
 - Cache hit rates and efficiency metrics
 - Language statistics (lines added, files created/modified)
 
+To send usage from Claude Code and GitHub Copilot to CodeMie
+[AI Attribution](../analytics/ai-attribution.md), see [Enable AI Analytics](./enable-analytics.md).
+
 ### Connect Remote MCP Servers
 
 Use `codemie mcp add` to register remote MCP servers with Claude Code. The built-in `codemie-mcp-proxy` handles OAuth authentication automatically, so you don't need to manage tokens manually:
@@ -330,9 +396,9 @@ codemie mcp list
 To connect VS Code to the CodeMie model catalog and MCP proxy:
 
 ```bash
-codemie proxy connect vscode
-codemie proxy connect vscode --profile <name>
-codemie proxy connect vscode --insiders
+codemie proxy connect --vscode
+codemie proxy connect --vscode --profile <name>
+codemie proxy connect --vscode --insiders
 ```
 
 The proxy starts locally and adds the managed CodeMie model catalog and MCP servers to your agent. Your SSO credentials remain in CodeMie and are not written to the agent configuration.
