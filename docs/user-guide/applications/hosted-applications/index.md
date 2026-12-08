@@ -109,4 +109,5 @@ Managers see a next-step button on the card: **Upload version**, **Activate vers
 3. Set the [card cover](./card-cover.md).
 4. [Share](./share.md) the application.
 5. [Open](./open-and-view.md) the application.
-6. [Edit, move, or delete](./manage.md) the application later.
+6. Star the application as a [favorite](./favorites.md) for quick access.
+7. [Edit, move, or delete](./manage.md) the application later.
