@@ -40,7 +40,7 @@ The feature is controlled by the platform setting `WORKFLOW_CONTRACT_LINKING_ENA
 :::
 
 <details className="release" id="v2-75-0">
-<summary><span className="release__version">CodeMie 2.75.0</span><span className="release__date">TBD</span><span className="badge badge--danger">Breaking</span><span className="badge badge--warning">Config changes</span></summary>
+<summary><span className="release__version">CodeMie 2.75.0</span><span className="release__date">TBD</span><span className="badge badge--warning">Config changes</span></summary>
 
 **Release Date:** TBD
 
