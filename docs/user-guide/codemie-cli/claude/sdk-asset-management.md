@@ -231,12 +231,12 @@ or the platform too old.
 
 Only the exit codes 0 and 1 exist.
 
-| Outcome                                                                         | Exit code | Output                                                                  |
-| ------------------------------------------------------------------------------- | --------- | ----------------------------------------------------------------------- |
-| Success, including a result with warnings only                                  | 0         | stdout: the success line and report lines, or JSON with `--format json` |
+| Outcome                                                                         | Exit code | Output                                                                   |
+| ------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------ |
+| Success, including a result with warnings only                                  | 0         | stdout: the success line and report lines, or JSON with `--format json`  |
 | Rejection by contract validation (HTTP 400)                                     | 1         | Structured report on stderr in text mode, on stdout with `--format json` |
-| Any other failure: authentication, permissions, 404, 5xx, network, local errors | 1         | Message on stderr, stdout empty                                         |
-| A `--format` value other than `json`                                            | 1         | Message on stderr. The check runs before any network call.              |
+| Any other failure: authentication, permissions, 404, 5xx, network, local errors | 1         | Message on stderr, stdout empty                                          |
+| A `--format` value other than `json`                                            | 1         | Message on stderr. The check runs before any network call.               |
 
 In text mode, a successful `create` or `update` prints the success message on the first line of
 stdout. Any warnings or coverage returned by the platform follow on subsequent lines, including
