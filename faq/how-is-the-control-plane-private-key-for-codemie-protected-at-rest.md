@@ -9,7 +9,7 @@ variable names are the same that CodeMie uses for its own secrets, but the key m
 belong to the Control Plane, not to CodeMie.
 
 `plain` and `base64` store the key unprotected and are meant for local setups. A key that cannot be
-unwrapped, or an unknown `ENCRYPTION_TYPE` in CodeMie mode, makes harvests that read CodeMie fail,
+unwrapped, or an unknown `ENCRYPTION_TYPE` with CodeMie integrations on, makes harvests that read CodeMie fail,
 with no fallback to an unwrapped key. The
 stored key records the scheme it was wrapped with: after a change of `ENCRYPTION_TYPE`, an
 administrator rotates the key with `POST /api/admin/codemie-key/rotate` and registers the new public

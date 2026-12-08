@@ -18,15 +18,18 @@ apply to.
 
 ## Modes
 
-The Control Plane runs in one of two modes. `CP_CODEMIE_API_URL` is the only switch between them.
+The Control Plane runs in one of two modes, chosen by `CP_CODEMIE_API_URL`. Where a project's sources
+take their credentials from is decided per project: from CodeMie integrations only when
+[CodeMie integrations](#codemie-integrations) are on and the project is linked to a CodeMie project.
 
-| Mode                           | When                         | Credentials of Jira, GitLab, GitHub, Bitbucket Cloud, SonarQube and Azure DevOps                               | Sign-in roles                         |
-| ------------------------------ | ---------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| [Standalone](#standalone-mode) | `CP_CODEMIE_API_URL` not set | [Tokens from environment variables](#source-tokens); GitLab and GitHub can also use the `glab` and `gh` logins | `CP_ADMIN_ROLES`                      |
-| [CodeMie](#codemie-mode)       | `CP_CODEMIE_API_URL` set     | [Integrations of the linked CodeMie project](#codemie-mode) only                                               | CodeMie, or `CP_ADMIN_ROLES` when set |
+| Mode                           | When                         | Credentials of Jira, GitLab, GitHub, Bitbucket Cloud, SonarQube and Azure DevOps                                                                                                                        | Sign-in roles                         |
+| ------------------------------ | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| [Standalone](#standalone-mode) | `CP_CODEMIE_API_URL` not set | [Tokens from environment variables](#source-tokens); GitLab and GitHub can also use the `glab` and `gh` logins                                                                                          | `CP_ADMIN_ROLES`                      |
+| [CodeMie](#codemie-mode)       | `CP_CODEMIE_API_URL` set     | Tokens from environment variables, as in standalone mode. With [CodeMie integrations](#codemie-integrations) on, a project linked to a CodeMie project takes them only from that project's integrations | CodeMie, or `CP_ADMIN_ROLES` when set |
 
-A source configured for the other mode is not harvested: in CodeMie mode, a source with a token from
-the environment is refused; in standalone mode, a source with a CodeMie integration is refused.
+A source configured for the other origin is not harvested: in a project that takes its credentials
+from CodeMie integrations, a source with a token from the environment is refused; in any other
+project, a source with a CodeMie integration is refused.
 
 The [common configuration](#common-configuration) applies in both modes.
 
@@ -141,10 +144,9 @@ the CLI is installed.
 
 ## CodeMie Mode
 
-CodeMie mode applies while `CP_CODEMIE_API_URL` is set. CodeMie signs users in and decides their
-roles, and Jira, GitLab, GitHub, SonarQube and Azure DevOps sources take their credentials only from
-the integrations of the linked CodeMie project. The [source tokens](#source-tokens) of standalone
-mode are not used, and a source configured with one is refused.
+CodeMie mode applies while `CP_CODEMIE_API_URL` is set. CodeMie signs users in, decides their roles
+and is the LLM provider. Sources keep reading the [source tokens](#source-tokens) of standalone mode
+unless [CodeMie integrations](#codemie-integrations) are on.
 
 ### CodeMie Connection
 
@@ -154,13 +156,28 @@ mode are not used, and a source configured with one is refused.
 | `CP_CODEMIE_TOKEN`           | string | `""`    | CodeMie service token, used only with sign-in off. It never grants the administrator or auditor role.                                                                         |
 | `CP_CODEMIE_TOKEN_<PROJECT>` | string | `""`    | CodeMie service account token for scheduled harvests of one project. The project ID is converted like the GitLab host: `epm-cdme` is `CP_CODEMIE_TOKEN_EPM_CDME`.             |
 
+### CodeMie Integrations
+
+CodeMie integrations are on while `CODEMIE_INTEGRATIONS_INTERNAL_URL` is set in CodeMie mode. Then a
+project linked to a CodeMie project (**Edit Project → CodeMie project**) takes the credentials of its
+Jira, GitLab, GitHub, Bitbucket Cloud, SonarQube and Azure DevOps sources only from the integrations
+of that CodeMie project, and a source with a token from the environment is refused. A project with
+no link keeps the [source tokens](#source-tokens). Without the variable no project uses
+integrations, no key pair is created, and the key routes below do not exist.
+
+| Parameter                           | Type   | Default | Description                                                                                                                                                                                                                                                                                                                                                                         |
+| ----------------------------------- | ------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CODEMIE_INTEGRATIONS_INTERNAL_URL` | string | `""`    | Base address of the CodeMie API for the integrations call, without `/v1`, for example `http://codemie-api.<codemie-namespace>.svc.cluster.local:8080`. Set, it turns CodeMie integrations on. It must reach the CodeMie API with no sign-in proxy in front, because the call carries no user token: CodeMie checks the Control Plane's signature instead. Plain `http` is accepted. |
+
+The signed-in user of a harvest is still checked at `CP_CODEMIE_API_URL`.
+
 ### CodeMie Integration Credentials
 
-The Control Plane signs its requests for integrations with its own RSA-4096 private key. In CodeMie
-mode the server creates the key pair at start when none exists and keeps it in the app-state database
+The Control Plane signs its requests for integrations with its own RSA-4096 private key. With CodeMie
+integrations on, the server creates the key pair at start when none exists and keeps it in the app-state database
 (`CP_APP_DB`), never in a file or an environment variable. The public key is registered in CodeMie
 with `CONTROL_PLANE_PUBLIC_KEY_PATH`. Installation administrators manage the pair with two routes,
-which exist only in CodeMie mode:
+which exist only while CodeMie integrations are on:
 
 | Action              | Request                              | Answer                                                                                    |
 | ------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------- |
@@ -180,9 +197,9 @@ Control Plane wraps the key when it creates or rotates the pair and unwraps it i
 harvest reads CodeMie. A key that cannot be unwrapped makes those harvests fail, with no fallback to
 an unwrapped key.
 
-| Parameter         | Type   | Default   | Description                                                                                                                                                                                                                                                                   |
-| ----------------- | ------ | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ENCRYPTION_TYPE` | string | `"plain"` | How the private key is stored at rest: `plain`, `base64`, `gcp`, `aws`, `azure` or `vault`. In CodeMie mode an unknown value is refused; without CodeMie mode no key is used and the value is ignored. A change of value needs a key rotation. Each provider is listed below. |
+| Parameter         | Type   | Default   | Description                                                                                                                                                                                                                                                                        |
+| ----------------- | ------ | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ENCRYPTION_TYPE` | string | `"plain"` | How the private key is stored at rest: `plain`, `base64`, `gcp`, `aws`, `azure` or `vault`. With CodeMie integrations on an unknown value is refused; without them no key is used and the value is ignored. A change of value needs a key rotation. Each provider is listed below. |
 
 <details>
 <summary>Google Cloud KMS (<code>ENCRYPTION_TYPE=gcp</code>)</summary>
