@@ -39,6 +39,31 @@ When save-time contract validation is enabled, workflows that do not opt into de
 The feature is controlled by the platform setting `WORKFLOW_CONTRACT_LINKING_ENABLED`, which defaults to `false`. See [Workflow States](../../../user-guide/workflows/configuration/workflow-states.md#platform-prerequisite).
 :::
 
+<details className="release" id="v2-75-0">
+<summary><span className="release__version">CodeMie 2.75.0</span><span className="release__date">TBD</span><span className="badge badge--warning">Config changes</span></summary>
+
+**Release Date:** TBD
+
+<h3>Third-Party Component Updates</h3>
+
+No third-party component updates in this release.
+
+<h3>Configuration Changes</h3>
+
+<h4>Code Executor</h4>
+
+1. **`sandbox-shared` mode removed** — the Code Executor now runs only in `sandbox-jobs` mode, which has been the default since [2.55.0](#v2-55-0). A leftover `CODE_EXECUTOR_SANDBOX_MODE=sandbox-shared` is treated as `sandbox-jobs` and logs a warning; remove it from your configuration.
+
+   :::warning Verify the Jobs requirements before upgrading
+   If the Code Executor is enabled, the executor needs RBAC permissions for Jobs and, when `CODE_EXECUTOR_RUNTIME_CLASS_NAME` is set (default `gvisor`), that RuntimeClass must exist in the cluster. Otherwise executions fail.
+   :::
+
+2. **Settings removed** — `CODE_EXECUTOR_SESSION_TIMEOUT`, `CODE_EXECUTOR_KEEP_TEMPLATE`, and `CODE_EXECUTOR_SKIP_ENVIRONMENT_SETUP` no longer have any effect.
+
+See [Code Executor Configuration](../../configuration/codemie/code-executor-configuration.md#sandbox-mode) for details.
+
+</details>
+
 <details className="release" id="v2-74-0">
 <summary><span className="release__version">CodeMie 2.74.0</span><span className="release__date">Dec 7, 2026</span><span className="release__no-action">No admin action required</span></summary>
 
