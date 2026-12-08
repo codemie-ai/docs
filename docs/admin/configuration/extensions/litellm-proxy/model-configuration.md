@@ -422,7 +422,6 @@ Configuration examples for these models can be found in the provider-specific se
 
 | Model Name                                         | Description                            |
 | -------------------------------------------------- | -------------------------------------- |
-| [`claude-4-5-sonnet-vertex`](#claude-sonnet-45-1)  | Claude 4.5 Sonnet                      |
 | [`gemini-3-flash`](#gemini-3-flash)                | Gemini 3 Flash                         |
 | [`gemini-3.1-pro`](#gemini-31-pro)                 | Gemini 3.1 Pro                         |
 | [`gemini-3.1-flash-image`](#gemini-31-flash-image) | Gemini 3.1 Flash Image (Nano Banana 2) |
@@ -1965,45 +1964,6 @@ The EU deployment has `order: 1` and the global deployment has `order: 2`. LiteL
     id: gemini-4-neon-global
     base_model: vertex_ai/gemini-4-neon
     label: "Gemini 4 Neon"
-```
-
-</details>
-
-### Claude Sonnet
-
-:::info Claude on Vertex AI: Required Parameters
-Claude models on Vertex AI **require** two parameters specified per model entry:
-
-- `vertex_ai_project` – your GCP project ID (e.g. `os.environ/VERTEX_PROJECT`)
-- `vertex_ai_location` – the region where the model is deployed (e.g. `"europe-west1"`, `"us-east5"`)
-
-:::
-
-#### Claude Sonnet 4.5
-
-<details>
-<summary><strong>Claude Sonnet 4.5</strong></summary>
-
-```yaml
-- model_name: claude-4-5-sonnet-vertex
-  litellm_params:
-    model: vertex_ai/claude-sonnet-4-5
-    vertex_ai_project: os.environ/VERTEX_PROJECT
-    vertex_ai_location: "europe-west1"
-  model_info:
-    id: claude-4-5-sonnet-europe-west1-vertex-ai
-    base_model: vertex_ai/claude-sonnet-4-5@20250929
-    label: "VertexAI Claude Sonnet 4.5"
-
-- model_name: claude-4-5-sonnet-vertex
-  litellm_params:
-    model: vertex_ai/claude-sonnet-4-5
-    vertex_ai_project: os.environ/VERTEX_PROJECT
-    vertex_ai_location: "us-east5"
-  model_info:
-    id: claude-4-5-sonnet-us-east5-vertex-ai
-    base_model: vertex_ai/claude-sonnet-4-5@20250929
-    label: "VertexAI Claude Sonnet 4.5"
 ```
 
 </details>
