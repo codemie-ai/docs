@@ -83,7 +83,7 @@ keycloak-config:
 ```
 
 :::note
-An installation that has not moved the realm to the `codemie-platform-config` chart yet follows the [v1.0.0 Initial Setup](../../codemie-platform/codemie-platform-config/codemie-platform-config-1.0.0) guide first.
+An installation that has not moved the realm to the `codemie-platform-config` chart yet follows the [v1.0.0 Initial Setup](/admin/update/codemie-platform/codemie-platform-config/codemie-platform-config-1.0.0) guide first.
 :::
 
 ## Step 4: Upgrade the Platform Configuration Helm Chart
