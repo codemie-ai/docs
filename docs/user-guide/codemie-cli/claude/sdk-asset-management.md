@@ -146,6 +146,101 @@ codemie sdk workflows create \
   --config path/to/workflow.yaml
 ```
 
+### Contract keys in the `--config` YAML
+
+<!-- cspell:words analysed -->
+
+The workflow YAML passed with `--config` can declare input and output contracts. The same keys
+apply to `create`, `update` and `validate`. The CLI sends the YAML to the platform as it is and
+does not check the keys itself. The platform validates them and returns the result. `update`
+without `--config` leaves the stored YAML unchanged.
+
+| Key                       | Where                        | Values                                                | Meaning                                                                                                                                       |
+| ------------------------- | ---------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `save_validation`         | Workflow level, or per state | `warn` or `strict`. Default at workflow level: `warn` | Save-time contract validation mode. A state value overrides the workflow value for that state. Applies to `create`, `update` and `validate`.  |
+| `runtime_validation`      | Workflow level, or per state | `warn` or `strict`. Default at workflow level: `warn` | Runtime contract check mode. A state without the key inherits the workflow value. Takes effect only when platform runtime checks are enabled. |
+| `require_input_contracts` | Workflow level only          | Boolean. Default: `false`                             | When `true`, a reachable state without a declared or derived input contract blocks saving.                                                    |
+| `input_schema`            | State level                  | JSON text in a `\|` block scalar                      | Declared input contract of the state: a root object with `"type": "object"` and a `properties` object, plus an optional `required` list.      |
+| `output_schema`           | State level                  | JSON text in a `\|` block scalar                      | Declared output contract of the state. Downstream input contracts are verified against it.                                                    |
+
+`input_schema` and `output_schema` are JSON text in a block scalar, not YAML mappings. The
+end-to-end example at the end of this section shows the notation.
+
+### Validate a workflow
+
+`validate` is a dry run: it sends the YAML to the platform and saves nothing.
+
+```bash
+codemie sdk workflows validate --config path/to/workflow.yaml --project Engineering
+```
+
+- The mode is always `Sequential`.
+- The file is checked as a new workflow, so results can differ from `update`.
+- A clean result does not cover the category, guardrail, autonomous-mode and access checks of
+  `create`.
+- `--project` or a `project` in the `--data` or `--json` metadata is required. `name` and
+  `description` are optional.
+
+**Text output.** The first line is `Workflow config is valid.` or
+`No errors found; N warning(s).` When the platform returns no coverage, the line ends with
+`, but workflow contracts were not checked (the platform reported no coverage).` instead of a full
+stop. When `coverage.analysed` is `false`, it ends with
+`, but workflow contracts were not checked (the contract analysis did not complete).` Lines that
+follow, on stdout:
+
+| Line                                                | Meaning                                                                                    |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `WARNING [state <id>] <message>`                    | A finding that does not block saving.                                                      |
+| `UNVERIFIED [state <id>] <message>`                 | A requirement that could not be confirmed from its source. Informational.                  |
+| `<N> more warnings omitted`                         | At most 100 warnings are returned. The count of the rest is `warnings_truncated`.          |
+| `Coverage: <validated> of <total> states validated` | How many reachable states have contract coverage.                                          |
+| `Uncovered states: <id>, <id>`                      | Reachable states without coverage. Printed only when there are any.                        |
+| `ERROR [state <id>, path <p>, line <n>] <message>`  | A blocking finding. Printed on a rejection, on stderr. Details follow on an indented line. |
+
+**JSON output (`--format json`).** Stdout carries one JSON document:
+
+| Field                | Meaning                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------- |
+| `message`            | Success message of the platform, for example `Workflow configuration is valid`.             |
+| `warnings[]`         | Findings. Each carries `message` and, where available, `outcome`, `state_id` and `details`. |
+| `warnings_truncated` | Number of warnings left out of `warnings[]`. `0` when none.                                 |
+| `coverage`           | Object described below. Absent when the platform reports no coverage.                       |
+
+`coverage` has `validated_states`, `total_states`, `uncovered_state_ids`, `analysed` and
+`cap_reached`. Full coverage means every reachable state has an input contract. It does not mean
+every requirement was proven to pass.
+
+A rejected save or validation produces a report with exactly `errors[]`, `warnings[]`, `coverage`
+and `warnings_truncated`, and no `message`. `coverage` can be `null` in a rejection.
+
+:::info
+Contract warnings and `coverage` are returned only when the platform setting
+`WORKFLOW_CONTRACT_LINKING_ENABLED` is on (default `false`). With the setting off, coverage is
+absent and the text success line says that contracts were not checked. Absent coverage is not zero
+coverage. `--format json` still carries `warnings` (empty unless an integration warning applies)
+and `warnings_truncated: 0`. A malformed `input_schema` is still rejected, with exit code 1.
+:::
+
+**Older platforms.** A platform without the dry-run endpoint answers HTTP 405 or 404, and the
+command exits with code 1. For 405, the message is `The platform does not support validation yet
+(dry-run endpoint not available). Upgrade the platform or use create/update.` For 404, the message
+says that the validation endpoint or a resource was not found, and that the base URL may be wrong
+or the platform too old.
+
+### Exit codes and output streams
+
+Only the exit codes 0 and 1 exist.
+
+| Outcome                                                                         | Exit code | Output                                                                  |
+| ------------------------------------------------------------------------------- | --------- | ----------------------------------------------------------------------- |
+| Success, including a result with warnings only                                  | 0         | stdout: the success line and report lines, or JSON with `--format json` |
+| Rejection by contract validation (HTTP 400)                                     | 1         | Report on stderr in text mode, on stdout with `--format json`           |
+| Any other failure: authentication, permissions, 404, 5xx, network, local errors | 1         | Message on stderr, stdout empty                                         |
+| A `--format` value other than `json`                                            | 1         | Message on stderr. The check runs before any network call.              |
+
+Scripts that read the result in `--format json` mode check the exit code first. A rejection and a
+success both write JSON to stdout, and only the exit code tells them apart.
+
 ## Datasources
 
 Datasources have a **type subcommand** for create and update. The name must match
