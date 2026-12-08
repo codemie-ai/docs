@@ -164,7 +164,7 @@ without `--config` leaves the stored YAML unchanged.
 | `output_schema`           | State level                  | JSON text in a `\|` block scalar                      | Declared output contract of the state. Downstream input contracts are verified against it.                                                    |
 
 `input_schema` and `output_schema` are JSON text in a block scalar, not YAML mappings. The
-end-to-end example at the end of this section shows the notation.
+[end-to-end example](#end-to-end-example) shows the notation.
 
 ### Validate a workflow
 
@@ -240,6 +240,128 @@ Only the exit codes 0 and 1 exist.
 
 Scripts that read the result in `--format json` mode check the exit code first. A rejection and a
 success both write JSON to stdout, and only the exit code tells them apart.
+
+### End-to-end example
+
+The example declares an output contract on `analyze-ticket` and input contracts on both states,
+then checks the file with `validate`. Each state sets `resolve_dynamic_values_in_prompt: true`, so
+the `{{...}}` placeholders in `task` are replaced and also contribute input requirements. The
+workflow sets `require_input_contracts: true`, so every reachable state needs an input contract.
+
+Save the following as `workflow.yaml`:
+
+```yaml
+save_validation: warn
+require_input_contracts: true
+
+assistants:
+  - id: ticket-analyzer
+    model: gpt-4.1
+    system_prompt: Classify support tickets and summarize them.
+
+  - id: reply-writer
+    model: gpt-4.1
+    system_prompt: Write a short reply to the customer.
+
+states:
+  - id: analyze-ticket
+    assistant_id: ticket-analyzer
+    resolve_dynamic_values_in_prompt: true
+    task: |
+      Analyze this ticket: {{ticket_text}}
+    input_schema: |
+      {
+        "type": "object",
+        "properties": {
+          "ticket_text": { "type": "string" }
+        }
+      }
+    output_schema: |
+      {
+        "type": "object",
+        "properties": {
+          "severity": { "type": "string", "enum": ["low", "medium", "high"] },
+          "summary": { "type": "string" }
+        },
+        "required": ["severity", "summary"]
+      }
+    next:
+      state_id: write-reply
+
+  - id: write-reply
+    assistant_id: reply-writer
+    resolve_dynamic_values_in_prompt: true
+    task: |
+      Write a reply for a {{severity}} severity ticket: {{summary}}
+    input_schema: |
+      {
+        "type": "object",
+        "properties": {
+          "severity": { "type": "string" },
+          "summary": { "type": "string" }
+        },
+        "required": ["severity", "summary"]
+      }
+    next:
+      state_id: end
+```
+
+Run the dry run with JSON output. `<project>` is the name of a project that the user belongs to:
+
+```bash
+codemie sdk workflows validate --config workflow.yaml --project <project> --format json
+```
+
+The result, with the exit code 0:
+
+```json
+{
+  "message": "Workflow configuration is valid",
+  "warnings": [
+    {
+      "outcome": "WARNING",
+      "state_id": "analyze-ticket",
+      "message": "'ticket_text' needed by state 'analyze-ticket' is optional or nullable at its source."
+    }
+  ],
+  "warnings_truncated": 0,
+  "coverage": {
+    "validated_states": 2,
+    "total_states": 2,
+    "uncovered_state_ids": [],
+    "analysed": true,
+    "cap_reached": false
+  }
+}
+```
+
+Without `--format json`, the same result is printed as text:
+
+```text
+No errors found; 1 warning(s).
+WARNING [state analyze-ticket] 'ticket_text' needed by state 'analyze-ticket' is optional or nullable at its source.
+Coverage: 2 of 2 states validated
+```
+
+The workflow is accepted under `save_validation: warn`. The one warning stays on purpose: the
+`input_schema` of `analyze-ticket` does not mark `ticket_text` as required, so the field is
+optional at its source, the workflow input. Adding `"required": ["ticket_text"]` to that schema
+removes the warning. `severity` and `summary` of `write-reply` produce no findings, because the
+`output_schema` of `analyze-ticket` supplies them with types and required flags. Coverage is
+2 of 2 because both reachable states have an input contract. Coverage does not prove that every
+requirement passes, which is why one warning appears next to full coverage.
+
+:::note
+The sample output is derived from the documented behavior of the CLI and the platform, not from a
+live run. It requires `WORKFLOW_CONTRACT_LINKING_ENABLED` on the platform. With the setting off,
+`coverage` is absent and the warning is not returned.
+:::
+
+**Rejected output.** To see a rejection, add a third state `log-result` that has no placeholders
+and no `input_schema`, and point `next` of `write-reply` to it. Coverage becomes 2 of 3,
+`uncovered_state_ids` is `["log-result"]`, and the command exits with code 1 because
+`require_input_contracts` is `true`. The report is printed to stdout with `--format json` and to
+stderr in text mode.
 
 ## Datasources
 
