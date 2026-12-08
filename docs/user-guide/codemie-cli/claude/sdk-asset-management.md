@@ -121,6 +121,19 @@ codemie sdk assistants update <assistant-id> --data '{"categories":["<category-i
 
 ## Workflows
 
+:::note
+**Existing usage keeps working after an upgrade.** All existing `codemie sdk workflows` commands,
+options and exit codes (0 and 1) work unchanged. The contract keys and `--format` are optional.
+Two output changes apply:
+
+- A rejected `create` or `update` prints a structured report on stderr instead of the single
+  `API error` line. The exit code and the stream stay the same.
+- On success, the first stdout line is unchanged. When the platform returns warnings or coverage,
+  they follow as extra stdout lines. With contract linking on, this happens on every save, also for
+  a workflow that uses none of the new keys.
+
+:::
+
 ```bash
 codemie sdk workflows list [--search <text>] [--projects <name>] [--page <n>] [--per-page <n>] [--json]
 codemie sdk workflows get <id> [--json]
