@@ -94,6 +94,10 @@ keycloak-operator:
 
 #### Set `type` in `spec` for `KeycloakClientScope` definitions
 
+:::note
+The `codemie-platform-config` chart renders the `KeycloakClientScope` resources from the values `realms.<realm>.scopes.<scope>` of the `keycloak-config` chart. It sets the `codemie` scope to `type: default`, and it has no template for the `profile` scope. An installation that uses this chart sets the `type` value of the scope in `codemie-platform-config/values-<cloud>.yaml` and does not edit the two template files below. The two files exist only in an installation that still keeps the Keycloak resources in the `oauth2-proxy` chart.
+:::
+
 In `oauth2-proxy/templates/keycloakclientscope.yaml` set
 
 ```yaml

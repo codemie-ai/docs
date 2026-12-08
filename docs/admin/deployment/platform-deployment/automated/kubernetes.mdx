@@ -132,13 +132,14 @@ CODEMIE_DOMAIN_NAME="airun.example.com"
 find . -name "values-azure.yaml" -exec sed -i "s/private.lab.com/$CODEMIE_DOMAIN_NAME/g" {} \;
 ```
 
-| Component        | File                              | Placeholder               |
-| ---------------- | --------------------------------- | ------------------------- |
-| **Kibana**       | `kibana/values-azure.yaml`        | `*.private.lab.com`       |
-| **Keycloak**     | `keycloak-helm/values-azure.yaml` | `*.private.lab.com`       |
-| **OAuth2 Proxy** | `oauth2-proxy/values-azure.yaml`  | `*.private.lab.com`       |
-| **CodeMie UI**   | `codemie-ui/values-azure.yaml`    | `codemie.private.lab.com` |
-| **CodeMie API**  | `codemie-api/values-azure.yaml`   | `*.private.lab.com`       |
+| Component           | File                                        | Placeholder               |
+| ------------------- | ------------------------------------------- | ------------------------- |
+| **Kibana**          | `kibana/values-azure.yaml`                  | `*.private.lab.com`       |
+| **Keycloak**        | `keycloak-helm/values-azure.yaml`           | `*.private.lab.com`       |
+| **OAuth2 Proxy**    | `oauth2-proxy/values-azure.yaml`            | `*.private.lab.com`       |
+| **Platform Config** | `codemie-platform-config/values-azure.yaml` | `codemie.private.lab.com` |
+| **CodeMie UI**      | `codemie-ui/values-azure.yaml`              | `codemie.private.lab.com` |
+| **CodeMie API**     | `codemie-api/values-azure.yaml`             | `*.private.lab.com`       |
 
   </TabItem>
   <TabItem value="gcp" label="GCP">
@@ -170,7 +171,7 @@ sed -i "s/%%GOOGLE_KMS_REGION%%/$REGION/g" codemie-api/values-gcp.yaml
 | `%%GOOGLE_KMS_REGION%%`     | GCP KMS region          | Same as `region`                 |
 
 **Files requiring domain configuration:**
-`kibana/values-gcp.yaml`, `keycloak-helm/values-gcp.yaml`, `oauth2-proxy/values-gcp.yaml`, `codemie-ui/values-gcp.yaml`, `codemie-api/values-gcp.yaml`
+`kibana/values-gcp.yaml`, `keycloak-helm/values-gcp.yaml`, `oauth2-proxy/values-gcp.yaml`, `codemie-platform-config/values-gcp.yaml`, `codemie-ui/values-gcp.yaml`, `codemie-api/values-gcp.yaml`
 
 ---
 

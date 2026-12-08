@@ -57,89 +57,95 @@ bash helm-charts.sh --cloud <cloud> --version x.y.z --mode recommended
 kubectl rollout restart deployment/codemie -n codemie
 ```
 
-#### 6. Create a secret in a `oauth2-proxy` namespace:
+#### 6. Create a secret in the `security` namespace:
+
+The `security` namespace is the namespace of the Keycloak Operator resources, such as the `codemie-client` secret.
 
 ```bash
 kubectl create secret generic keycloak-assistant \
-    --namespace=oauth2-proxy \
+    --namespace=security \
     --from-literal=client-id="keycloak-assistant" \
     --from-literal=client-secret="$(openssl rand -base64 12)" \
     --type=Opaque
 ```
 
-#### 7. Add the following `KeycloakClient` object to the `oauth2-proxy` chart `values-<cloud>.yaml`:
+#### 7. Create the `KeycloakClient` object:
+
+The `keycloak-config` chart of `codemie-platform-config` has no value for the service account of a client, so the Keycloak Assistant client is not a value of that chart. Save this manifest as `keycloak-assistant-client.yaml`:
 
 ```yaml
-extraObjects:
-  - apiVersion: v1.edp.epam.com/v1
-    kind: KeycloakClient
-    metadata:
-      name: keycloak-assistant
-      annotations:
-        edp.epam.com/preserve-resources-on-deletion: 'true'
-    spec:
-      advancedProtocolMappers: true
-      clientAuthenticatorType: client-secret
-      secret: '$keycloak-assistant:client-secret'
-      clientId: keycloak-assistant
-      defaultClientScopes:
-        - profile
-        - email
-        - codemie
-      enabled: true
-      directAccess: false
-      fullScopeAllowed: true
-      protocolMappers:
-        - config:
-            access.token.claim: 'false'
-            claim.name: roles
-            id.token.claim: 'true'
-            multivalued: 'true'
-            userinfo.token.claim: 'true'
-          name: roles
-          protocol: openid-connect
-          protocolMapper: oidc-usermodel-realm-role-mapper
-      realmRef:
-        kind: KeycloakRealm
-        name: codemie-prod
-      standardFlowEnabled: true
-      serviceAccount:
-        enabled: true
-        realmRoles:
-          - default-roles-codemie-prod
-        clientRoles:
-          - clientId: realm-management
-            roles:
-              - manage-clients
-              - manage-events
-              - manage-identity-providers
-              - create-client
-              - manage-authorization
-              - manage-realm
-              - manage-users
-              - query-clients
-              - query-groups
-              - query-realms
-              - query-users
-              - realm-admin
-              - view-authorization
-              - view-clients
-              - view-events
-              - view-identity-providers
-              - view-realm
-              - view-users
+apiVersion: v1.edp.epam.com/v1
+kind: KeycloakClient
+metadata:
+  name: keycloak-assistant
+  namespace: security
+  annotations:
+    edp.epam.com/preserve-resources-on-deletion: 'true'
+spec:
+  advancedProtocolMappers: true
+  clientAuthenticatorType: client-secret
+  secret: '$keycloak-assistant:client-secret'
+  clientId: keycloak-assistant
+  defaultClientScopes:
+    - profile
+    - email
+    - codemie
+  enabled: true
+  directAccess: false
+  fullScopeAllowed: true
+  protocolMappers:
+    - config:
+        access.token.claim: 'false'
+        claim.name: roles
+        id.token.claim: 'true'
+        multivalued: 'true'
+        userinfo.token.claim: 'true'
+      name: roles
+      protocol: openid-connect
+      protocolMapper: oidc-usermodel-realm-role-mapper
+  realmRef:
+    kind: KeycloakRealm
+    name: codemie-prod
+  standardFlowEnabled: true
+  serviceAccount:
+    enabled: true
+    realmRoles:
+      - default-roles-codemie-prod
+    clientRoles:
+      - clientId: realm-management
+        roles:
+          - manage-clients
+          - manage-events
+          - manage-identity-providers
+          - create-client
+          - manage-authorization
+          - manage-realm
+          - manage-users
+          - query-clients
+          - query-groups
+          - query-realms
+          - query-users
+          - realm-admin
+          - view-authorization
+          - view-clients
+          - view-events
+          - view-identity-providers
+          - view-realm
+          - view-users
 ```
 
-#### 8. Apply the configuration change by redeploying the `oauth2-proxy` chart:
+#### 8. Apply the manifest:
 
 ```bash
-bash helm-charts.sh --cloud <cloud> --version x.y.z --mode recommended
+kubectl apply -f keycloak-assistant-client.yaml
 ```
 
-#### 9. Restart the `oauth2-proxy` deployment:
+The `codemie-platform-config` release does not manage this object, so a chart upgrade does not remove it. The `oauth2-proxy` deployment does not need a restart.
+
+#### 9. Check that the Keycloak Operator created the client:
 
 ```bash
-kubectl rollout restart deployment/oauth2-proxy -n oauth2-proxy
+kubectl get keycloakclient keycloak-assistant -n security
 ```
 
 #### 10. As a platform admin, open the AI/Run CodeMie UI and navigate to the `Integrations` tab.
@@ -176,7 +182,7 @@ Pay attention that newer Keycloak versions might not include the `/auth` path in
 
 :::info
 **To get the ClientSecret, run this command:**
-`kubectl get secret keycloak-assistant -n oauth2-proxy -o jsonpath="{.data.client-secret}" | base64 --decode`
+`kubectl get secret keycloak-assistant -n security -o jsonpath="{.data.client-secret}" | base64 --decode`
 :::
 
 ![Integration Configuration](@site/docs/admin/configuration/images/user-configuration/image-2025-9-17_10-18-27.png)

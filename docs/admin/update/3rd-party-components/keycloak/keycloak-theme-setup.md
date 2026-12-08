@@ -68,37 +68,38 @@ kubectl exec -n security keycloakx-0 -- ls /opt/keycloak/providers/
 # Expected: keycloak-theme-codemie.jar
 ```
 
-## Step 3: Update OAuth2 Proxy KeycloakRealm Template
+## Step 3: Set the Realm Theme in the Platform Configuration
 
-In `oauth2-proxy/templates/keycloakrealm.yaml`, add the `themes` block to the spec:
+The `codemie-platform-config` chart manages the `codemie-prod` realm. The login theme is the value `themes.login` of the realm. The chart sets `codemie` by default, so a default `codemie-platform-config/values-<cloud_name>.yaml` needs no change. If the file sets another theme name, set it back to `codemie`:
 
 ```yaml
-spec:
-  keycloakRef:
-    kind: Keycloak
-    name: keycloak
-  realmName: codemie-prod
-  # highlight-start
-  themes:
-    loginTheme: codemie
-  # highlight-end
+keycloak-config:
+  realms:
+    codemie-prod:
+      # highlight-start
+      themes:
+        login: codemie
+      # highlight-end
 ```
 
-## Step 4: Upgrade the OAuth2 Proxy Helm Chart
+:::note
+An installation that has not moved the realm to the `codemie-platform-config` chart yet follows the [v1.0.0 Initial Setup](../../codemie-platform/codemie-platform-config/codemie-platform-config-1.0.0) guide first.
+:::
+
+## Step 4: Upgrade the Platform Configuration Helm Chart
 
 ```bash
-helm upgrade --install oauth2-proxy oauth2-proxy/. \
-  -n oauth2-proxy \
-  --values oauth2-proxy/values-<cloud_name>.yaml \
+helm upgrade --install codemie-platform-config codemie-platform-config/. \
+  --namespace codemie \
+  --values codemie-platform-config/values-<cloud_name>.yaml \
   --wait \
-  --timeout 900s \
-  --dependency-update
+  --timeout 300s
 ```
 
 Verify the theme was applied to the realm:
 
 ```bash
-kubectl get keycloakrealm codemie-prod -n oauth2-proxy -o jsonpath='{.spec.themes}'
+kubectl get keycloakrealm codemie-prod -n security -o jsonpath='{.spec.themes}'
 # Expected: {"loginTheme":"codemie"}
 ```
 
