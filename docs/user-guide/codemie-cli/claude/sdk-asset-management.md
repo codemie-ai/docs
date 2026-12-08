@@ -121,19 +121,6 @@ codemie sdk assistants update <assistant-id> --data '{"categories":["<category-i
 
 ## Workflows
 
-:::note
-**Existing usage keeps working after an upgrade.** All existing `codemie sdk workflows` commands,
-options and exit codes (0 and 1) work unchanged. The contract keys and `--format` are optional.
-Two output changes apply:
-
-- A rejected `create` or `update` prints a structured report on stderr instead of the single
-  `API error` line. The exit code and the stream stay the same.
-- On success, the first stdout line is unchanged. When the platform returns warnings or coverage,
-  they follow as extra stdout lines. With contract linking on, this happens on every save, also for
-  a workflow that uses none of the new keys.
-
-:::
-
 ```bash
 codemie sdk workflows list [--search <text>] [--projects <name>] [--page <n>] [--per-page <n>] [--json]
 codemie sdk workflows get <id> [--json]
@@ -247,9 +234,13 @@ Only the exit codes 0 and 1 exist.
 | Outcome                                                                         | Exit code | Output                                                                  |
 | ------------------------------------------------------------------------------- | --------- | ----------------------------------------------------------------------- |
 | Success, including a result with warnings only                                  | 0         | stdout: the success line and report lines, or JSON with `--format json` |
-| Rejection by contract validation (HTTP 400)                                     | 1         | Report on stderr in text mode, on stdout with `--format json`           |
+| Rejection by contract validation (HTTP 400)                                     | 1         | Structured report on stderr in text mode, on stdout with `--format json` |
 | Any other failure: authentication, permissions, 404, 5xx, network, local errors | 1         | Message on stderr, stdout empty                                         |
 | A `--format` value other than `json`                                            | 1         | Message on stderr. The check runs before any network call.              |
+
+In text mode, a successful `create` or `update` prints the success message on the first line of
+stdout. Any warnings or coverage returned by the platform follow on subsequent lines, including
+for workflows without contract keys.
 
 Scripts that read the result in `--format json` mode check the exit code first. A rejection and a
 success both write JSON to stdout, and only the exit code tells them apart.
