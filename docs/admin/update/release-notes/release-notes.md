@@ -40,13 +40,17 @@ The feature is controlled by the platform setting `WORKFLOW_CONTRACT_LINKING_ENA
 :::
 
 <details className="release" id="v2-75-0">
-<summary><span className="release__version">CodeMie 2.75.0</span><span className="release__date">TBD</span><span className="badge badge--warning">Config changes</span></summary>
+<summary><span className="release__version">CodeMie 2.75.0</span><span className="release__date">TBD</span><span className="badge badge--warning">Config changes</span><span className="badge badge--info">Component updates</span></summary>
 
 **Release Date:** TBD
 
 <h3>Third-Party Component Updates</h3>
 
-No third-party component updates in this release.
+<h4>Envoy Gateway</h4>
+
+Gateway API support is available for AWS deployments. Envoy Gateway is an optional component that can replace `ingress-nginx`. Gateway API support is enabled individually for each platform component in the Helm values.
+
+**Upgrade instructions:** [Migrate from ingress-nginx to Envoy Gateway](../3rd-party-components/envoy-gateway/ingress-nginx-to-envoy-gateway-migration.md)
 
 <h3>Configuration Changes</h3>
 
