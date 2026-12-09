@@ -683,11 +683,13 @@ Configure Git provider detection for repository indexing and code analysis.
 
 Enable delegated authentication for SharePoint datasources using Authorization Code + PKCE flow.
 
-| Parameter                    | Type    | Default                                                    | Description                                                                                                                                 |
-| ---------------------------- | ------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SHAREPOINT_PKCE_ENABLED`    | boolean | `false`                                                    | Enable Authorization Code + PKCE flow for SharePoint OAuth. Requires `SHAREPOINT_OAUTH_CLIENT_ID` and a matching Azure AD app registration. |
-| `SHAREPOINT_OAUTH_CLIENT_ID` | string  | `""`                                                       | Azure AD application (client) ID used for SharePoint OAuth authorization.                                                                   |
-| `SHAREPOINT_OAUTH_SCOPES`    | string  | `"Sites.Read.All Files.Read.All offline_access User.Read"` | Space-separated OAuth scopes requested during authorization.                                                                                |
+| Parameter                           | Type    | Default                                                              | Description                                                                                                                                 |
+| ----------------------------------- | ------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SHAREPOINT_PKCE_ENABLED`           | boolean | `false`                                                              | Enable Authorization Code + PKCE flow for SharePoint OAuth. Requires `SHAREPOINT_OAUTH_CLIENT_ID` and a matching Azure AD app registration. |
+| `SHAREPOINT_OAUTH_CLIENT_ID`        | string  | `""`                                                                 | Azure AD application (client) ID used for SharePoint OAuth authorization.                                                                   |
+| `SHAREPOINT_OAUTH_TENANT_ID`        | string  | `"common"`                                                           | Directory (tenant) ID of the Azure AD app. `common` works only for multi-tenant app registrations.                                          |
+| `SHAREPOINT_OAUTH_SCOPES`           | string  | `"Sites.ReadWrite.All Files.ReadWrite.All offline_access User.Read"` | Space-separated OAuth scopes requested for data sources that are not read-only.                                                             |
+| `SHAREPOINT_OAUTH_READ_ONLY_SCOPES` | string  | `"Sites.Read.All Files.Read.All offline_access User.Read"`           | Space-separated OAuth scopes requested for data sources with **Read-only** enabled. No write permission is requested.                       |
 
 :::warning Redis Required
 SharePoint PKCE flow stores OAuth state and tokens in Redis during the authorization handshake. A running Redis instance must be configured (see [Redis Configuration](#redis-configuration)) before enabling `SHAREPOINT_PKCE_ENABLED`.
