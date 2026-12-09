@@ -20,14 +20,15 @@ Code, or you can run them directly in the terminal.
 | `--json`            | Bare switch on read commands such as `list`, `get`, `users me` and `users data`: output as JSON instead of a formatted table |
 | `--data '<json>'`   | Pass creation/update payload inline                                                                                          |
 | `--json <file>`     | Pass creation/update payload from a file (an input file, not an output mode)                                                 |
-| `--format json`     | Output mode of workflows `validate`, `create` and `update` only: JSON results on stdout                                      |
+| `--format json`     | Output mode of workflows commands only: JSON on stdout. Equivalent to bare `--json` on `list` and `get`                      |
 | `--search <text>`   | Filter results by name                                                                                                       |
 | `--projects <name>` | Filter results by project                                                                                                    |
 | `--page <n>`        | Page number (0-indexed)                                                                                                      |
 | `--per-page <n>`    | Results per page                                                                                                             |
 
-On workflows `validate`, `create` and `update`, `--json <file>` stays an input file. JSON output
-is requested with `--format json`.
+On workflows `list` and `get`, `--format json` and bare `--json` are equivalent output options. On
+workflows `validate`, `create` and `update`, `--json <file>` stays an input file with the
+metadata, and JSON output is requested with `--format json`.
 
 :::tip
 All asset IDs are UUIDs, e.g. `bc1a4b75-955c-48a5-b26d-bf702c1fee5d`. After creating an
@@ -122,8 +123,8 @@ codemie sdk assistants update <assistant-id> --data '{"categories":["<category-i
 ## Workflows
 
 ```bash
-codemie sdk workflows list [--search <text>] [--projects <name>] [--page <n>] [--per-page <n>] [--json]
-codemie sdk workflows get <id> [--json]
+codemie sdk workflows list [--search <text>] [--projects <name>] [--page <n>] [--per-page <n>] [--json | --format json]
+codemie sdk workflows get <id> [--json | --format json]
 codemie sdk workflows create (--data '<json>' | --json <file>) --config path/to/config.yaml [--format json]
 codemie sdk workflows update <id> (--data '<json>' | --json <file>) [--config path/to/config.yaml] [--format json]
 codemie sdk workflows validate --config path/to/config.yaml [--project <name>] [--data '<json>' | --json <file>] [--format json]
@@ -131,6 +132,10 @@ codemie sdk workflows delete <id>
 ```
 
 `--config` reads a YAML file from the given path. Inline YAML is not accepted.
+
+`list` and `get` print JSON with either `--format json` or bare `--json`; the output is identical.
+On `validate`, `create` and `update`, `--json <file>` is the metadata input, and `--format json`
+is the only JSON output option.
 
 **Required fields on create:** `name`, `project`, plus `--config` with the path to a YAML graph
 definition. `mode` is always sent as `Sequential`, and `shared` defaults to `false`.
@@ -257,21 +262,24 @@ or the platform too old.
 
 Only the exit codes 0 and 1 exist.
 
-| Outcome                                                                               | Exit code | Output                                                                                   |
-| ------------------------------------------------------------------------------------- | --------- | ---------------------------------------------------------------------------------------- |
-| Success, including a result with warnings only                                        | 0         | stdout: the success line and report lines, or JSON with `--format json`                  |
-| Rejection with HTTP 400: a contract validation error or any other validation error    | 1         | Structured report on stderr in text mode, on stdout with `--format json`                 |
-| No valid sign-in session or client setup failure, with `--format json`                | 1         | stdout: `{"status":"error","error":"<message>"}`. The message is also printed on stderr. |
-| Any other failure: API authentication or permissions, 404, 5xx, network, local errors | 1         | Message on stderr, stdout empty                                                          |
-| A `--format` value other than `json`                                                  | 1         | Message on stderr. The check runs before any network call.                               |
+| Outcome                                                                               | Exit code | Output                                                                   |
+| ------------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------ |
+| Success, including a result with warnings only                                        | 0         | stdout: the success line and report lines, or JSON with `--format json`  |
+| Rejection with HTTP 400: a contract validation error or any other validation error    | 1         | Structured report on stderr in text mode, on stdout with `--format json` |
+| Missing or expired sign-in session, with `--format json`                              | 1         | Sign-in diagnostic on stderr, stdout empty. No prompt is shown.          |
+| Any other failure: API authentication or permissions, 404, 5xx, network, local errors | 1         | Message on stderr, stdout empty                                          |
+| A `--format` value other than `json`                                                  | 1         | Message on stderr. The check runs before any network call.               |
 
 In text mode, a successful `create` or `update` prints the success message on the first line of
 stdout. Any warnings or coverage returned by the platform follow on subsequent lines, including
 for workflows without contract keys.
 
-Scripts that read the result in `--format json` mode check the exit code first. A success, a
-rejection and a missing sign-in all write JSON to stdout, and only the exit code tells a success
-apart.
+With `--format json`, `validate`, `create` and `update` never prompt for a sign-in, even in an
+interactive terminal. A missing or expired session exits with code 1 and a sign-in diagnostic on
+stderr, and stdout stays empty, so a script can run these commands unattended.
+
+Scripts that read the result in `--format json` mode check the exit code first. A success and a
+rejection both write JSON to stdout, and only the exit code tells a success apart.
 
 A rejection is any HTTP 400 answer, not only a contract validation error. A plain validation error
 such as an unknown project is rendered as a report with a single entry in `errors[]`.
