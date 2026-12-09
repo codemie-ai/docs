@@ -125,20 +125,21 @@ codemie sdk assistants update <assistant-id> --data '{"categories":["<category-i
 ```bash
 codemie sdk workflows list [--search <text>] [--projects <name>] [--page <n>] [--per-page <n>] [--json | --format json]
 codemie sdk workflows get <id> [--json | --format json]
-codemie sdk workflows create (--data '<json>' | --json <file>) --config path/to/config.yaml [--format json]
+codemie sdk workflows create (--data '<json>' | --json <file>) [--config path/to/config.yaml] [--format json]
 codemie sdk workflows update <id> (--data '<json>' | --json <file>) [--config path/to/config.yaml] [--format json]
 codemie sdk workflows validate --config path/to/config.yaml [--project <name>] [--data '<json>' | --json <file>] [--format json]
 codemie sdk workflows delete <id>
 ```
 
-`--config` reads a YAML file from the given path. Inline YAML is not accepted.
+Pass a YAML file path to `--config`.
 
 `list` and `get` print JSON with either `--format json` or bare `--json`; the output is identical.
 On `validate`, `create` and `update`, `--json <file>` is the metadata input, and `--format json`
 is the only JSON output option.
 
-**Required fields on create:** `name`, `project`, plus `--config` with the path to a YAML graph
-definition. `mode` is always sent as `Sequential`, and `shared` defaults to `false`.
+**Required fields on create:** `name`, `project`, and the workflow YAML. Supply the YAML in a
+file with `--config` or as a `yaml_config` string in the `--data` or `--json <file>` metadata.
+`mode` is always sent as `Sequential`, and `shared` defaults to `false`.
 
 **Required on validate:** `--config`, and a project given as `--project` or as `project` in the
 `--data` or `--json` metadata. `--project` overrides `project` from the metadata.
@@ -278,8 +279,8 @@ With `--format json`, `validate`, `create` and `update` never prompt for a sign-
 interactive terminal. A missing or expired session exits with code 1 and a sign-in diagnostic on
 stderr, and stdout stays empty, so a script can run these commands unattended.
 
-Scripts that read the result in `--format json` mode check the exit code first. A success and a
-rejection both write JSON to stdout, and only the exit code tells a success apart.
+In `--format json` mode, check the exit code before parsing stdout. A successful response contains
+a `message` field. A validation rejection contains an `errors` array.
 
 A rejection is any HTTP 400 answer, not only a contract validation error. A plain validation error
 such as an unknown project is rendered as a report with a single entry in `errors[]`.
