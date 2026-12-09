@@ -1526,10 +1526,10 @@ model_list:
 - model_name: gpt-audio-1.5
   litellm_params:
     model: azure/gpt-audio-1.5-2026-02-23
-    api_base: https://api-base-polandcentral-0.openai.azure.com/
+    api_base: https://api-base-swedencentral.services.ai.azure.com
     litellm_credential_name: default_azure_openai_credential
   model_info:
-    id: gpt-audio-1.5-polandcentral-0
+    id: gpt-audio-1.5-swedencentral
     base_model: azure/gpt-audio-1.5-2026-02-23
     label: "GPT Audio 1.5"
     mode: chat
