@@ -107,7 +107,7 @@ The steps below apply the UI package. For the Keycloak login page and emails, se
    ./helm-charts.sh --cloud <cloud> --version <version> --mode update --brand
    ```
 
-   Pass `--brand` on every run that must keep the brand. A run without it makes the ConfigMaps empty and restores the default brand. When the folder holds brand files and `--brand` is missing, the script prints a warning. When `--brand` is set and the folder holds no brand file, the script stops. The API values mount the ConfigMap `codemie-brand-email`, which the UI deployment creates, so the UI goes before the API.
+   Pass `--brand` on every run that must keep the brand. A run without it makes the ConfigMaps empty and restores the default brand. Before it deploys anything, the script checks the brand ConfigMaps in the cluster. When they hold a brand and `--brand` is missing, it prints a warning, and in a terminal it asks for confirmation (the default answer stops the script). Without a terminal the run continues with the warning. It also prints a warning when the folder holds brand files and `--brand` is missing. When `--brand` is set and the folder holds no brand file, the script stops. The API values mount the ConfigMap `codemie-brand-email`, which the UI deployment creates, so the UI goes before the API.
 
 6. **Verify in the browser.** Reload the platform in a private browser window and confirm the product name in the tab, the logos on the light and dark themes, the favicon, and the help links.
 

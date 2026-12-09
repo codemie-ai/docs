@@ -539,9 +539,10 @@ need_charts() {
   done
 }
 
-@test "contract: helm-charts.sh has the option --brand and the four brand ConfigMap names" {
+@test "contract: helm-charts.sh has the option --brand, the live-brand check and the four brand ConfigMap names" {
   need_charts
   grep -qF -- '--brand)' "$CHARTS/helm-charts.sh"
+  grep -qF 'check_live_brand()' "$CHARTS/helm-charts.sh"
   for n in codemie-brand-css codemie-brand-config codemie-brand-assets codemie-brand-email; do
     grep -qF "\"$n\"" "$CHARTS/helm-charts.sh" || { echo "ConfigMap name not found in helm-charts.sh: $n"; return 1; }
   done
