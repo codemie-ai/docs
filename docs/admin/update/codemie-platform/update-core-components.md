@@ -126,6 +126,16 @@ import TabItem from '@theme/TabItem';
   </TabItem>
 </Tabs>
 
+:::warning White-label brand
+If your deployment uses a [white-label brand](/admin/configuration/white-label/), add the option `--brand` to this command. A run without `--brand` restores the default brand in the UI and in the API emails.
+
+```bash
+bash helm-charts.sh --cloud <cloud> --version x.y.z --mode update --brand
+```
+
+The script prints a warning when the folder `codemie-ui/assets` holds brand files and `--brand` is missing. A deployment without a brand does not use the option: with `--brand` and no brand file, the script stops.
+:::
+
 #### Update Sequence
 
 The automated script updates components in the following order to ensure compatibility:
