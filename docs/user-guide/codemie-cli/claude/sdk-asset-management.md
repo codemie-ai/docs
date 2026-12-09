@@ -152,14 +152,23 @@ codemie sdk workflows create \
 
 The workflow YAML passed with `--config` can declare input and output contracts. The same keys
 apply to `create`, `update` and `validate`. The CLI sends the YAML to the platform as it is and
-does not check the keys itself. The platform validates them and returns the result. `update`
-without `--config` leaves the stored YAML unchanged.
+does not check the keys itself. The platform validates them and returns the result.
+
+**YAML precedence.** The YAML that is sent to the platform is chosen in this order:
+
+1. The file passed with `--config`, when it is not empty.
+2. A `yaml_config` field in the `--data` or `--json` metadata.
+3. On `update` only, the YAML stored with the workflow.
+
+`update` without `--config` leaves the stored YAML unchanged only when the metadata carries no
+`yaml_config`. A `yaml_config` in the metadata replaces the stored YAML. `validate` always sends the
+`--config` file, even when it is empty, and ignores a `yaml_config` in the metadata.
 
 | Key                       | Where                        | Values                                                | Meaning                                                                                                                                       |
 | ------------------------- | ---------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `save_validation`         | Workflow level, or per state | `warn` or `strict`. Default at workflow level: `warn` | Save-time contract validation mode. A state value overrides the workflow value for that state. Applies to `create`, `update` and `validate`.  |
 | `runtime_validation`      | Workflow level, or per state | `warn` or `strict`. Default at workflow level: `warn` | Runtime contract check mode. A state without the key inherits the workflow value. Takes effect only when platform runtime checks are enabled. |
-| `require_input_contracts` | Workflow level only          | Boolean. Default: `false`                             | When `true`, a reachable state without a declared or derived input contract blocks saving.                                                    |
+| `require_input_contracts` | Workflow level only          | Boolean. Default: `false`                             | When `true`, a reachable state without a declared or derived input contract blocks saving. Enforced only while contract linking is on.        |
 | `input_schema`            | State level                  | JSON text in a `\|` block scalar                      | Declared input contract of the state: a root object with `"type": "object"` and a `properties` object, plus an optional `required` list.      |
 | `output_schema`           | State level                  | JSON text in a `\|` block scalar                      | Declared output contract of the state. Downstream input contracts are verified against it.                                                    |
 
@@ -193,23 +202,39 @@ empty. The lines are:
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `WARNING [state <id>] <message>`                    | A finding that does not block saving.                                                      |
 | `UNVERIFIED [state <id>] <message>`                 | A requirement that could not be confirmed from its source. Informational.                  |
-| `<N> more warnings omitted`                         | At most 100 warnings are returned. The count of the rest is `warnings_truncated`.          |
+| `<N> more warnings omitted`                         | At most 100 contract warnings are returned. The count of the rest is `warnings_truncated`. |
 | `Coverage: <validated> of <total> states validated` | How many reachable states have contract coverage.                                          |
 | `Uncovered states: <id>, <id>`                      | Reachable states without coverage. Printed only when there are any.                        |
 | `ERROR [state <id>, path <p>, line <n>] <message>`  | A blocking finding. Printed on a rejection, on stderr. Details follow on an indented line. |
 
 **JSON output (`--format json`).** Stdout carries one JSON document:
 
-| Field                | Meaning                                                                                                                                                           |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `message`            | Success message of the platform, for example `Workflow configuration is valid`.                                                                                   |
-| `warnings[]`         | Findings. Each carries `message` and, where available, `id`, `outcome`, `state_id`, `path`, `details`, `config_line`, `config_path`, `config_section` and `kind`. |
-| `warnings_truncated` | Number of warnings left out of `warnings[]`. `0` when none.                                                                                                       |
-| `coverage`           | Object described below. Absent when the platform reports no coverage.                                                                                             |
+| Field                | Meaning                                                                                                                                                                                                                            |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `message`            | Success message of the platform, for example `Workflow configuration is valid`.                                                                                                                                                    |
+| `warnings[]`         | Findings. Contract warnings carry `message` and, where available, `id`, `outcome`, `state_id`, `path`, `details`, `config_line`, `config_path`, `config_section` and `kind`. Integration warnings have the shapes described below. |
+| `warnings_truncated` | Number of contract warnings left out of `warnings[]`. `0` when none.                                                                                                                                                               |
+| `coverage`           | Object described below. Absent when the platform reports no coverage.                                                                                                                                                              |
 
 `coverage` has `validated_states`, `total_states`, `uncovered_state_ids`, `analysed` and
 `cap_reached`. Full coverage means every reachable state has an input contract. It does not mean
 every requirement was proven to pass.
+
+**Integration warnings.** Besides contract warnings, `warnings[]` can hold advisory integration
+warnings. They never block saving and are added on top of the contract warnings. Two shapes exist:
+
+| `kind`                          | Fields                                                         | Text line                                                                                    |
+| ------------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `consumer_slot`                 | `assistant_ref`, `tool_name`, `credential_type`. No `message`. | `WARNING Assistant '<ref>': <tool> (<credential type>) will use each user's own integration` |
+| `tool_access_owner_integration` | `step_id`, `tool_name`, `integration_alias`, `message`         | `WARNING <message> (step <step id>)`                                                         |
+
+A `consumer_slot` warning is returned with or without contract linking. A
+`tool_access_owner_integration` warning is returned when contract linking is on, or when the stored
+workflow is global.
+
+The limit of 100 applies to contract warnings only. Integration warnings do not count toward it, so
+`warnings[]` can hold more than 100 entries, and `warnings_truncated` counts only the contract
+warnings that were cut.
 
 A rejected save or validation produces a report with exactly `errors[]`, `warnings[]`, `coverage`
 and `warnings_truncated`, and no `message`. `coverage` can be `null` in a rejection.
@@ -397,6 +422,10 @@ and append the new state to `states`:
 Coverage becomes 2 of 3, `uncovered_state_ids` is `["log-result"]`, and the command exits with
 code 1 because `require_input_contracts` is `true`. The report is printed to stdout with
 `--format json` and to stderr in text mode.
+
+The rejection requires `WORKFLOW_CONTRACT_LINKING_ENABLED` on the platform. With the setting off,
+which is the default, no contract analysis runs, `require_input_contracts` is not enforced, and the
+same file is accepted without coverage.
 
 ## Datasources
 
