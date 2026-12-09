@@ -15,16 +15,16 @@ Code, or you can run them directly in the terminal.
 
 ## Common Flags
 
-| Flag                | Description                                                                             |
-| ------------------- | --------------------------------------------------------------------------------------- |
-| `--json`            | Bare switch on `list` and `get`: output as JSON instead of a formatted table            |
-| `--data '<json>'`   | Pass creation/update payload inline                                                     |
-| `--json <file>`     | Pass creation/update payload from a file (an input file, not an output mode)            |
-| `--format json`     | Output mode of workflows `validate`, `create` and `update` only: JSON results on stdout |
-| `--search <text>`   | Filter results by name                                                                  |
-| `--projects <name>` | Filter results by project                                                               |
-| `--page <n>`        | Page number (0-indexed)                                                                 |
-| `--per-page <n>`    | Results per page                                                                        |
+| Flag                | Description                                                                                                                  |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `--json`            | Bare switch on read commands such as `list`, `get`, `users me` and `users data`: output as JSON instead of a formatted table |
+| `--data '<json>'`   | Pass creation/update payload inline                                                                                          |
+| `--json <file>`     | Pass creation/update payload from a file (an input file, not an output mode)                                                 |
+| `--format json`     | Output mode of workflows `validate`, `create` and `update` only: JSON results on stdout                                      |
+| `--search <text>`   | Filter results by name                                                                                                       |
+| `--projects <name>` | Filter results by project                                                                                                    |
+| `--page <n>`        | Page number (0-indexed)                                                                                                      |
+| `--per-page <n>`    | Results per page                                                                                                             |
 
 On workflows `validate`, `create` and `update`, `--json <file>` stays an input file. JSON output
 is requested with `--format json`.
@@ -200,7 +200,7 @@ empty. The lines are:
 
 | Line                                                | Meaning                                                                                    |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `WARNING [state <id>] <message>`                    | A finding that does not block saving.                                                      |
+| `WARNING [state <id>] <message>`                    | A finding that does not block saving. Details follow on an indented line.                  |
 | `UNVERIFIED [state <id>] <message>`                 | A requirement that could not be confirmed from its source. Informational.                  |
 | `<N> more warnings omitted`                         | At most 100 contract warnings are returned. The count of the rest is `warnings_truncated`. |
 | `Coverage: <validated> of <total> states validated` | How many reachable states have contract coverage.                                          |
@@ -341,10 +341,11 @@ states:
       state_id: end
 ```
 
-Run the dry run with JSON output. `<project>` is the name of a project that the user belongs to:
+Run the dry run with JSON output. `my-project` is an example name and is replaced with the name of
+a project that the user belongs to:
 
 ```bash
-codemie sdk workflows validate --config workflow.yaml --project <project> --format json
+codemie sdk workflows validate --config workflow.yaml --project "my-project" --format json
 ```
 
 The result, with the exit code 0:
@@ -380,15 +381,17 @@ Without `--format json`, the same result is printed as text:
 ```text
 ✓ No errors found; 1 warning(s).
 WARNING [state analyze-ticket] 'ticket_text' needed by state 'analyze-ticket' is optional or nullable at its source. Produced by 'initial_input'.
+  producers: initial_input; sources checked: initial_input
 Coverage: 2 of 2 states validated
 ```
 
 The workflow is accepted under `save_validation: warn`. The one warning stays on purpose: the
 `{{ticket_text}}` placeholder in the `task` of `analyze-ticket` (`config_path` is `task`) makes
 `ticket_text` a requirement of that state, and its source, the workflow input `initial_input`,
-declares the field as optional. The `input_schema` alone does not raise the warning, because a
-declared property that is not required adds no requirement. Adding `"required": ["ticket_text"]` to
-that schema makes the field required, and the validation then returns no warnings.
+declares the field as optional. The `input_schema` property `ticket_text` is recorded as a declared
+requirement too, but it is not listed in `required`, so that requirement is satisfied and raises no
+warning. Adding `"required": ["ticket_text"]` to that schema makes the field required, and the
+validation then returns no warnings.
 
 `severity` and `summary` of `write-reply` produce no findings, because the `output_schema` of
 `analyze-ticket` supplies them with types and required flags. Coverage is 2 of 2 because both
