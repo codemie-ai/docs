@@ -736,6 +736,19 @@ const sidebars: SidebarsConfig = {
                 'admin/configuration/codemie/project-budget-management',
                 'admin/configuration/codemie/provisioning-clients',
                 'admin/configuration/codemie/servicenow-budget-integration',
+                {
+                  type: 'category',
+                  label: 'White-Label Theming',
+                  link: {
+                    type: 'doc',
+                    id: 'admin/configuration/codemie/white-label/white-label-overview',
+                  },
+                  collapsed: true,
+                  items: [
+                    'admin/configuration/codemie/white-label/package-reference',
+                    'admin/configuration/codemie/white-label/keycloak-package-reference',
+                  ],
+                },
               ],
             },
             {

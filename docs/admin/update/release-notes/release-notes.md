@@ -64,6 +64,25 @@ Gateway API support is available for AWS deployments. Envoy Gateway is an option
 
 See [Code Executor Configuration](../../configuration/codemie/code-executor-configuration.md#sandbox-mode) for details.
 
+<h4>White-Label Theming</h4>
+
+**New feature** — a deployment can present AI/Run CodeMie under a customer brand: product name, colors, logos, favicons, help links, platform emails, and the Keycloak login page and emails. The brand is described in theme packages and deployed with `helm-charts.sh --brand`, without a fork or an image build. For details, see [White-Label Theming](../../configuration/codemie/white-label/index.md).
+
+Since 2.73.0, the `codemie-ui` chart mounts three brand ConfigMaps itself: `codemie-brand-css`, `codemie-brand-config` and `codemie-brand-assets`. The assets ConfigMap is mounted at `/usr/share/nginx/html/brand`, and the `brand-init` init container reads the CSS and config ConfigMaps. The API values mount the ConfigMap `codemie-brand-email`.
+
+:::warning Installations with existing UI customizations
+A custom volume that is mounted at `/usr/share/nginx/html/brand`, for example in a fork of the chart that serves custom logos, conflicts with the chart mount. A pod accepts only one volume at a given path. Use one of these options:
+
+1. **Keep the customization on its own path.** Change the `mountPath` of the custom volume to another folder under the web root, for example `/usr/share/nginx/html/custom-brand`, and change the logo references from `/brand/<file>` to `/custom-brand/<file>`. The two flows then run side by side, and the chart stays unchanged.
+2. **Move to white-label theming.** Put the logos and favicons in the theme package and deploy with `helm-charts.sh --brand`. Then remove the custom mount. The package covers the two logos, the two favicons and the web app manifest. Logos that are built into the UI source or the image are not affected.
+
+Logos and other assets that are compiled into a custom UI image keep working without any change.
+:::
+
+:::warning Pass `--brand` on every run
+The brand is applied only when `--brand` is passed to `helm-charts.sh`. A run without it restores the default brand.
+:::
+
 <h3>Hotfixes</h3>
 
 - **2.75.1** · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.75.1) – December 10, 2026

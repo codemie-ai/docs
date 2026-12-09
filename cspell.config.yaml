@@ -387,6 +387,15 @@ words:
   - ONCPU
   - LOOKBACK
   - vbscript
+  # White-label theming words
+  - Fira
+  - rrggbb
+  - kc.sh
+  - keycloak-themes
+  - childTheme
+  - binaryData
+  - mktemp
+  - unzip
 
 # Ignore RegExp patterns (for things like URLs, version numbers, etc.)
 ignoreRegExpList:
