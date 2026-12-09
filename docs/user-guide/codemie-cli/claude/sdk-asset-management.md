@@ -126,7 +126,7 @@ codemie sdk workflows list [--search <text>] [--projects <name>] [--page <n>] [-
 codemie sdk workflows get <id> [--json]
 codemie sdk workflows create (--data '<json>' | --json <file>) --config path/to/config.yaml [--format json]
 codemie sdk workflows update <id> (--data '<json>' | --json <file>) [--config path/to/config.yaml] [--format json]
-codemie sdk workflows validate --config path/to/config.yaml [--project <name>] [--data '<json>'] [--json <file>] [--format json]
+codemie sdk workflows validate --config path/to/config.yaml [--project <name>] [--data '<json>' | --json <file>] [--format json]
 codemie sdk workflows delete <id>
 ```
 
@@ -181,12 +181,13 @@ codemie sdk workflows validate --config path/to/workflow.yaml --project Engineer
 - `--project` or a `project` in the `--data` or `--json` metadata is required. `name` and
   `description` are optional.
 
-**Text output.** The first line is `Workflow config is valid.` or
-`No errors found; N warning(s).` When the platform returns no coverage, the line ends with
+**Text output.** The first line is `✓ Workflow config is valid.` or
+`✓ No errors found; N warning(s).` When the platform returns no coverage, the line ends with
 `, but workflow contracts were not checked (the platform reported no coverage).` instead of a full
 stop. When `coverage.analysed` is `false`, it ends with
-`, but workflow contracts were not checked (the contract analysis did not complete).` Lines that
-follow, on stdout:
+`, but workflow contracts were not checked (the contract analysis did not complete).` On success,
+the lines that follow go to stdout. On a rejection, the whole report goes to stderr and stdout is
+empty. The lines are:
 
 | Line                                                | Meaning                                                                                    |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -199,12 +200,12 @@ follow, on stdout:
 
 **JSON output (`--format json`).** Stdout carries one JSON document:
 
-| Field                | Meaning                                                                                     |
-| -------------------- | ------------------------------------------------------------------------------------------- |
-| `message`            | Success message of the platform, for example `Workflow configuration is valid`.             |
-| `warnings[]`         | Findings. Each carries `message` and, where available, `outcome`, `state_id` and `details`. |
-| `warnings_truncated` | Number of warnings left out of `warnings[]`. `0` when none.                                 |
-| `coverage`           | Object described below. Absent when the platform reports no coverage.                       |
+| Field                | Meaning                                                                                                                                                           |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `message`            | Success message of the platform, for example `Workflow configuration is valid`.                                                                                   |
+| `warnings[]`         | Findings. Each carries `message` and, where available, `id`, `outcome`, `state_id`, `path`, `details`, `config_line`, `config_path`, `config_section` and `kind`. |
+| `warnings_truncated` | Number of warnings left out of `warnings[]`. `0` when none.                                                                                                       |
+| `coverage`           | Object described below. Absent when the platform reports no coverage.                                                                                             |
 
 `coverage` has `validated_states`, `total_states`, `uncovered_state_ids`, `analysed` and
 `cap_reached`. Full coverage means every reachable state has an input contract. It does not mean
@@ -231,19 +232,24 @@ or the platform too old.
 
 Only the exit codes 0 and 1 exist.
 
-| Outcome                                                                         | Exit code | Output                                                                   |
-| ------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------ |
-| Success, including a result with warnings only                                  | 0         | stdout: the success line and report lines, or JSON with `--format json`  |
-| Rejection by contract validation (HTTP 400)                                     | 1         | Structured report on stderr in text mode, on stdout with `--format json` |
-| Any other failure: authentication, permissions, 404, 5xx, network, local errors | 1         | Message on stderr, stdout empty                                          |
-| A `--format` value other than `json`                                            | 1         | Message on stderr. The check runs before any network call.               |
+| Outcome                                                                               | Exit code | Output                                                                                   |
+| ------------------------------------------------------------------------------------- | --------- | ---------------------------------------------------------------------------------------- |
+| Success, including a result with warnings only                                        | 0         | stdout: the success line and report lines, or JSON with `--format json`                  |
+| Rejection with HTTP 400: a contract validation error or any other validation error    | 1         | Structured report on stderr in text mode, on stdout with `--format json`                 |
+| No valid sign-in session or client setup failure, with `--format json`                | 1         | stdout: `{"status":"error","error":"<message>"}`. The message is also printed on stderr. |
+| Any other failure: API authentication or permissions, 404, 5xx, network, local errors | 1         | Message on stderr, stdout empty                                                          |
+| A `--format` value other than `json`                                                  | 1         | Message on stderr. The check runs before any network call.                               |
 
 In text mode, a successful `create` or `update` prints the success message on the first line of
 stdout. Any warnings or coverage returned by the platform follow on subsequent lines, including
 for workflows without contract keys.
 
-Scripts that read the result in `--format json` mode check the exit code first. A rejection and a
-success both write JSON to stdout, and only the exit code tells them apart.
+Scripts that read the result in `--format json` mode check the exit code first. A success, a
+rejection and a missing sign-in all write JSON to stdout, and only the exit code tells a success
+apart.
+
+A rejection is any HTTP 400 answer, not only a contract validation error. A plain validation error
+such as an unknown project is rendered as a report with a single entry in `errors[]`.
 
 ### End-to-end example
 
@@ -325,7 +331,12 @@ The result, with the exit code 0:
     {
       "outcome": "WARNING",
       "state_id": "analyze-ticket",
-      "message": "'ticket_text' needed by state 'analyze-ticket' is optional or nullable at its source."
+      "path": "ticket_text",
+      "message": "'ticket_text' needed by state 'analyze-ticket' is optional or nullable at its source. Produced by 'initial_input'.",
+      "details": "producers: initial_input; sources checked: initial_input",
+      "config_path": "task",
+      "config_section": "states",
+      "kind": "contract_validation"
     }
   ],
   "warnings_truncated": 0,
@@ -342,22 +353,26 @@ The result, with the exit code 0:
 Without `--format json`, the same result is printed as text:
 
 ```text
-No errors found; 1 warning(s).
-WARNING [state analyze-ticket] 'ticket_text' needed by state 'analyze-ticket' is optional or nullable at its source.
+✓ No errors found; 1 warning(s).
+WARNING [state analyze-ticket] 'ticket_text' needed by state 'analyze-ticket' is optional or nullable at its source. Produced by 'initial_input'.
 Coverage: 2 of 2 states validated
 ```
 
 The workflow is accepted under `save_validation: warn`. The one warning stays on purpose: the
-`input_schema` of `analyze-ticket` does not mark `ticket_text` as required, so the field is
-optional at its source, the workflow input. Adding `"required": ["ticket_text"]` to that schema
-removes the warning. `severity` and `summary` of `write-reply` produce no findings, because the
-`output_schema` of `analyze-ticket` supplies them with types and required flags. Coverage is
-2 of 2 because both reachable states have an input contract. Coverage does not prove that every
-requirement passes, which is why one warning appears next to full coverage.
+`{{ticket_text}}` placeholder in the `task` of `analyze-ticket` (`config_path` is `task`) makes
+`ticket_text` a requirement of that state, and its source, the workflow input `initial_input`,
+declares the field as optional. The `input_schema` alone does not raise the warning, because a
+declared property that is not required adds no requirement. Adding `"required": ["ticket_text"]` to
+that schema makes the field required, and the validation then returns no warnings.
+
+`severity` and `summary` of `write-reply` produce no findings, because the `output_schema` of
+`analyze-ticket` supplies them with types and required flags. Coverage is 2 of 2 because both
+reachable states have an input contract. Coverage does not prove that every requirement passes,
+which is why one warning appears next to full coverage.
 
 :::note
-The sample output is derived from the documented behavior of the CLI and the platform, not from a
-live run. It requires `WORKFLOW_CONTRACT_LINKING_ENABLED` on the platform. With the setting off,
+The warning object in the JSON sample is abridged: `id` and `config_line` are omitted. The sample
+requires `WORKFLOW_CONTRACT_LINKING_ENABLED` on the platform. With the setting off,
 `coverage` is absent and the warning is not returned.
 :::
 
