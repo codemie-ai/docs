@@ -408,6 +408,7 @@ Configuration examples for these models can be found in the provider-specific se
 | [`gpt-6.1-sol`](#gpt-61-sol)                                | GPT-6.1 Sol            |
 | [`gpt-6.1-terra-2026-10-26`](#gpt-61-terra)                 | GPT-6.1 Terra          |
 | [`gpt-6.2-sol`](#gpt-62-sol)                                | GPT-6.2 Sol            |
+| [`gpt-audio-1.5`](#gpt-audio-15)                            | GPT Audio 1.5          |
 | [`codemie-text-embedding-ada-002`](#text-embedding-ada-002) | Text Embedding Ada-002 |
 | [`codemie-text-embedding-3-small`](#text-embedding-3-small) | Text Embedding 3 Small |
 | [`codemie-text-embedding-3-large`](#text-embedding-3-large) | Text Embedding 3 Large |
@@ -1510,6 +1511,28 @@ model_list:
     base_model: azure/gpt-6.2-sol
     label: "GPT-6.2 Sol"
     mode: responses
+```
+
+</details>
+
+### GPT Audio series
+
+#### GPT Audio 1.5
+
+<details>
+<summary><strong>GPT Audio 1.5</strong></summary>
+
+```yaml
+- model_name: gpt-audio-1.5
+  litellm_params:
+    model: azure/gpt-audio-1.5-2026-02-23
+    api_base: https://api-base-swedencentral.services.ai.azure.com
+    litellm_credential_name: default_azure_openai_credential
+  model_info:
+    id: gpt-audio-1.5-swedencentral
+    base_model: azure/gpt-audio-1.5
+    label: "GPT Audio 1.5"
+    mode: chat
 ```
 
 </details>
