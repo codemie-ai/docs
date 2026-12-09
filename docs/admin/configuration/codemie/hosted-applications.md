@@ -38,7 +38,7 @@ While the feature is off, the Applications page shows only Platform apps and no 
 | Area            | Requirement                                                                                                                                                                  |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Content domain  | A separate registrable domain, for example `apps-content.example.net` when CodeMie runs on `example.com`. Never a subdomain of CodeMie or the identity provider.             |
-| DNS and TLS     | Wildcard DNS `*.<content domain>` to the ingress and a wildcard certificate.                                                                                                 |
+| DNS and TLS     | Wildcard DNS `*.<content domain>` to the ingress controller or the Gateway, and a wildcard certificate.                                                                      |
 | Identity        | `ENABLE_USER_MANAGEMENT=true`. Any installed `IDP_PROVIDER` works.                                                                                                           |
 | Storage         | A dedicated private bucket, with `FILES_STORAGE_TYPE` set to `aws` (S3) or `gcp` (GCS). Azure is not supported yet.                                                          |
 | Validator nodes | Linux amd64 nodes with Landlock ABI 3 or later (normally Linux 6.2 or later). On GKE, a dedicated Ubuntu node pool (not Autopilot). See [Validator nodes](#validator-nodes). |
@@ -88,14 +88,15 @@ features:
         host: "*.<content domain>"
 ```
 
-| Value                                                                               | Description                                                                                                   |
-| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `enabled`                                                                           | Renders the validator, ClamAV, and content Ingress. Default `false`.                                          |
-| `validator.image.repository`                                                        | Validator image. The tag defaults to the API image tag.                                                       |
-| `ingress.host`                                                                      | Required. Wildcard host of the content Ingress, for example `*.apps-content.example.net`.                     |
-| `ingress.enabled`, `ingress.ingressClassName`, `ingress.tls`, `ingress.annotations` | Optional. Content Ingress is enabled by default with class `nginx`. Put the wildcard certificate under `tls`. |
-| `namespace.name`, `namespace.create`                                                | Namespace of the validator and ClamAV (default `codemie-hosted-apps`), and whether the chart creates it.      |
-| `clamdConfig.existingConfigMap`                                                     | Optional. A custom ConfigMap (key `clamd.conf`) instead of the one the chart creates.                         |
+| Value                                                                               | Description                                                                                                                 |
+| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`                                                                           | Renders the validator, ClamAV, and the content Ingress or HTTPRoute. Default `false`.                                       |
+| `validator.image.repository`                                                        | Validator image. The tag defaults to the API image tag.                                                                     |
+| `ingress.host`                                                                      | Required while `ingress.enabled` is `true`. Wildcard host of the content Ingress, for example `*.apps-content.example.net`. |
+| `ingress.enabled`, `ingress.ingressClassName`, `ingress.tls`, `ingress.annotations` | Optional. Content Ingress is enabled by default with class `nginx`. Put the wildcard certificate under `tls`.               |
+| `httpRoute.enabled`, `httpRoute.hostname`                                           | Optional. Gateway API alternative to the content Ingress. Disabled by default. See [Gateway API](#gateway-api).             |
+| `namespace.name`, `namespace.create`                                                | Namespace of the validator and ClamAV (default `codemie-hosted-apps`), and whether the chart creates it.                    |
+| `clamdConfig.existingConfigMap`                                                     | Optional. A custom ConfigMap (key `clamd.conf`) instead of the one the chart creates.                                       |
 
 The validator Service is `codemie-hosted-apps-validator` and runs in the `namespace.name` namespace, which is separate from the API by default. Set `HOSTED_APPS_VALIDATOR_URL` to the full service name, `http://codemie-hosted-apps-validator.<namespace>.svc:8091`.
 
@@ -207,8 +208,118 @@ At start, the validator logs `Preview capture on (chromium=<version>)`, or `Prev
 
 ## Ingress
 
+The content hosts and the management host can be exposed with an Ingress controller or, on clusters with [Envoy Gateway](../../deployment/platform-deployment/manual/kubernetes/k8s-components.mdx#envoy-gateway-installation-optional), with Gateway API. The Ingress settings below apply to Ingress. The equivalent settings for Gateway API are in [Gateway API](#gateway-api).
+
 - **Content hosts.** The chart creates the content Ingress `codemie-hosted-apps-content` when `features.tools.hosted-apps.enabled` and `ingress.enabled` are true. It must route `*.<content domain>`, and only that, to the CodeMie API Service. Keep `Host` unchanged. Do not add authentication, rewrites, caching, or a CDN in front of it, and do not log request bodies, cookies, or `Authorization` headers. Allow responses of at least 130 seconds; request bodies of 64 KiB are enough. The ingress can send `X-Forwarded-Host` only as an exact copy of `Host`. A request with another `X-Forwarded-Host`, or with `Forwarded` or `X-Original-Host`, is refused with `400`.
 - **Management host.** Uploads carry up to 100 MiB: set the request body limit to at least `110m` and read and send timeouts to at least `900` seconds. The default chart sets `proxy-read-timeout: "600"`, so raise it and add `proxy-send-timeout`.
+
+## Gateway API
+
+On clusters that use Envoy Gateway, the chart can expose the content hosts with a Gateway API `HTTPRoute` instead of the content Ingress. The route is configured in the `features.tools.hosted-apps.httpRoute` block of the chart values. It is disabled by default and is independent of the `gatewayAPI.enabled` switch, which controls the routes of the API itself.
+
+:::note AWS only
+Envoy Gateway and Gateway API are currently supported for AWS deployments only. On other cloud providers, expose the content hosts with the content Ingress.
+:::
+
+### Prerequisites
+
+- The Gateway API and Envoy Gateway CRDs are installed (`HTTPRoute`, `ReferenceGrant`, `HTTPRouteFilter`, `BackendTrafficPolicy`). The chart does not check for them, and rendering the route fails without them.
+- A `Gateway` exists and allows routes from the namespace of the CodeMie release. The wildcard certificate for `*.<content domain>` is configured where TLS is terminated, for example on the load balancer.
+- Wildcard DNS `*.<content domain>` points to the same entry point as the Gateway.
+
+### Enable the route
+
+The route and the content Ingress are independent resources, and both can exist at the same time, for example while the traffic is moved from the Ingress controller to the Gateway. Enable the route in the CodeMie chart values:
+
+```yaml
+features:
+  tools:
+    hosted-apps:
+      enabled: true
+      httpRoute:
+        enabled: true
+        hostname: '*.<content domain>'
+```
+
+The chart creates the `HTTPRoute` `codemie-hosted-apps-content` in the release namespace. The route matches the path prefix `/` for the `hostname` and forwards the traffic to the CodeMie API Service, the same backend as the content Ingress. The Ingress keeps serving the content hosts, and the route receives no traffic until the wildcard DNS record `*.<content domain>` or the load balancer is switched to the Gateway. Only that record decides which of them handles the requests, so the switch can be reverted by pointing it back.
+
+When the traffic is served by the Gateway and the Ingress is no longer needed, disable the Ingress:
+
+```yaml
+features:
+  tools:
+    hosted-apps:
+      ingress:
+        enabled: false
+      httpRoute:
+        enabled: true
+        hostname: '*.<content domain>'
+```
+
+The route can also be used without the Ingress from the start. Set `ingress.enabled` to `false`, and `ingress.host` is not required.
+
+| Value                                                | Default              | Description                                                                                                                                                                   |
+| ---------------------------------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `httpRoute.enabled`                                  | `false`              | Creates the content `HTTPRoute`. Rendered only when `features.tools.hosted-apps.enabled` is also `true`.                                                                      |
+| `httpRoute.hostname`                                 | `""`                 | Required. Wildcard hostname of the content domain, for example `*.apps-content.example.net`.                                                                                  |
+| `httpRoute.gateway.name`, `namespace`, `sectionName` | `gatewayAPI.gateway` | `Gateway` and listener that the route is attached to. Each empty field falls back to `gatewayAPI.gateway` (`codemie`, `envoy-gateway-system`, `https`).                       |
+| `httpRoute.timeouts.request`, `backendRequest`       | `140s`, `135s`       | Route timeouts. Content responses can take up to 130 seconds, so keep both values above it.                                                                                   |
+| `httpRoute.trafficPolicy.requestSize`                | `""`                 | Request body limit in MiB. When set, the chart also creates a `BackendTrafficPolicy`. Empty keeps the Gateway default. Request bodies of 64 KiB are enough for content hosts. |
+| `httpRoute.securityPolicy.name`, `namespace`         | `""`                 | `SecurityPolicy` applied to the route. Keep empty. See the warning below.                                                                                                     |
+| `httpRoute.extensionPolicy.name`, `namespace`        | `""`                 | `EnvoyExtensionPolicy` applied to the route.                                                                                                                                  |
+| `httpRoute.labels`, `httpRoute.annotations`          | `{}`                 | Additional labels and annotations of the route.                                                                                                                               |
+| `httpRoute.rewriteRules`                             | `[]`                 | Regular expression path rewrites through `HTTPRouteFilter`. Keep empty, because content hosts must be served without rewrites.                                                |
+
+When `securityPolicy.namespace` or `extensionPolicy.namespace` differs from the release namespace, the chart creates a `ReferenceGrant` that allows the policy to target the route.
+
+:::warning Do not protect the content route with authentication
+Content hosts must not sit behind an authentication proxy, because viewers open them inside a sandbox without CodeMie cookies or tokens. Policies such as `codemie-oidc` select routes by label (`gateway.envoyproxy.io/security-policy`) and do not affect the content route unless `httpRoute.securityPolicy.name` is set. Leave it empty.
+:::
+
+### Content host requirements
+
+The requirements from [Ingress](#ingress) apply to the route as well:
+
+- The route serves `*.<content domain>` only, keeps the `Host` header unchanged, and adds no authentication, rewrites, caching, or CDN.
+- Request bodies, cookies, and `Authorization` headers are not logged.
+- The Gateway can send `X-Forwarded-Host` only as an exact copy of `Host`. A request with another `X-Forwarded-Host`, or with `Forwarded` or `X-Original-Host`, is refused with `400`. If viewers get `400` on content hosts after the switch to the route, check the headers that the Gateway and the load balancer in front of it add.
+
+### Management host
+
+Uploads reach the API through the main API route, `gatewayAPI.routes.main`, not through the content route. Its default request body limit is 900 MiB (`trafficPolicy.requestSize`), which covers uploads of up to 100 MiB. Its default timeouts of `605s` (`request`) and `600s` (`backendRequest`) are lower than the 900 seconds that a large upload can take. Raise the timeouts of the rule in the API chart values:
+
+```yaml
+gatewayAPI:
+  routes:
+    main:
+      rules:
+        - matches:
+            - path:
+                type: PathPrefix
+                value: '/code-assistant-api/'
+          filters:
+            - type: URLRewrite
+              urlRewrite:
+                path:
+                  type: ReplacePrefixMatch
+                  replacePrefixMatch: '/'
+          timeouts:
+            request: 910s
+            backendRequest: 905s
+```
+
+Helm replaces lists, so the whole rule is repeated. Copy it from the values file in use and change only the timeouts.
+
+### Verify
+
+Check that the route is created and accepted by the `Gateway`:
+
+```bash
+kubectl get httproute codemie-hosted-apps-content -n codemie
+kubectl describe httproute codemie-hosted-apps-content -n codemie | grep -A2 -E "Type:\s+(Accepted|ResolvedRefs)"
+```
+
+The route must report `Accepted` and `ResolvedRefs` with status `True`. Then open an application and check that its content loads from `v-<version ID>.<content domain>`.
 
 ## Storage
 
@@ -231,8 +342,8 @@ At start, the validator logs `Preview capture on (chromium=<version>)`, or `Prev
 ## Rollout
 
 1. Create the DNS record, wildcard certificate, bucket, and Secret. On GKE, also create the validator node pool.
-2. Raise the management ingress limits.
-3. Enable `features.tools.hosted-apps` in the chart values and add the API settings.
+2. Raise the management ingress limits (or, with Gateway API, the timeouts of `gatewayAPI.routes.main`).
+3. Enable `features.tools.hosted-apps` in the chart values, with either the content Ingress or the [Gateway API route](#gateway-api), and add the API settings.
 4. Enable `features:hostedApplications` in the customer configuration.
 5. Check that the API log has no `Hosted applications are enabled but unavailable` warning, that the validator and ClamAV deployments are ready, that the validator log has `Preview capture on`, and that `GET /v1/config` reports the feature as enabled.
 6. Upload a test page without a cover, check that its card shows a picture of the page, open it, share it with a second user, and sign out.

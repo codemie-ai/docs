@@ -120,6 +120,10 @@ kubectl describe httproute -n codemie | grep -A2 -E "Type:\s+(Accepted|ResolvedR
 
 Every route must report `Accepted` and `ResolvedRefs` with status `True`. At this point `ingress-nginx` still handles the platform traffic, because DNS and the load balancer continue to point to it.
 
+:::note Hosted applications
+If [hosted applications](../../../configuration/codemie/hosted-applications.md) are enabled, their content hosts (`*.<content domain>`) are served by a separate `HTTPRoute` that is not created by `gatewayAPI.enabled`. Enable it with `features.tools.hosted-apps.httpRoute`, as described in [Gateway API](../../../configuration/codemie/hosted-applications.md#gateway-api), and disable `features.tools.hosted-apps.ingress` in [Step 3](#step-3-uninstall-unused-components).
+:::
+
 ### codemie-ui
 
 Gateway API is disabled by default (`gatewayAPI.enabled: false`). To enable it, add the following to `codemie-ui/values-<CLOUD_NAME>.yaml`:
@@ -612,13 +616,14 @@ Until this step, the switch can be reverted by changing `ingress_gateway` back t
 
 Each platform component keeps its `Ingress` resources next to the `HTTPRoute` resources. Disable the `Ingress` resources in the Helm values of the components. The `HTTPRoute` resources enabled in [Step 1](#step-1-enable-gateway-api-support-for-platform-components) are not affected.
 
-| Component       | Values file                              | Parameter                      | Removed `Ingress` resources                                                                                        |
-| --------------- | ---------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| `codemie-api`   | `codemie-api/values-<CLOUD_NAME>.yaml`   | `ingress.enabled`              | `ingress`, `ingressSwagger`, `ingressWebHooks`, `ingressCallbacksIndex` and `ingressOauthClientMetadata` resources |
-| `codemie-ui`    | `codemie-ui/values-<CLOUD_NAME>.yaml`    | `ingress.enabled`              | `ingress` resource                                                                                                 |
-| `keycloak-helm` | `keycloak-helm/values-<CLOUD_NAME>.yaml` | `keycloakx.ingress.enabled`    | Main and Admin Console `Ingress` resources                                                                         |
-| `kibana`        | `kibana/values-<CLOUD_NAME>.yaml`        | `kibana.ingress.enabled`       | `Ingress` of Kibana                                                                                                |
-| `litellm`       | `litellm/values-<CLOUD_NAME>.yaml`       | `litellm-helm.ingress.enabled` | `Ingress` of LiteLLM, when installed                                                                               |
+| Component       | Values file                              | Parameter                                    | Removed `Ingress` resources                                                                                        |
+| --------------- | ---------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `codemie-api`   | `codemie-api/values-<CLOUD_NAME>.yaml`   | `ingress.enabled`                            | `ingress`, `ingressSwagger`, `ingressWebHooks`, `ingressCallbacksIndex` and `ingressOauthClientMetadata` resources |
+| `codemie-api`   | `codemie-api/values-<CLOUD_NAME>.yaml`   | `features.tools.hosted-apps.ingress.enabled` | Content `Ingress` of hosted applications (`codemie-hosted-apps-content`), when hosted applications are enabled     |
+| `codemie-ui`    | `codemie-ui/values-<CLOUD_NAME>.yaml`    | `ingress.enabled`                            | `ingress` resource                                                                                                 |
+| `keycloak-helm` | `keycloak-helm/values-<CLOUD_NAME>.yaml` | `keycloakx.ingress.enabled`                  | Main and Admin Console `Ingress` resources                                                                         |
+| `kibana`        | `kibana/values-<CLOUD_NAME>.yaml`        | `kibana.ingress.enabled`                     | `Ingress` of Kibana                                                                                                |
+| `litellm`       | `litellm/values-<CLOUD_NAME>.yaml`       | `litellm-helm.ingress.enabled`               | `Ingress` of LiteLLM, when installed                                                                               |
 
 Set each parameter to `false`, leaving other properties as-is. For example, in `codemie-api/values-<CLOUD_NAME>.yaml`:
 
