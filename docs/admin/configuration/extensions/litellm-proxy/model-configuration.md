@@ -1530,7 +1530,7 @@ model_list:
     litellm_credential_name: default_azure_openai_credential
   model_info:
     id: gpt-audio-1.5-swedencentral
-    base_model: azure/gpt-audio-1.5-2026-02-23
+    base_model: azure/gpt-audio-1.5
     label: "GPT Audio 1.5"
     mode: chat
 ```
