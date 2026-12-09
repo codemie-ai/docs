@@ -3,8 +3,7 @@
 # when that folder exists, and skips with a message when it is absent.
 #   key          a key path of the values file of keycloak-helm or of the keycloak-config chart
 #   text         a text the Keycloak chart templates hold (layout of the theme folder, marker, name rule)
-#   layout       a path of the assets folder of the wrapper chart (script output)
-#   brand-input  a line of codemie-ui/brand-inputs.txt (chart file, not script output)
+#   layout       a path of the assets folder codemie-ui/assets (script output); helm-charts.sh reads it for --brand
 
 # Child theme values (keycloak-helm)
 key keycloakx.childTheme
@@ -29,15 +28,9 @@ key realms.codemie-prod.themes
 key realms.codemie-prod.themes.login
 key realms.codemie-prod.themes.email
 
-# Assets layout of the wrapper chart (codemie-ui/assets)
+# Assets layout (codemie-ui/assets)
 layout brand.css
 layout brand-config.json
 layout platform/*
 layout email/*
 layout email/brand.yaml
-
-# chart file, not script output: codemie-ui/brand-inputs.txt
-brand-input assets/brand.css
-brand-input assets/brand-config.json
-brand-input assets/platform/*
-brand-input assets/email/*

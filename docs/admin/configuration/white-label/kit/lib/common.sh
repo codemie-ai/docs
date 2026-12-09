@@ -44,7 +44,7 @@ kit_usage() {
   echo "Usage: $KIT_SCRIPT [--output-dir <assets-folder>]" >&2
   echo "         <theme-package.yaml> <source-dir>" >&2
   echo "" >&2
-  echo "  --output-dir  assets folder of the wrapper chart (default: ${KIT_DEFAULT_OUTPUT_DIR:-codemie-ui/assets})" >&2
+  echo "  --output-dir  assets folder of codemie-ui (default: ${KIT_DEFAULT_OUTPUT_DIR:-codemie-ui/assets})" >&2
   echo "  <source-dir>  folder with the logo, favicon, manifest and email logo files" >&2
   echo "Run the script from the root of the charts repository. Options go before the two arguments." >&2
   exit 1

@@ -527,14 +527,31 @@ need_charts() {
   grep -rqF -- "$re" "$CHARTS/keycloak-helm/templates" || { echo "regex not found in the charts: $re"; return 1; }
 }
 
-@test "contract: every layout line is found in the wrapper chart" {
+@test "contract: every layout line is found in the brand functions of helm-charts.sh" {
   need_charts
   for l in $(contract_lines layout); do
     case "$l" in
-      email/brand.yaml) grep -qF 'brand.yaml' "$CHARTS/codemie-ui/templates/brand-configmaps.yaml" ;;
-      *) grep -qF "\"$l\"" "$CHARTS/codemie-ui/templates/_helpers.tpl" ;;
-    esac || { echo "layout not found in the charts: $l"; return 1; }
+      email/brand.yaml) grep -qF 'brand.yaml' "$CHARTS/helm-charts.sh" ;;
+      platform/\*) grep -qF '"$BRAND_ASSETS_DIR/platform"' "$CHARTS/helm-charts.sh" ;;
+      email/\*) grep -qF '"$BRAND_ASSETS_DIR/email"' "$CHARTS/helm-charts.sh" ;;
+      *) grep -qF "\"\$BRAND_ASSETS_DIR/$l\"" "$CHARTS/helm-charts.sh" ;;
+    esac || { echo "layout not found in helm-charts.sh: $l"; return 1; }
   done
+}
+
+@test "contract: helm-charts.sh has the option --brand and the four brand ConfigMap names" {
+  need_charts
+  grep -qF -- '--brand)' "$CHARTS/helm-charts.sh"
+  for n in codemie-brand-css codemie-brand-config codemie-brand-assets codemie-brand-email; do
+    grep -qF "\"$n\"" "$CHARTS/helm-charts.sh" || { echo "ConfigMap name not found in helm-charts.sh: $n"; return 1; }
+  done
+}
+
+@test "contract: the UI chart folder holds only values files and the assets folder" {
+  need_charts
+  [ ! -e "$CHARTS/codemie-ui/Chart.yaml" ]
+  [ ! -e "$CHARTS/codemie-ui/templates" ]
+  [ -d "$CHARTS/codemie-ui/assets" ]
 }
 
 @test "contract: the template copies in the charts are byte-equal to the kit templates" {
@@ -544,12 +561,6 @@ need_charts() {
   cmp "$kit/keycloak-theme-config.template.yaml" "$CHARTS/keycloak-helm/keycloak-theme-config.template.yaml"
   # the Keycloak files are not in the assets folder of the UI chart
   [ ! -e "$CHARTS/codemie-ui/assets/keycloak" ]
-}
-
-@test "contract: the brand-input lines equal codemie-ui/brand-inputs.txt, listed as a chart file" {
-  need_charts
-  [ "$(contract_lines brand-input)" = "$(cat "$CHARTS/codemie-ui/brand-inputs.txt")" ]
-  grep -qx '# chart file, not script output: codemie-ui/brand-inputs.txt' "$CONTRACT"
 }
 
 @test "contract: the paths both scripts write are paths of the fixture layout" {

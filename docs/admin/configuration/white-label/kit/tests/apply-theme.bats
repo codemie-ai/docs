@@ -1,5 +1,5 @@
 #!/usr/bin/env bats
-# Tests of apply-theme: the platform files written into the assets folder of the wrapper chart.
+# Tests of apply-theme: the platform files written into the assets folder of codemie-ui.
 # Prerequisites: yq >=4 (mikefarah), ajv-cli >=5, bats-core >=1.10
 FIXTURES="$BATS_TEST_DIRNAME/fixtures"
 SCRIPT="$BATS_TEST_DIRNAME/../apply-theme"

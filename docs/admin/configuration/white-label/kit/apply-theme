@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # apply-theme - write the platform brand files of a theme package into the assets folder of the
-# wrapper chart. The script writes files only: no base64, no values file, no cluster call.
+# charts folder of codemie-ui. The script writes files only: no base64, no values file, no cluster call.
 # Deploy with helm-charts.sh afterwards.
 # Prerequisites: yq >=4 (mikefarah), ajv-cli >=5
 # Option --customer-config <file> (or CUSTOMER_CONFIG_PATH) also checks that the package has every link that the file enables.
@@ -17,7 +17,7 @@ kit_usage() {
   echo "Usage: $KIT_SCRIPT [--output-dir <assets-folder>] [--customer-config <file>]" >&2
   echo "         <theme-package.yaml> <source-dir>" >&2
   echo "" >&2
-  echo "  --output-dir       assets folder of the wrapper chart (default: ${KIT_DEFAULT_OUTPUT_DIR:-codemie-ui/assets})" >&2
+  echo "  --output-dir       assets folder of codemie-ui (default: ${KIT_DEFAULT_OUTPUT_DIR:-codemie-ui/assets})" >&2
   echo "  --customer-config  customer-config.yaml (optional, or set CUSTOMER_CONFIG_PATH): the script stops when the" >&2
   echo "                     file enables a link that the package does not have. Without a file the check is skipped." >&2
   echo "  <source-dir>       folder with the logo, favicon, manifest and email logo files" >&2
@@ -98,4 +98,4 @@ kit_swap_dir "$NEW/platform" "$OUTPUT_DIR/platform"
 kit_swap_dir "$NEW/email" "$OUTPUT_DIR/email"
 
 echo "apply-theme: files written to $OUTPUT_DIR"
-echo "  Set branding.enabled: true in the values file of the cloud and deploy with helm-charts.sh."
+echo "  Deploy with helm-charts.sh --brand. A run without --brand restores the default brand."
