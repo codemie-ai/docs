@@ -45,6 +45,10 @@ To update an application, upload a new version. The link to the application does
 
 The new version is checked for security first. People with access keep seeing the active version until a manager activates the new one.
 
+:::tip
+To change an existing application, download the original file of a version, edit it, and upload the result as a new version. See [Download a Version](./versions-and-validation.md#download-a-version).
+:::
+
 ## Interrupted Uploads
 
 An upload can take up to 15 minutes. While it runs, the cancel button reads **Stop and close**. Stopping keeps the private application and its other versions.
