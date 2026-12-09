@@ -426,7 +426,7 @@ The color of the **Action** badge depends on the event type: created and added e
 
 Each change is shown as the field name followed by the previous value, an arrow, and the new value. The previous value is highlighted in the danger color and the new value in the success color.
 
-- For project budget category events, the cell starts with the **Category** line, for example `Category premium_models`. It is shown above the field changes and the additional details. Project budget group events and events of other areas have no **Category** line.
+- For project budget category events, the cell starts with the **Category** label and the category name below it, for example `premium_models`. It is shown above the field changes and the additional details. Project budget group events and events of other areas have no **Category** line.
 - If the previous or the new value was not recorded for an event, `Unavailable` is shown in its place. The recorded values are never reconstructed.
 - Below the field changes, or on their own if the event has no field changes, the cell lists additional event details as a label and value pair:
   - **Domain**, only if it differs from the **Area** of the event.
