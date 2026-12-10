@@ -58,7 +58,7 @@ The users list displays all platform users in a searchable, filterable table.
 
 Use the filter bar at the top of the list to narrow results:
 
-- **Search** — filter by name
+- **Search** — filter by name or email
 - **Project** — show only users assigned to a specific project
 - **Platform Role** — filter by `User`, `Project Admin`, or `Super Admin`
 - **Status** — `All` (default), `Active`, or `Deactivated`
@@ -71,6 +71,31 @@ Click **Clear All** to reset all active filters.
 On the [Projects Management](./projects.md#projects-list) page, click a project's **Users** badge
 to open this page with the **Project** filter already set to that project.
 :::
+
+### Open a Member from Projects Management
+
+Selecting **Details** for a member in the **Members** tab of a project (see
+[View a Member in Users Management](./projects.md#view-a-member-in-users-management)) opens this
+page with the member's email in the **Search** field. The member's user ID is passed in the page
+URL, so the exact account is identified even when other users have similar names.
+
+If the member's email is contained in other emails, all matching users are listed and the selected
+member's row is highlighted.
+
+![Users Management opened from the Members tab — the search shows the member's email and the selected row is highlighted](./images/users-search-member-highlight.png)
+
+In the example, `ann@codemie.ai` is also part of `joann@codemie.ai`, so both users are listed.
+The row for `ann` is highlighted as the selected member.
+
+If the selected member is not on the current results page, no row is highlighted and the message
+"Selected user is not on this page, refine the search" is displayed above the table. In this case,
+the search or filters can be narrowed, or another page opened, to find the member.
+
+The highlight is tied to the selected member and is removed when any filter changes, including
+typing in the **Search** field. To restore the highlight, select **Details** for the member in the
+**Members** tab again.
+
+Names and emails entered manually in the **Search** field work as before.
 
 ## User Details
 
