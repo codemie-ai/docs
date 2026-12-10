@@ -127,7 +127,7 @@ stored: the cost center still has no budget of its own, and the card has no edit
 Path: **Profile → Settings → Administration → Cost centers management → select a cost center**
 
 The **Budget rollup** section appears between the cost center details and the **Linked projects**
-list. It requires the **Maintainer** or **Admin** role, and is shown only when the budget management
+list. It requires the **Admin**, **Maintainer** or **Auditor** role, and is shown only when the budget management
 UI is enabled. See [Enabling Budget Management UI](../../admin/configuration/codemie/project-budget-management.md#enabling-budget-management-ui).
 No additional configuration is required.
 
@@ -190,7 +190,7 @@ to less than the header figure. The hint next to **Spend** states the difference
 
 The **Linked projects** table on the cost center detail page shows the budget of every linked
 project next to the rollup. This shows which project drives the combined spend, without opening each
-project. Like the rollup, the view is read-only, requires the same role, and is shown only when the
+project. Like the rollup, the view is read-only, requires the **Admin**, **Maintainer** or **Auditor** role, and is shown only when the
 budget management UI is enabled.
 
 ![Linked projects table with the Budgets column and a budget tooltip](./images/cost-center-project-budget-tooltip.png)
