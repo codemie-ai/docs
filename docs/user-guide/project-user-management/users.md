@@ -87,6 +87,14 @@ member's row is highlighted.
 In the example, `ann@codemie.ai` is also part of `joann@codemie.ai`, so both users are listed.
 The row for `ann` is highlighted as the selected member.
 
+If the selected member is not on the current results page, no row is highlighted and the message
+"Selected user is not on this page, refine the search" is displayed above the table. In this case,
+the search or filters can be narrowed, or another page opened, to find the member.
+
+The highlight is tied to the selected member and is removed when any filter changes, including
+typing in the **Search** field. To restore the highlight, select **Details** for the member in the
+**Members** tab again.
+
 Names and emails entered manually in the **Search** field work as before.
 
 ## User Details
