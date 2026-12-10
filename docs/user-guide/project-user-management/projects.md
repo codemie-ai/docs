@@ -208,6 +208,13 @@ Each row represents one user to be added to the project.
 In the **Project Members** table, use the **Role** dropdown next to a user's name to switch
 their role between **User** and **Project Admin**. The change takes effect immediately.
 
+### View a Member in Users Management
+
+In the **Members** tab, select **Details** for a member to open the member's account in
+[Users Management](./users.md#open-a-member-from-projects-management). The **Search** field contains
+the member's email, and the selected member is highlighted in the results even when other users
+have similar names or emails.
+
 ### Override Models for a Member
 
 :::info Requires admin enablement
