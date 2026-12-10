@@ -34,7 +34,7 @@ Do not upgrade LiteLLM beyond this version until it has been verified with CodeM
 ## December 2026 {#2026-12}
 
 <details className="release" id="v2-75-0">
-<summary><span className="release__version">CodeMie 2.75.0</span><span className="release__date">Dec 10, 2026</span><span className="badge badge--warning">Config changes</span><span className="badge badge--info">Component updates</span></summary>
+<summary><span className="release__version">CodeMie 2.75.0</span><span className="release__date">Dec 10, 2026</span><span className="badge badge--warning">Config changes</span><span className="badge badge--info">Component updates</span><span className="badge badge--secondary">1 hotfix</span></summary>
 
 **Release Date:** December 10, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.75.0)
 
@@ -63,6 +63,10 @@ Gateway API support is available for AWS deployments. Envoy Gateway is an option
 2. **Settings removed** — `CODE_EXECUTOR_SESSION_TIMEOUT`, `CODE_EXECUTOR_KEEP_TEMPLATE`, and `CODE_EXECUTOR_SKIP_ENVIRONMENT_SETUP` no longer have any effect.
 
 See [Code Executor Configuration](../../configuration/codemie/code-executor-configuration.md#sandbox-mode) for details.
+
+<h3>Hotfixes</h3>
+
+- **2.75.1** · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.75.1) – December 10, 2026
 
 </details>
 
