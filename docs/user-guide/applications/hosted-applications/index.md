@@ -82,7 +82,7 @@ Each card shows the cover (see [Card Cover](./card-cover.md)), the name, the cre
 - **No active version yet**: nobody can open the application until a manager activates a version.
 - **Suspended**: a platform administrator suspended the application.
 
-Managers see a next-step button on the card: **Upload version**, **Activate version**, or **Manage**. The card menu (**⋮**) shows the actions that the current user is allowed to do: **Open**, **Details**, **Edit**, **Upload new version**, **Publish to Marketplace** or **Remove from Marketplace**, **Share**, and **Delete**.
+Managers see a next-step button on the card: **Upload version**, **Activate version**, or **Manage**. The card menu (**⋮**) shows the actions that the current user is allowed to do: **Open**, **Details**, **Edit**, **Upload new version**, **Download live version** (managers only), **Publish to Marketplace** or **Remove from Marketplace**, **Share**, and **Delete**.
 
 ## Who Can Do What
 

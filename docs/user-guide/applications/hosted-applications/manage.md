@@ -16,7 +16,7 @@ After an application is created, its managers maintain it on the details page: t
 
 Select **Details** in the card menu (**⋮**). The **Application details** page has:
 
-- a header with the name, the publisher, the last update, and the **Open** and **Edit** buttons. The menu (**⋮**) has the other actions;
+- a header with the name, the publisher, the last update, and the **Open** and **Edit** buttons. The menu (**⋮**) has the other actions, including **Download live version** for managers. See [Download a Version](./versions-and-validation.md#download-a-version);
 - **About**: the description;
 - **Versions**: managers only. See [Versions and Validation](./versions-and-validation.md);
 - **Preview**: the card cover;
