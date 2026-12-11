@@ -15,15 +15,20 @@ Code, or you can run them directly in the terminal.
 
 ## Common Flags
 
-| Flag                | Description                                 |
-| ------------------- | ------------------------------------------- |
-| `--json`            | Output as JSON instead of a formatted table |
-| `--data '<json>'`   | Pass creation/update payload inline         |
-| `--json <file>`     | Pass creation/update payload from a file    |
-| `--search <text>`   | Filter results by name                      |
-| `--projects <name>` | Filter results by project                   |
-| `--page <n>`        | Page number (0-indexed)                     |
-| `--per-page <n>`    | Results per page                            |
+| Flag                | Description                                                                                                                  |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `--json`            | Bare switch on read commands such as `list`, `get`, `users me` and `users data`: output as JSON instead of a formatted table |
+| `--data '<json>'`   | Pass creation/update payload inline                                                                                          |
+| `--json <file>`     | Pass creation/update payload from a file (an input file, not an output mode)                                                 |
+| `--format json`     | Output mode of workflows commands only: JSON on stdout. Equivalent to bare `--json` on `list` and `get`                      |
+| `--search <text>`   | Filter results by name                                                                                                       |
+| `--projects <name>` | Filter results by project                                                                                                    |
+| `--page <n>`        | Page number (0-indexed)                                                                                                      |
+| `--per-page <n>`    | Results per page                                                                                                             |
+
+On workflows `list` and `get`, `--format json` and bare `--json` are equivalent output options. On
+workflows `validate`, `create` and `update`, `--json <file>` stays an input file with the
+metadata, and JSON output is requested with `--format json`.
 
 :::tip
 All asset IDs are UUIDs, e.g. `bc1a4b75-955c-48a5-b26d-bf702c1fee5d`. After creating an
@@ -118,23 +123,321 @@ codemie sdk assistants update <assistant-id> --data '{"categories":["<category-i
 ## Workflows
 
 ```bash
-codemie sdk workflows list [--search <text>] [--projects <name>] [--page <n>] [--per-page <n>] [--json]
-codemie sdk workflows get <id> [--json]
-codemie sdk workflows create --data '<json>' --config '<yaml>' | --config path/to/config.yaml
-codemie sdk workflows update <id> --data '<json>' [--config '<yaml>' | --config path/to/config.yaml]
+codemie sdk workflows list [--search <text>] [--projects <name>] [--page <n>] [--per-page <n>] [--json | --format json]
+codemie sdk workflows get <id> [--json | --format json]
+codemie sdk workflows create (--data '<json>' | --json <file>) [--config path/to/config.yaml] [--format json]
+codemie sdk workflows update <id> (--data '<json>' | --json <file>) [--config path/to/config.yaml] [--format json]
+codemie sdk workflows validate --config path/to/config.yaml [--project <name>] [--data '<json>' | --json <file>] [--format json]
 codemie sdk workflows delete <id>
 ```
 
-**Required fields on create:** `name`, `project_name`, `mode` (`"Sequential"`), `shared`
-(boolean), plus `--config` with a YAML graph definition.
+Pass a YAML file path to `--config`.
+
+`list` and `get` print JSON with either `--format json` or bare `--json`; the output is identical.
+On `validate`, `create` and `update`, `--json <file>` is the metadata input, and `--format json`
+is the only JSON output option.
+
+**Required fields on create:** `name`, `project`, and the workflow YAML. Supply the YAML in a
+file with `--config` or as a `yaml_config` string in the `--data` or `--json <file>` metadata.
+`mode` is always sent as `Sequential`, and `shared` defaults to `false`.
+
+**Required on validate:** `--config`, and a project given as `--project` or as `project` in the
+`--data` or `--json` metadata. `--project` overrides `project` from the metadata.
 
 **Create example:**
 
 ```bash
 codemie sdk workflows create \
-  --data '{"name":"review-pipeline","project_name":"Engineering","mode":"Sequential","shared":true}' \
+  --data '{"name":"review-pipeline","project":"Engineering","mode":"Sequential","shared":true}' \
   --config path/to/workflow.yaml
 ```
+
+### Contract keys in the `--config` YAML
+
+<!-- cspell:words analysed -->
+
+The workflow YAML passed with `--config` can declare input and output contracts. The same keys
+apply to `create`, `update` and `validate`. The CLI sends the YAML to the platform as it is and
+does not check the keys itself. The platform validates them and returns the result.
+
+**YAML precedence.** The YAML that is sent to the platform is chosen in this order:
+
+1. The file passed with `--config`, when it is not empty.
+2. A `yaml_config` field in the `--data` or `--json` metadata.
+3. On `update` only, the YAML stored with the workflow.
+
+`update` without `--config` leaves the stored YAML unchanged only when the metadata carries no
+`yaml_config`. A `yaml_config` in the metadata replaces the stored YAML. `validate` always sends the
+`--config` file, even when it is empty, and ignores a `yaml_config` in the metadata.
+
+| Key                       | Where                        | Values                                                | Meaning                                                                                                                                       |
+| ------------------------- | ---------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `save_validation`         | Workflow level, or per state | `warn` or `strict`. Default at workflow level: `warn` | Save-time contract validation mode. A state value overrides the workflow value for that state. Applies to `create`, `update` and `validate`.  |
+| `runtime_validation`      | Workflow level, or per state | `warn` or `strict`. Default at workflow level: `warn` | Runtime contract check mode. A state without the key inherits the workflow value. Takes effect only when platform runtime checks are enabled. |
+| `require_input_contracts` | Workflow level only          | Boolean. Default: `false`                             | When `true`, a reachable state without a declared or derived input contract blocks saving. Enforced only while contract linking is on.        |
+| `input_schema`            | State level                  | JSON text in a `\|` block scalar                      | Declared input contract of the state: a root object with `"type": "object"` and a `properties` object, plus an optional `required` list.      |
+| `output_schema`           | State level                  | JSON text in a `\|` block scalar                      | Declared output contract of the state. Downstream input contracts are verified against it.                                                    |
+
+`input_schema` and `output_schema` are JSON text in a block scalar, not YAML mappings. The
+[end-to-end example](#end-to-end-example) shows the notation.
+
+### Validate a workflow
+
+`validate` is a dry run: it sends the YAML to the platform and saves nothing.
+
+```bash
+codemie sdk workflows validate --config path/to/workflow.yaml --project Engineering
+```
+
+- The mode is always `Sequential`.
+- The file is checked as a new workflow, so results can differ from `update`.
+- A clean result does not cover the category, guardrail, autonomous-mode and access checks of
+  `create`.
+- `--project` or a `project` in the `--data` or `--json` metadata is required. `name` and
+  `description` are optional.
+
+**Text output.** The first line is `✓ Workflow config is valid.` or
+`✓ No errors found; N warning(s).` When the platform returns no coverage, the line ends with
+`, but workflow contracts were not checked (the platform reported no coverage).` instead of a full
+stop. When `coverage.analysed` is `false`, it ends with
+`, but workflow contracts were not checked (the contract analysis did not complete).` On success,
+the lines that follow go to stdout. On a rejection, the whole report goes to stderr and stdout is
+empty. The lines are:
+
+| Line                                                | Meaning                                                                                    |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `WARNING [state <id>] <message>`                    | A finding that does not block saving. Details follow on an indented line.                  |
+| `UNVERIFIED [state <id>] <message>`                 | A requirement that could not be confirmed from its source. Informational.                  |
+| `<N> more warnings omitted`                         | At most 100 contract warnings are returned. The count of the rest is `warnings_truncated`. |
+| `Coverage: <validated> of <total> states validated` | How many reachable states have contract coverage.                                          |
+| `Uncovered states: <id>, <id>`                      | Reachable states without coverage. Printed only when there are any.                        |
+| `ERROR [state <id>, path <p>, line <n>] <message>`  | A blocking finding. Printed on a rejection, on stderr. Details follow on an indented line. |
+
+**JSON output (`--format json`).** Stdout carries one JSON document:
+
+| Field                | Meaning                                                                                                                                                                                                                            |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `message`            | Success message of the platform, for example `Workflow configuration is valid`.                                                                                                                                                    |
+| `warnings[]`         | Findings. Contract warnings carry `message` and, where available, `id`, `outcome`, `state_id`, `path`, `details`, `config_line`, `config_path`, `config_section` and `kind`. Integration warnings have the shapes described below. |
+| `warnings_truncated` | Number of contract warnings left out of `warnings[]`. `0` when none.                                                                                                                                                               |
+| `coverage`           | Object described below. Absent when the platform reports no coverage.                                                                                                                                                              |
+
+`coverage` has `validated_states`, `total_states`, `uncovered_state_ids`, `analysed` and
+`cap_reached`. Full coverage means every reachable state has an input contract. It does not mean
+every requirement was proven to pass.
+
+**Integration warnings.** Besides contract warnings, `warnings[]` can hold advisory integration
+warnings. They never block saving and are added on top of the contract warnings. Two shapes exist:
+
+| `kind`                          | Fields                                                         | Text line                                                                                    |
+| ------------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `consumer_slot`                 | `assistant_ref`, `tool_name`, `credential_type`. No `message`. | `WARNING Assistant '<ref>': <tool> (<credential type>) will use each user's own integration` |
+| `tool_access_owner_integration` | `step_id`, `tool_name`, `integration_alias`, `message`         | `WARNING <message> (step <step id>)`                                                         |
+
+A `consumer_slot` warning is returned with or without contract linking. A
+`tool_access_owner_integration` warning is returned when contract linking is on, or when the stored
+workflow is global.
+
+The limit of 100 applies to contract warnings only. Integration warnings do not count toward it, so
+`warnings[]` can hold more than 100 entries, and `warnings_truncated` counts only the contract
+warnings that were cut.
+
+A rejected save or validation produces a report with exactly `errors[]`, `warnings[]`, `coverage`
+and `warnings_truncated`, and no `message`. `coverage` can be `null` in a rejection.
+
+:::info
+Contract warnings and `coverage` are returned only when the platform setting
+`WORKFLOW_CONTRACT_LINKING_ENABLED` is on (default `false`). With the setting off, coverage is
+absent and the text success line says that contracts were not checked. Absent coverage is not zero
+coverage. `--format json` still carries `warnings` (empty unless an integration warning applies)
+and `warnings_truncated: 0`. A malformed `input_schema` is still rejected, with exit code 1.
+:::
+
+**Older platforms.** A platform without the dry-run endpoint answers HTTP 405 or 404, and the
+command exits with code 1. For 405, the message is `The platform does not support validation yet
+(dry-run endpoint not available). Upgrade the platform or use create/update.` For 404, the message
+says that the validation endpoint or a resource was not found, and that the base URL may be wrong
+or the platform too old.
+
+### Exit codes and output streams
+
+Only the exit codes 0 and 1 exist.
+
+| Outcome                                                                               | Exit code | Output                                                                   |
+| ------------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------ |
+| Success, including a result with warnings only                                        | 0         | stdout: the success line and report lines, or JSON with `--format json`  |
+| Rejection with HTTP 400: a contract validation error or any other validation error    | 1         | Structured report on stderr in text mode, on stdout with `--format json` |
+| Missing or expired sign-in session, with `--format json`                              | 1         | Sign-in diagnostic on stderr, stdout empty. No prompt is shown.          |
+| Any other failure: API authentication or permissions, 404, 5xx, network, local errors | 1         | Message on stderr, stdout empty                                          |
+| A `--format` value other than `json`                                                  | 1         | Message on stderr. The check runs before any network call.               |
+
+In text mode, a successful `create` or `update` prints the success message on the first line of
+stdout. Any warnings or coverage returned by the platform follow on subsequent lines, including
+for workflows without contract keys.
+
+With `--format json`, `validate`, `create` and `update` never prompt for a sign-in, even in an
+interactive terminal. A missing or expired session exits with code 1 and a sign-in diagnostic on
+stderr, and stdout stays empty, so a script can run these commands unattended.
+
+In `--format json` mode, check the exit code before parsing stdout. A successful response contains
+a `message` field. A validation rejection contains an `errors` array.
+
+A rejection is any HTTP 400 answer, not only a contract validation error. A plain validation error
+such as an unknown project is rendered as a report with a single entry in `errors[]`.
+
+### End-to-end example
+
+The example declares an output contract on `analyze-ticket` and input contracts on both states,
+then checks the file with `validate`. Each state sets `resolve_dynamic_values_in_prompt: true`, so
+the `{{...}}` placeholders in `task` are replaced and also contribute input requirements. The
+workflow sets `require_input_contracts: true`, so every reachable state needs an input contract.
+
+Save the following as `workflow.yaml`:
+
+```yaml
+save_validation: warn
+require_input_contracts: true
+
+assistants:
+  - id: ticket-analyzer
+    model: gpt-4.1
+    system_prompt: Classify support tickets and summarize them.
+
+  - id: reply-writer
+    model: gpt-4.1
+    system_prompt: Write a short reply to the customer.
+
+states:
+  - id: analyze-ticket
+    assistant_id: ticket-analyzer
+    resolve_dynamic_values_in_prompt: true
+    task: |
+      Analyze this ticket: {{ticket_text}}
+    input_schema: |
+      {
+        "type": "object",
+        "properties": {
+          "ticket_text": { "type": "string" }
+        }
+      }
+    output_schema: |
+      {
+        "type": "object",
+        "properties": {
+          "severity": { "type": "string", "enum": ["low", "medium", "high"] },
+          "summary": { "type": "string" }
+        },
+        "required": ["severity", "summary"]
+      }
+    next:
+      state_id: write-reply
+
+  - id: write-reply
+    assistant_id: reply-writer
+    resolve_dynamic_values_in_prompt: true
+    task: |
+      Write a reply for a {{severity}} severity ticket: {{summary}}
+    input_schema: |
+      {
+        "type": "object",
+        "properties": {
+          "severity": { "type": "string" },
+          "summary": { "type": "string" }
+        },
+        "required": ["severity", "summary"]
+      }
+    next:
+      state_id: end
+```
+
+Run the dry run with JSON output. `my-project` is an example name and is replaced with the name of
+a project that the user belongs to:
+
+```bash
+codemie sdk workflows validate --config workflow.yaml --project "my-project" --format json
+```
+
+The result, with the exit code 0:
+
+```json
+{
+  "message": "Workflow configuration is valid",
+  "warnings": [
+    {
+      "outcome": "WARNING",
+      "state_id": "analyze-ticket",
+      "path": "ticket_text",
+      "message": "'ticket_text' needed by state 'analyze-ticket' is optional or nullable at its source. Produced by 'initial_input'.",
+      "details": "producers: initial_input; sources checked: initial_input",
+      "config_path": "task",
+      "config_section": "states",
+      "kind": "contract_validation"
+    }
+  ],
+  "warnings_truncated": 0,
+  "coverage": {
+    "validated_states": 2,
+    "total_states": 2,
+    "uncovered_state_ids": [],
+    "analysed": true,
+    "cap_reached": false
+  }
+}
+```
+
+Without `--format json`, the same result is printed as text:
+
+```text
+✓ No errors found; 1 warning(s).
+WARNING [state analyze-ticket] 'ticket_text' needed by state 'analyze-ticket' is optional or nullable at its source. Produced by 'initial_input'.
+  producers: initial_input; sources checked: initial_input
+Coverage: 2 of 2 states validated
+```
+
+The workflow is accepted under `save_validation: warn`. The one warning stays on purpose: the
+`{{ticket_text}}` placeholder in the `task` of `analyze-ticket` (`config_path` is `task`) makes
+`ticket_text` a requirement of that state, and its source, the workflow input `initial_input`,
+declares the field as optional. The `input_schema` property `ticket_text` is recorded as a declared
+requirement too, but it is not listed in `required`, so that requirement is satisfied and raises no
+warning. Adding `"required": ["ticket_text"]` to that schema makes the field required, and the
+validation then returns no warnings.
+
+`severity` and `summary` of `write-reply` produce no findings, because the `output_schema` of
+`analyze-ticket` supplies them with types and required flags. Coverage is 2 of 2 because both
+reachable states have an input contract. Coverage does not prove that every requirement passes,
+which is why one warning appears next to full coverage.
+
+:::note
+The warning object in the JSON sample is abridged: `id` and `config_line` are omitted. The sample
+requires `WORKFLOW_CONTRACT_LINKING_ENABLED` on the platform. With the setting off,
+`coverage` is absent and the warning is not returned.
+:::
+
+**Rejected output.** To see a rejection, add a third state `log-result` that has no placeholders
+and no `input_schema`, and point `next` of `write-reply` to it. Change the `next` of `write-reply`
+and append the new state to `states`:
+
+```yaml
+  - id: write-reply
+    # assistant_id, task and input_schema stay as above
+    next:
+      state_id: log-result
+
+  - id: log-result
+    assistant_id: reply-writer
+    task: |
+      Log that the reply was written.
+    next:
+      state_id: end
+```
+
+Coverage becomes 2 of 3, `uncovered_state_ids` is `["log-result"]`, and the command exits with
+code 1 because `require_input_contracts` is `true`. The report is printed to stdout with
+`--format json` and to stderr in text mode.
+
+The rejection requires `WORKFLOW_CONTRACT_LINKING_ENABLED` on the platform. With the setting off,
+which is the default, no contract analysis runs, `require_input_contracts` is not enforced, and the
+same file is accepted without coverage.
 
 ## Datasources
 
