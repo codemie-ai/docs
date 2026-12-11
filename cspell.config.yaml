@@ -30,6 +30,21 @@ words:
   - dbuser
   - serviceaccount
   - codemie
+  - codeminions
+  - agentgateway
+  - atelet
+  - atenet
+  - podcertificate
+  - kubelet
+  - atespace
+  - clustertrustbundles
+  - crds
+  - SPIFFE
+  - servicedns
+  - podidentity
+  - npmjs
+  - certifi
+  - sslmode
   - passwordless
   - SAMEORIGIN
   - AI/Run
