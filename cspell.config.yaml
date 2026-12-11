@@ -35,6 +35,7 @@ words:
   - AI/Run
   - airun
   - envoyproxy
+  - getenv
   - docusaurus
   - easyops
   - AICE
