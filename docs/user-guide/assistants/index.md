@@ -54,6 +54,23 @@ Personalize your workspace for faster access:
 - [Favorites](./favorites.md) - Save frequently used assistants, skills, and workflows as favorites
 - [Pinned Assistants](./pinned-assistants.md) - Pin assistants to the navigation sidebar for one-click access
 
+## Filtering Assistants
+
+The **Project Assistants** list provides a filter panel for narrowing the list. Filters can be combined, and the selected values are kept in the page address.
+
+### MCP Servers Filter
+
+The **MCP servers** filter shows only assistants that use a selected MCP server:
+
+- Multi-select dropdown with a search field. Typing searches the MCP server catalog by name, and results load after a short delay.
+- Shows assistants that use **any** of the selected servers.
+- Counts only enabled MCP references. An MCP server that is attached to an assistant but switched off is not matched.
+- Only assistants visible to the current user are listed. The count on the **MCPs management** page can be higher, because it includes assistants that are not visible to the current user.
+- Pre-selected when opened from the **Assistants** count on the **MCPs management** page. See [MCP Management](../tools_integrations/tools/mcp/mcp-management.md#assistants-filtered-by-mcp-server).
+- Available only in **Project Assistants** and only when the MCP feature is enabled on the deployment. The filter is not shown in **Marketplace**, **Templates**, and **Favorites**.
+
+If no MCP server matches the text typed in the filter search, the dropdown shows `No results found` and the list is not changed. If the page is opened from an address with the `mcp_config_ids` parameter and the MCP server was deleted or does not exist, the list shows the message `This MCP server could not be found.` instead of the generic `No assistants found.` message.
+
 ## Moving Assistants Between Projects
 
 You can move an assistant from one project to another by changing its project assignment:
@@ -89,3 +106,4 @@ Manage conversations and organize your workspace:
 - [HTML Preview](./html-preview.md) - Preview and interact with HTML content in chat
 - [Chat Input Settings](./chat-input-settings.md) - Control Web Search, Code Interpreter, LLM model, and datasources per conversation from the chat toolbar
 - [Response Ready Notifications](./chat-notifications.md) - Get a tab title indicator and browser notification when a response completes in an inactive tab
+- [Agent Workspace](./agent-workspace/) - Browse and preview the files an assistant wrote into the chat workspace: Markdown, JSON, logs, and source code

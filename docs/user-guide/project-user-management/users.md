@@ -60,6 +60,7 @@ Use the filter bar at the top of the list to narrow results:
 
 - **Search** — filter by name
 - **Project** — show only users assigned to a specific project
+- **Budget** — show only users assigned to a specific budget (available to Platform Admins and Maintainers when budget management is enabled)
 - **Platform Role** — filter by `User`, `Project Admin`, or `Super Admin`
 - **Status** — `All` (default), `Active`, or `Deactivated`
 
@@ -70,6 +71,12 @@ Click **Clear All** to reset all active filters.
 :::tip Open a project's members from Projects Management
 On the [Projects Management](./projects.md#projects-list) page, click a project's **Users** badge
 to open this page with the **Project** filter already set to that project.
+:::
+
+:::tip Open a budget's users from the Budgets page
+On the [Budgets](../budget-management/index.md#users-column) page, click a budget's **Users** badge
+to open this page with the **Budget** filter already set to that budget. Filters from your previous
+visit to this page are not applied for this arrival.
 :::
 
 ## User Details

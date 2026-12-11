@@ -26,27 +26,29 @@ Review every release between the current and target version that has a **Breakin
 
 :::warning Use the verified LiteLLM version
 While regular CodeMie upgrades are recommended, keep LiteLLM at the version that has been tested and verified with the deployed CodeMie release.
-The currently tested and verified LiteLLM version is **1.101.6**.
+The currently tested and verified LiteLLM version is **1.112.0**.
 
 Do not upgrade LiteLLM beyond this version until it has been verified with CodeMie. Newer LiteLLM releases are not validated against CodeMie and may be incompatible with it or introduce unexpected bugs that affect platform stability.
 :::
 
 ## December 2026 {#2026-12}
 
-:::info Save-time contract validation
-When save-time contract validation is enabled, workflows that do not opt into declared input contracts, strict validation, or required input-contract coverage can receive additional contract warnings and coverage information. These results describe save-time analysis. They do not add runtime input or output checks and do not change workflow execution. Existing configuration and access checks still apply.
-
-The feature is controlled by the platform setting `WORKFLOW_CONTRACT_LINKING_ENABLED`, which defaults to `false`. See [Workflow States](../../../user-guide/workflows/configuration/workflow-states.md#platform-prerequisite).
-:::
-
 <details className="release" id="v2-75-0">
-<summary><span className="release__version">CodeMie 2.75.0</span><span className="release__date">TBD</span><span className="badge badge--warning">Config changes</span></summary>
+<summary><span className="release__version">CodeMie 2.75.0</span><span className="release__date">Dec 10, 2026</span><span className="badge badge--warning">Config changes</span><span className="badge badge--info">Component updates</span><span className="badge badge--secondary">1 hotfix</span></summary>
 
-**Release Date:** TBD
+**Release Date:** December 10, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.75.0)
 
 <h3>Third-Party Component Updates</h3>
 
-No third-party component updates in this release.
+<h4>LiteLLM 1.112.0</h4>
+
+Updated from 1.101.6. For details, see the [LiteLLM 1.112.0 Release Notes ↗](https://github.com/BerriAI/litellm/releases/tag/v1.112.0).
+
+<h4>Envoy Gateway</h4>
+
+Gateway API support is available for AWS deployments. Envoy Gateway is an optional component that can replace `ingress-nginx`. Gateway API support is enabled individually for each platform component in the Helm values.
+
+**Upgrade instructions:** [Migrate from ingress-nginx to Envoy Gateway](../3rd-party-components/envoy-gateway/ingress-nginx-to-envoy-gateway-migration.md)
 
 <h3>Configuration Changes</h3>
 
@@ -61,6 +63,29 @@ No third-party component updates in this release.
 2. **Settings removed** — `CODE_EXECUTOR_SESSION_TIMEOUT`, `CODE_EXECUTOR_KEEP_TEMPLATE`, and `CODE_EXECUTOR_SKIP_ENVIRONMENT_SETUP` no longer have any effect.
 
 See [Code Executor Configuration](../../configuration/codemie/code-executor-configuration.md#sandbox-mode) for details.
+
+<h4>White-Label Theming</h4>
+
+**New feature** — a deployment can present AI/Run CodeMie under a customer brand: product name, colors, logos, favicons, help links, platform emails, and the Keycloak login page and emails. The brand is described in theme packages and deployed with `helm-charts.sh --brand`, without a fork or an image build. For details, see [White-Label Theming](../../configuration/codemie/white-label/index.md).
+
+Since 2.73.0, the `codemie-ui` chart mounts three brand ConfigMaps itself: `codemie-brand-css`, `codemie-brand-config` and `codemie-brand-assets`. The assets ConfigMap is mounted at `/usr/share/nginx/html/brand`, and the `brand-init` init container reads the CSS and config ConfigMaps. The API values mount the ConfigMap `codemie-brand-email`.
+
+:::warning Installations with existing UI customizations
+A custom volume that is mounted at `/usr/share/nginx/html/brand`, for example in a fork of the chart that serves custom logos, conflicts with the chart mount. A pod accepts only one volume at a given path. Use one of these options:
+
+1. **Keep the customization on its own path.** Change the `mountPath` of the custom volume to another folder under the web root, for example `/usr/share/nginx/html/custom-brand`, and change the logo references from `/brand/<file>` to `/custom-brand/<file>`. The two flows then run side by side, and the chart stays unchanged.
+2. **Move to white-label theming.** Put the logos and favicons in the theme package and deploy with `helm-charts.sh --brand`. Then remove the custom mount. The package covers the two logos, the two favicons and the web app manifest. Logos that are built into the UI source or the image are not affected.
+
+Logos and other assets that are compiled into a custom UI image keep working without any change.
+:::
+
+:::warning Pass `--brand` on every run
+The brand is applied only when `--brand` is passed to `helm-charts.sh`. A run without it restores the default brand.
+:::
+
+<h3>Hotfixes</h3>
+
+- **2.75.1** · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.75.1) – December 10, 2026
 
 </details>
 
