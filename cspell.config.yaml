@@ -232,6 +232,7 @@ words:
   - CIDR
   - SOQL
   - WIQL
+  - xlsb
   - jumpbox
   - dbadmin
   - masterkey
