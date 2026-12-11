@@ -129,6 +129,16 @@ No third-party component updates in this release.
    The Keycloak Operator resources move to the `security` namespace, and Keycloak Operator must be upgraded to 1.36.0. Follow the [Initial Setup guide](../codemie-platform/codemie-platform-config/codemie-platform-config-1.0.0) for existing installations.
    :::
 
+<h4>AI/Run CodeMie Backend</h4>
+
+1. **[BREAKING] `ENABLE_USER_MANAGEMENT` removed**: user management is always on, and the Keycloak-managed (JWT-claims) mode is no longer supported. Users, roles, and project memberships are stored in the platform database. The `applications` and `applications_admin` Keycloak attributes are read only on the first login of a user.
+
+   Deployments that did not set `ENABLE_USER_MANAGEMENT=true` (the default was `false`) must complete the one-time Keycloak user migration to keep project assignments. See [Upgrading a Keycloak-managed Deployment](../../configuration/access-control/platform-managed-mode-configuration.md#upgrading-a-keycloak-managed-deployment).
+
+   :::tip Configuration housekeeping
+   If the AI/Run CodeMie Backend Helm chart values still contain `ENABLE_USER_MANAGEMENT`, it can be safely removed.
+   :::
+
 </details>
 
 ## November 2026 {#2026-11}
