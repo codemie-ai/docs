@@ -66,7 +66,7 @@ Incremental indexing is currently only available for Jira. Other data sources re
 
 ## Automatic Reindexing with Scheduler
 
-Instead of manually triggering reindexing, you can configure automatic reindexing schedules directly in the data source settings. The built-in scheduler is available for all data source types except Provider and File data sources.
+Instead of manually triggering reindexing, you can configure automatic reindexing schedules directly in the data source settings. The built-in scheduler is available for all data source types except File data sources. Scheduling for Provider data sources additionally requires administrator setup, see [Add and Index Provider Data Source](../datasources-types/add-provider-datasource.md#scheduled-reindexing).
 
 ### Setting Up Automatic Reindexing
 
@@ -122,6 +122,7 @@ When automatic reindexing is triggered by the scheduler, different data sources 
 | Jira                    | `incremental_reindex()` | Incremental | Only fetches issues updated since `last_reindex_date` |
 | X-ray                   | `reprocess()`           | Full        | Complete reindexing of test data                      |
 | AWS Knowledge Bases     | `reprocess()`           | Full        | Complete reindexing of knowledge base content         |
+| Provider                | Provider reindex        | Full        | Reindex request dispatched to the provider            |
 
 ## Indexing Best Practices
 
@@ -137,8 +138,8 @@ The built-in automatic reindexing scheduler availability by data source type:
 | Google Docs         | ✅ Available        |
 | AWS Knowledge Bases | ✅ Available        |
 | X-ray               | ✅ Available        |
+| Provider            | ✅ Available        |
 | File                | ❌ Not available    |
-| Provider            | ❌ Not available    |
 
 ### Monitoring Indexing Status
 
