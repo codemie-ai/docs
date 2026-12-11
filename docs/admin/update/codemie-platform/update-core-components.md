@@ -126,6 +126,16 @@ import TabItem from '@theme/TabItem';
   </TabItem>
 </Tabs>
 
+:::warning White-label brand
+If your deployment uses a [white-label brand](/admin/configuration/codemie/white-label/), add the option `--brand` to this command. A run without `--brand` restores the default brand in the UI and in the API emails.
+
+```bash
+bash helm-charts.sh --cloud <cloud> --version x.y.z --mode update --brand
+```
+
+Before it deploys anything, the script checks the brand ConfigMaps in the cluster. When they hold a brand and `--brand` is missing, it prints a warning. In a terminal it also asks `Continue and restore the default brand? [y/N]`, and the default answer stops the script. Without a terminal, for example in a pipeline, the run continues with the warning. A deployment without a brand does not use the option: with `--brand` and no brand file, the script stops.
+:::
+
 #### Update Sequence
 
 The automated script updates components in the following order to ensure compatibility:
