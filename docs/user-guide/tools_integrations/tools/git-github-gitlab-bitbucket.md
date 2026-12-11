@@ -12,7 +12,7 @@ import TabItem from '@theme/TabItem';
 
 # GitHub/GitLab/Bitbucket
 
-AI/Run CodeMie assistants can work with Git repositories. Apart from integrating the Git tool for such purposes, assistants must also know what repository to deal with. To connect an assistant with a repository, it is required to provide the repository link or upload the codebase and specify the target branch to work with.
+AI/Run CodeMie assistants can work with Git repositories. Besides the Git tool itself, an assistant needs to know which repository to work on. It gets that from either an indexed Code data source attached to the assistant, or the repository URL and branch named in the assistant instructions. With the second option, no data source is needed. See [Choose Which Repository the Git Tools Use](#3-choose-which-repository-the-git-tools-use).
 
 Integrating Version Control Systems allows assistants to navigate code repositories and perform various actions, whether it is simple code analysis or creating pull requests with code that solves the problem indicated in a Jira task. This integration is required when adding a code repository.
 
@@ -189,10 +189,10 @@ A successful sign-in is required before the integration can be saved. The save b
 - Click **Save** to create the integration
 
 :::note
-The project name for the integration must match the project of the indexed repository.
+When the Git tools work on an indexed Code data source, the project name for the integration must match the project of the indexed repository.
 :::
 
-That's it. Now code repositories can be added to the AI/Run CodeMie account.
+That's it. The Git tools can now work with repositories on that host.
 
 ## 2a. Connect from Chat (GitLab OAuth only)
 
@@ -207,3 +207,44 @@ To connect:
 :::info
 This in-chat connect gate appears only for GitLab OAuth integrations. Members using a Personal Access Token integration do not see this prompt.
 :::
+
+## 3. Choose Which Repository the Git Tools Use
+
+In the assistant form, add the **Git** toolkit under **Tools configuration** and select the tools the assistant needs. The repository the tools work on depends on whether the assistant also has a **Code** data source.
+
+### Without a Code data source
+
+Name the repository URL and the branch in the assistant instructions, for example:
+
+```text
+Work on the repository https://github.com/org/repo. Use the branch develop, and open pull requests into main.
+```
+
+The assistant passes the repository URL on every Git tool call, and the branch where one is needed:
+
+- Tools that work on a branch, such as reading, creating, updating or deleting files, use the **branch** named in the call. When no branch is given, they use the branch last created or switched to in the same repository.
+- **Create branch** starts from the repository's default branch when no start branch is given. **Create pull request** takes the source branch and merges into the repository's default branch when no **base branch** is given.
+- File changes are never written to the default branch implicitly.
+- Tools that do not work on a branch, such as listing branches or reading pull request changes, take only the repository URL.
+
+If the repository URL is missing, or a file tool gets no branch and none was created or switched to earlier, the tool returns an error asking for it from the assistant instructions instead of guessing.
+
+The credentials come from the Git integration selected on the Git toolkit:
+
+| Git integration selected on the Git toolkit or its tools | Repositories the tools can use                                                                                                                                                     |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| One integration                                          | Only repositories on that integration's host. A URL on any other host is rejected before the integration's token is used.                                                          |
+| None                                                     | None. No Git tools are available. When you save the assistant, the Git tools are listed as needing an integration that is not configured. Select a Git integration on the toolkit. |
+| Different integrations on the toolkit and its tools      | None. No Git tools are available. Select a single Git integration.                                                                                                                 |
+
+:::note
+
+- Repository URLs must use the same scheme and host as the integration URL (normally `https`) and must not contain credentials.
+- This mode supports GitHub, GitLab, and Bitbucket. **Azure DevOps Repos** still needs a Code data source. See [Azure DevOps](./git-azuredevops.md).
+- On GitHub, creating and deleting files on the default branch is refused, but updating files is not. Use the provider's protected-branch settings on GitHub, GitLab and Bitbucket to restrict writes to the default branch.
+
+:::
+
+### With a Code data source
+
+The Git tools work on the indexed repository of the attached Code data source, and do not take a repository URL. This does not change when a Git integration is also selected on the Git toolkit.
