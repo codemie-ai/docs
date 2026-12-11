@@ -390,3 +390,78 @@ showing a real-time summary of the project's model configuration:
 A **Configure** link on the **Model availability** card navigates directly to the **Models** tab.
 
 ![Overview tab — Models and usage section showing model availability count, automatic routing status, and premium models visibility](./images/project-overview-models-usage.png)
+
+## Audit Tab
+
+The **Audit** tab of the project details page lists the recorded activity events of a single project, such as budget updates and role changes.
+
+### Access
+
+The **Audit** tab is shown when all of the following conditions are met:
+
+- The project is not a personal project.
+- The project has a project instance ID.
+- The current user is a Platform Admin, a Maintainer, or a Project Admin of the project.
+
+The tab is hidden for Auditors, regular users, and personal projects. Opening the Audit URL directly without these permissions shows the message "You do not have access to this section."
+
+### Audit Table
+
+![Audit tab of a project with filters and event table](./images/project-audit-tab.png)
+
+The table contains one row per recorded event and has the following columns:
+
+| Column      | Description                                                                                                                                           |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **When**    | Date and time of the event, with the date on the first line and the time on the second line. Sortable.                                                |
+| **Who**     | Name of the user who triggered the event, with the email below it. Shows the email alone if the name is absent, and `system` if neither is available. |
+| **Area**    | Category of the event.                                                                                                                                |
+| **Subject** | The affected entity: entity type and entity name, or `—` if the event has no subject.                                                                 |
+| **Action**  | Action badge, for example **Budget updated**, **Role updated**, or **Project updated**. Events that changed fields also show the number of changes.   |
+| **Values**  | Field-level changes of the event. See [Values Column](#values-column).                                                                                |
+
+The color of the **Action** badge depends on the event type: created and added events, deleted and removed events, and updated events use different colors, and any other event type uses a neutral badge. For events that changed fields, a line under the badge shows `1 change` or `N changes`.
+
+### Values Column
+
+Each change is shown as the field name followed by the previous value, an arrow, and the new value. The previous value is highlighted in the danger color and the new value in the success color.
+
+- For project budget category events, the cell starts with the **Category** label and the category name below it, for example `premium_models`. It is shown above the field changes and the additional details. Project budget group events and events of other areas have no **Category** line.
+- Some fields are reported by name only, without the previous and the new value. For such a field the cell shows a single line instead of the previous value, the arrow, and the new value: **Description changed** for the `description` field, and **Category allocation changed** for the `categories` field of a project budget group. If the event does record a value for the field, it is shown as a regular change.
+- For any other field, if the previous or the new value was not recorded for an event, `Unavailable` is shown in its place. The recorded values are never reconstructed.
+- Below the field changes, or on their own if the event has no field changes, the cell lists additional event details as a label and value pair:
+  - **Domain**, only if it differs from the **Area** of the event.
+  - Other recorded attributes of the event, for example **Project role** and **Is project admin**. Which attributes are listed depends on the event type.
+  - **Actor ID**, if the event records the user who triggered it.
+- Technical attributes, such as the correlation ID and the currency, are not shown.
+- If the event has no values to show, the cell contains `—`.
+
+A limited number of rows is visible by default. When more rows exist, the **+N more** button expands the list, and **Show less** collapses it again.
+
+### Filters, Sorting, and Pagination
+
+The following filters are located above the table:
+
+| Filter     | Description                                                                |
+| ---------- | -------------------------------------------------------------------------- |
+| **Area**   | Multi-select of event categories. The placeholder is `Any area`.           |
+| **Action** | Multi-select of actions. The placeholder is `Any action`.                  |
+| **Actor**  | Selector of the user who triggered the event. The placeholder is `Anyone`. |
+| **From**   | Start date and time of the period.                                         |
+| **To**     | End date and time of the period.                                           |
+
+Filters are combined. Filtering, sorting, and pagination are processed on the server. Every filter change returns the table to the first page. The **Clear filters** button appears when at least one filter is set, and resets all filters and the sort order.
+
+Clicking the **When** header toggles the sort order between newest first (default) and oldest first.
+
+The pagination bar below the table shows the total number of items and allows switching between pages. The page size is selectable: 10, 20, 50 (default), or 100 items.
+
+### Empty, Loading, and Error States
+
+| State                 | What is shown                                                                                               |
+| --------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Loading               | The table shows its loading indicator.                                                                      |
+| No events, no filters | A message that no audit events have been recorded for the project.                                          |
+| No events, filtered   | "No audit events match the selected filters." Use **Clear filters** to reset the filters.                   |
+| Recording disabled    | "Activity recording is disabled for this project." The table is not displayed.                              |
+| Error                 | The error message with a **Retry** button, which reloads the filter options and the current page of events. |
