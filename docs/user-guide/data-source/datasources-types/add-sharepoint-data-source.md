@@ -71,7 +71,7 @@ Read-only sign-in uses `SHAREPOINT_OAUTH_READ_ONLY_SCOPES`, and read/write sign-
 Open a data source to view its details:
 
 - The header shows **Shared with project: `<project name>`**, or **Not shared**.
-- The **Access** row in the SharePoint properties shows one of the following values. The row is omitted for data sources created before the setting existed.
+- The **Access** row in the SharePoint properties shows one of the following values. Data sources created before the setting existed show **Read/write**.
   - **Read-only**: the read-only mode is confirmed as enforced.
   - **Read/write**: the data source is not restricted.
   - **Read-only (not enforced by integration credentials)**: the data source uses an integration, whose permissions are not changed.
@@ -84,5 +84,5 @@ The **Shared** icon in the data source list shows only the sharing state. The ac
 Open the data source and click **Edit**. The **Read-only** and **Shared with project** switches can be changed, and the project can be moved.
 
 - Only the data source owner, a project administrator or a platform administrator can change **Read-only**, **Shared with project** or the project. Other users receive `Only the owner, a project admin or a platform admin can change read_only, project_space_visible or the project of a data source.`
-- For Microsoft sign-in, changing **Read-only** requires a new sign-in and must be applied with **Save & Reindex**, which installs the new token. Saving without a new sign-in fails with `Changing read-only access needs a new Microsoft sign-in. Re-authenticate, then save.` A plain save fails with `Changing read-only access is applied by Save & Reindex, which installs the new Microsoft sign-in.`
+- For Microsoft sign-in, changing **Read-only** requires a new sign-in and must be applied with **Save & Reindex**, which installs the new token. The edit form blocks both mistakes before saving: without a new sign-in it shows `Please sign in with Microsoft before saving`, and a plain **Save** shows `Use Save & Reindex to change read-only access.` next to the switch. Requests sent directly to the API return `Changing read-only access needs a new Microsoft sign-in. Re-authenticate, then save.` or `Changing read-only access is applied by Save & Reindex, which installs the new Microsoft sign-in.`
 - Reindexing a Microsoft-authenticated data source asks for re-authentication. The sign-in uses the scopes that match the current **Read-only** setting.
