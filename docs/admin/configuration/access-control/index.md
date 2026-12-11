@@ -8,23 +8,23 @@ pagination_prev: admin/configuration/index
 
 This guide provides a complete workflow for configuring user authentication and authorization for the AI/Run CodeMie platform.
 
-## Deployment Modes
+## User Management
 
-The platform supports two user management modes. The active mode is controlled by the
-`ENABLE_USER_MANAGEMENT` environment variable in your deployment configuration.
+Users, platform roles, and project memberships are stored in the platform database and managed
+through the in-app UI. The identity provider (for example, Keycloak) authenticates users.
 
-|                                 | **Keycloak-managed mode** (`ENABLE_USER_MANAGEMENT=False`) | **Platform-managed mode** (`ENABLE_USER_MANAGEMENT=True`)            |
-| ------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------- |
-| **Roles & project access**      | Read from Keycloak JWT claims on every request             | Stored in the platform database; synced from IDP once on first login |
-| **Assigning projects to users** | Keycloak `applications` / `applications_admin` attributes  | In-app UI: Settings → Administration → Projects management           |
-| **Managing users**              | Keycloak admin interface                                   | In-app UI: Settings → Administration → Users management              |
-| **Local authentication**        | Not available                                              | Supported (`IDP_PROVIDER=local`)                                     |
+- **Roles and project access:** stored in the platform database and seeded from IDP claims once, on the first login of a user.
+- **Assigning projects to users:** in-app UI, Settings → Administration → Projects management.
+- **Managing users:** in-app UI, Settings → Administration → Users management.
+- **Local authentication:** supported (`IDP_PROVIDER=local`).
 
-A third mode, [IdP-managed mode](./idp-managed-mode-configuration.md) (Enterprise package), lets the identity provider own users,
+On the first login of a user, the platform creates a user record seeded from the IDP claims: the
+administrator role, project memberships, and project administrator flags. Later logins synchronize
+only profile fields (name, email, picture) and never overwrite roles or memberships stored in the
+platform database.
+
+As an alternative, [IdP-managed mode](./idp-managed-mode-configuration.md) (Enterprise package) lets the identity provider own users,
 the administrator role, and project membership through the management API, and refuses these changes in the platform.
-
-The workflow below applies to both modes. Steps that differ between modes are marked
-accordingly.
 
 ## Prerequisites
 
@@ -73,12 +73,12 @@ After a user is created via any method from Part 1, they **cannot sign in** unti
 
 Assigning permissions to users. The configuration path depends on the role:
 
-- **[Step 2.1: Assign a Role](./user-authorization/assign-roles.md)** — Grants platform-level capabilities and enables sign-in. Required in both modes.
-- **[Step 2.2: Assign Attributes](./user-authorization/assign-attributes.md)** — _(Keycloak-managed mode only)_ Required for `developer` users to access projects via Keycloak JWT attributes.
+- **[Step 2.1: Assign a Role](./user-authorization/assign-roles.md)** — Grants platform-level capabilities and enables sign-in. Required.
+- **[Step 2.2: Assign Attributes](./user-authorization/assign-attributes.md)** — _(Optional)_ Pre-assigns projects to a user. The attributes are read only on the first login of the user.
 
-:::info Platform-managed mode — Step 2.2 not required
-If `ENABLE_USER_MANAGEMENT=True`, skip Step 2.2. Project and role assignments are managed
-through the in-app UI after the user signs in for the first time.
+:::info Project access is managed in the in-app UI
+Project and role assignments are managed through the in-app UI after the user signs in for the
+first time. Step 2.2 is not required.
 See [Project & User Management](../../../user-guide/project-user-management/projects.md).
 :::
 

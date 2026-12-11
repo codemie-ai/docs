@@ -7,16 +7,16 @@ pagination_prev: admin/configuration/access-control/user-authorization/user-auth
 pagination_next: admin/configuration/access-control/user-authorization/configure-guest-mapper
 ---
 
-:::warning Keycloak-managed mode only
-This step applies **only** to deployments with `ENABLE_USER_MANAGEMENT=False` (Keycloak-managed mode),
-where user roles and project access are controlled entirely by Keycloak JWT claims.
+:::info Optional step
+Project and role assignments are managed through the in-app UI. See
+[Project & User Management](../../../../user-guide/project-user-management/projects.md).
 
-If your deployment has `ENABLE_USER_MANAGEMENT=True` (Platform-managed mode), **skip this page**.
-Project and role assignments are managed through the in-app UI instead.
-See [Project & User Management](../../../../user-guide/project-user-management/projects.md).
+The attributes below are read **only once, on the first login** of a user, to create the initial
+project memberships in the platform database. Changing the attributes of a user who has already
+signed in has no effect. Use the in-app UI to change the project access of existing users.
 :::
 
-Attributes define which projects a user with the `developer` role can access and what permissions they have within those projects. This step is **required** for all users with the `developer` role in Keycloak-managed mode.
+Attributes define which projects a user with the `developer` role is assigned to on the first login and what permissions they have within those projects. This step is **optional**: users without attributes can sign in and are assigned to projects later in the in-app UI.
 
 ## Understanding Attributes
 
@@ -26,7 +26,7 @@ Attributes define which projects a user with the `developer` role can access and
 | `applications_admin` | **Project Administrator** | Allows the user to manage **all assistants in the project** and **project-specific integrations**. | Enter a comma-separated list of project names where the user has admin rights.                                                    |
 
 :::info Automatic Project Creation
-The system is designed to streamline project setup. When you assign the `applications` attribute to a user, any project listed in the **Value** that does not already exist will be **created automatically** on the platform.
+The system is designed to streamline project setup. When you assign the `applications` attribute to a user, any project listed in the **Value** that does not already exist will be **created automatically** on the platform on the first login of the user.
 
 This behavior applies to both personal and shared projects:
 
@@ -82,4 +82,4 @@ For project administrator access:
 
 ### 5. Save Changes
 
-Click **Save** to apply the attributes. The user now has access to the specified projects.
+Click **Save** to apply the attributes. The user is assigned to the specified projects on the first login.

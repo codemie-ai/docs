@@ -78,7 +78,7 @@ Analytics Dashboard
 The Analytics Dashboard will open, displaying comprehensive monitoring and management tools for LLM usage, costs, and activity metrics.
 
 Access Permissions and Data Visibility  
-The Analytics Dashboard data visibility depends on your user role and permissions defined in JWT attributes:
+The Analytics Dashboard data visibility depends on your user role and permissions:
 
 Regular Users  
 Regular users without admin privileges:

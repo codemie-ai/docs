@@ -20,13 +20,6 @@ and member management controls are not available to them.
 
 To access Projects Management, click the **Profile** icon in the bottom-left corner → **Settings → Administration → Projects management**.
 
-:::info Admin configuration required
-Projects Management is only available when **Platform-managed mode** is enabled. If the
-**Projects management** tab is not visible, ask your administrator to follow the
-[Platform-managed Mode Configuration](../../admin/configuration/access-control/platform-managed-mode-configuration.md)
-guide.
-:::
-
 :::note IdP-managed mode
 In [IdP-managed mode](../../admin/configuration/access-control/idp-managed-mode-configuration.md) (Enterprise package), the identity provider (IdP) owns project membership. The controls for these changes are hidden in the interface, and the platform API refuses the requests. Changes are made in the IdP and reach the platform with the next run of the sync job.
 :::

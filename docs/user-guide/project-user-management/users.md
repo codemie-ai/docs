@@ -18,13 +18,6 @@ description: View and manage all platform users in AI/Run CodeMie. Inspect user 
 Regular users manage project members from the [Projects Management](./projects.md) page.
 :::
 
-:::info Admin configuration required
-Users Management is only available when **Platform-managed mode** is enabled. If this tab
-is not visible, ask your administrator to follow the
-[Platform-managed Mode Configuration](../../admin/configuration/access-control/platform-managed-mode-configuration.md)
-guide.
-:::
-
 :::note IdP-managed mode
 In [IdP-managed mode](../../admin/configuration/access-control/idp-managed-mode-configuration.md) (Enterprise package), the identity provider (IdP) owns users and the administrator role. Changes to these data are made in the IdP and reach the platform with the next run of the sync job. The controls for these changes are hidden in the interface, and the platform API refuses the requests. The user type and the maintainer and auditor flags are read-only.
 :::
@@ -154,8 +147,6 @@ for details.
 :::info Prerequisites
 The Budget Spending widget requires:
 
-- **Platform-managed mode** enabled (`ENABLE_USER_MANAGEMENT=True`). See
-  [Platform-managed Mode Configuration](../../admin/configuration/access-control/platform-managed-mode-configuration.md).
 - **Budget management** enabled (`viteEnableBudgetManagement: true`). See
   [Platform Administration](../../admin/configuration/codemie/platform-administration.md).
   :::
@@ -272,11 +263,6 @@ rules, see [Default Project in Budget Management](../budget-management/index.md#
 Assigning a default project is useful when a user works across several projects and the
 organization needs that user's spend charged to one predictable project budget — for example,
 the budget of the user's department.
-
-:::note
-The default project described here is unrelated to the Keycloak **Assign Default Project**
-mapper. That mapper only creates a personal project in Keycloak-managed mode.
-:::
 
 ### How the Default Project Is Determined
 
