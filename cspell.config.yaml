@@ -28,6 +28,9 @@ words:
   - HMAC
   - apng
   - dbuser
+  - glab
+  - keywrap
+  - Encrypter
   - serviceaccount
   - codemie
   - passwordless
