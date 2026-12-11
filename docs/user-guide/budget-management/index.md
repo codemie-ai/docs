@@ -170,8 +170,8 @@ Fallback requests are marked in usage analytics with the `budget_fallback_from` 
 whether the charge landed on the `default_project` or the `personal` budget. The `project`
 field records the project whose budget was actually charged.
 
-For the full attribution specification — including workflow nodes, triggers, CLI edge cases,
-and IDP-claims mode — see [Budget Attribution](./budget-attribution.md).
+For the full attribution specification — including workflow nodes, triggers, and CLI edge cases —
+see [Budget Attribution](./budget-attribution.md).
 
 #### Changing or Removing the Default Project
 

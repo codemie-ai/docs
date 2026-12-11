@@ -130,10 +130,9 @@ This step is mandatory. Without these mappers, new users who sign in via SSO wil
 
 Mappers automate the permission assignment process by granting default permissions to every new user during their first sign-in.
 
-:::info Platform-managed mode — Mapper 2 not required
-If your deployment has `ENABLE_USER_MANAGEMENT=True`, **Mapper 2 (Assign Default Project) is
-not needed**. Project access is managed in the in-app UI after first login.
-Configure only Mapper 1 (role) and optionally Mapper 3 (picture).
+:::info Project access is managed in the in-app UI
+Project access is managed in the in-app UI after first login, so no mapper for projects is needed.
+Configure Mapper 1 (role) and optionally Mapper 2 (picture).
 :::
 
 ---
@@ -161,40 +160,7 @@ Configure and save the mapper: Fill in the fields with the following values and 
 
 ---
 
-**Mapper 2: Assign Default Project (Keycloak-managed mode only)**
-
-This mapper automatically creates a personal project for each new SSO user by mapping their
-email to the `applications` Keycloak attribute. For more details, see
-[Step 2.2: Assign Attributes](../user-authorization/assign-attributes.md).
-
-:::info
-If `ENABLE_USER_MANAGEMENT=True`, skip this mapper. Personal projects are created
-automatically by the platform on first login without Keycloak attributes.
-:::
-
-Navigate back to the **Mappers** tab and click **Add mapper** again.
-
-Configure and save the mapper: Fill in the fields with the following values and click **Save**:
-
-- **Name:** `codemie-attribute`
-- **Sync Mode Override:** `Import`
-- **Mapper Type:** `Attribute Importer`
-- **Claim:** `email`
-- **User Attribute Name:** `applications`
-
-![Attribute Mapper Configuration](@site/docs/admin/configuration/images/user-configuration/image-2025-9-19_4-43-39.png)
-
-Please note: Microsoft Azure Entra ID may provide email addresses using the following claims:
-
-- preferred_username
-- upn
-- email
-
-If the **applications** user attribute is not populated automatically, try using a different claim name.
-
----
-
-**Mapper 3: Sync Profile Picture (Optional)**
+**Mapper 2: Sync Profile Picture (Optional)**
 
 This mapper automatically syncs the user's profile picture from Entra ID to their Keycloak profile.
 
@@ -231,10 +197,6 @@ This final step confirms that everything is working correctly. To complete it, y
 :::note Next Step: Fine-Grained Permissions
 All new users who sign in via SSO will now be automatically created and granted the default
 `developer` role. To grant additional permissions (Project Administrator access or access to
-shared projects):
-
-- **Keycloak-managed mode** — find the user in the Keycloak user list and manage their attributes
-  via [Step 2.2: Assign Attributes](../user-authorization/assign-attributes.md).
-- **Platform-managed mode** — assign the user to projects through the in-app UI.
-  See [Project & User Management](../../../../user-guide/project-user-management/projects.md).
-  :::
+shared projects), assign the user to projects through the in-app UI.
+See [Project & User Management](../../../../user-guide/project-user-management/projects.md).
+:::

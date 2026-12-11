@@ -26,8 +26,9 @@ This page is written and verified for Keycloak. Other identity providers are cov
 The platform ships the API and the switch only. It does not ship the sync job, a scheduler, or a sync image.
 The job and its scheduling live on the customer side.
 
-IdP-managed mode builds on [Platform-managed mode](./platform-managed-mode-configuration.md): enabling it
-turns `ENABLE_USER_MANAGEMENT` on.
+IdP-managed mode builds on [user management](./platform-managed-mode-configuration.md): users, roles, and
+project memberships are stored in the platform database, and the identity provider writes them through the
+management API.
 
 ## What the Mode Changes
 

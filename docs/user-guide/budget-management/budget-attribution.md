@@ -26,12 +26,12 @@ runs. Every request follows two steps:
 
 ## Key Terms
 
-| Term                | Definition                                                                                                                                                                                                                                                                          |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Asset project**   | The project the assistant, workflow, or data source belongs to.                                                                                                                                                                                                                     |
-| **Default project** | The project assigned as the user's default in Users Management. Without an admin assignment: the user's personal project. Without a personal project: the alphabetically first of the user's projects. In IDP-claims mode (Users Management disabled): always the personal project. |
-| **Personal budget** | The user's personal or platform-level budget. The final step in every fallback chain.                                                                                                                                                                                               |
-| **Funded**          | A project is funded for a user when it has at least one active budget **and** an allocation for that user. A project budget with no allocation for the user counts as not funded for that user.                                                                                     |
+| Term                | Definition                                                                                                                                                                                             |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Asset project**   | The project the assistant, workflow, or data source belongs to.                                                                                                                                        |
+| **Default project** | The project assigned as the user's default in Users Management. Without an admin assignment: the user's personal project. Without a personal project: the alphabetically first of the user's projects. |
+| **Personal budget** | The user's personal or platform-level budget. The final step in every fallback chain.                                                                                                                  |
+| **Funded**          | A project is funded for a user when it has at least one active budget **and** an allocation for that user. A project budget with no allocation for the user counts as not funded for that user.        |
 
 ---
 
@@ -185,12 +185,6 @@ Usage analytics record each charged request with the following fields:
 ---
 
 ## Edge Cases
-
-### IDP-Claims Mode
-
-When the platform runs in IDP-claims mode (Users Management disabled), no admin-assigned
-default project is populated. The personal project is used as the derived default for every
-user — the same behavior as a user with no admin-assigned default.
 
 ### Budget Cache
 
