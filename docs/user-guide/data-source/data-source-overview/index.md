@@ -25,6 +25,7 @@ You can add various types of Data Sources to AI/Run CodeMie platform, such as:
 - **Google Docs**: Google documents for collaborative documentation
 - **Azure Devops Wiki**: Azure DevOps wiki pages for team documentation
 - **Provider**: Connect indexed repositories with external analysis toolkits for advanced code exploration
+- **SharePoint**: SharePoint pages, documents and lists, with optional read-only access — see [SharePoint Data Source](../datasources-types/add-sharepoint-data-source.md)
 
 ## Adding a Data Source
 
@@ -86,6 +87,7 @@ Specify data source type. It can be:
 - X-ray test cases
 - File (PPTX, DOCX, XLSX, PDF, CSV, and others as plain text)
 - Google document
+- SharePoint site
 
 :::tip
 The **Data Source Type** dropdown is sorted alphabetically and includes a scrollbar, making it easy to locate the required type even when many options are available.

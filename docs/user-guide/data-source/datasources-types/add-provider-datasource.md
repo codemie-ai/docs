@@ -3,7 +3,7 @@ id: add-provider-datasource
 title: Add and Index Provider Data Source
 sidebar_label: Add and Index Provider Data Source
 pagination_prev: user-guide/data-source/datasources-types/add-xwiki-data-source
-pagination_next: null
+pagination_next: user-guide/data-source/datasources-types/add-sharepoint-data-source
 ---
 
 # Add and Index Provider Data Source
