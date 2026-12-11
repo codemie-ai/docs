@@ -828,6 +828,10 @@ states:
 - **tool_args**: Override tool arguments (optional)
 - **next**: State transition configuration
 
+:::note
+The `pass_user_input` flag is set on the `tools` entry referenced by `tool_id`, not on the state. See [Tool Properties](./configuration-reference.md#tool-properties) for details and limits.
+:::
+
 ### 4.4 Custom Node State Configuration
 
 ```yaml
