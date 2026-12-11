@@ -54,7 +54,7 @@ Gateway API support is available for AWS deployments. Envoy Gateway is an option
 
 <h4>Code Executor</h4>
 
-1. **`sandbox-shared` mode removed** — the Code Executor now runs only in `sandbox-jobs` mode, which has been the default since [2.55.0](#v2-55-0). A leftover `CODE_EXECUTOR_SANDBOX_MODE=sandbox-shared` is treated as `sandbox-jobs` and logs a warning; remove it from your configuration.
+1. **`sandbox-shared` mode removed** — the Code Executor now runs only in `sandbox-jobs` mode, which has been the default since [2.55.0](#v2-55-0). A leftover `CODE_EXECUTOR_SANDBOX_MODE=sandbox-shared` is treated as `sandbox-jobs` and logs a warning; remove it from the configuration.
 
    :::warning Verify the Jobs requirements before upgrading
    If the Code Executor is enabled, the executor needs RBAC permissions for Jobs and, when `CODE_EXECUTOR_RUNTIME_CLASS_NAME` is set (default `gvisor`), that RuntimeClass must exist in the cluster. Otherwise executions fail.
