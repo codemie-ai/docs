@@ -432,3 +432,18 @@ details.release-archive > div > div {
   margin-right: 0.625rem;
   color: var(--ifm-color-emphasis-500);
 }
+
+/* Tables wrapped in <div className="table-nowrap-N">, N from 1 to 3: the first N columns stay on one line (object
+   names, namespaces, types), the last one may hold a list. */
+.markdown .table-nowrap-1 td:nth-child(1),
+.markdown .table-nowrap-2 td:nth-child(-n + 2),
+.markdown .table-nowrap-3 td:nth-child(-n + 3) {
+  white-space: nowrap;
+}
+
+.markdown .table-nowrap-1 td ul,
+.markdown .table-nowrap-2 td ul,
+.markdown .table-nowrap-3 td ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
