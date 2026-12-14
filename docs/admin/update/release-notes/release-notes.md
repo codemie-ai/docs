@@ -44,7 +44,7 @@ Do not upgrade LiteLLM beyond this version until it has been verified with CodeM
 
 - **CodeMie Keycloak Theme:** 2.71.0 → 2.75.1
 
-The image adds the neutral parent theme `codemie-base`. The themes `codemie` and `codemie-base` now have the types `login` and `email`. Keycloak child themes for white-label theming extend `codemie-base` and do not load with 2.71.0. The `codemie` login page does not change.
+The image adds the neutral parent theme `codemie-base`. The themes `codemie` and `codemie-base` now have the types `login` and `email`. Keycloak child themes for [white-label theming](../../configuration/codemie/white-label/index.md) extend `codemie-base` and do not load with 2.71.0. The `codemie` login page does not change.
 
 **Upgrade instructions:** [Keycloak Theme Setup](../3rd-party-components/keycloak/keycloak-theme-setup.md)
 
@@ -88,6 +88,8 @@ See [Code Executor Configuration](../../configuration/codemie/code-executor-conf
 <h4>White-Label Theming</h4>
 
 **New feature** — a deployment can present AI/Run CodeMie under a customer brand: product name, colors, logos, favicons, help links, platform emails, and the Keycloak login page and emails. The brand is described in theme packages and deployed with `helm-charts.sh --brand`, without a fork or an image build. For details, see [White-Label Theming](../../configuration/codemie/white-label/index.md).
+
+The Keycloak child theme extends the parent theme `codemie-base`, which is part of CodeMie Keycloak Theme 2.75.1 and later. The 2.75.0 charts still pin theme 2.71.0, so the Keycloak part of the brand needs the theme update from [2.76.0](#v2-76-0).
 
 Since 2.73.0, the `codemie-ui` chart mounts three brand ConfigMaps itself: `codemie-brand-css`, `codemie-brand-config` and `codemie-brand-assets`. The assets ConfigMap is mounted at `/usr/share/nginx/html/brand`, and the `brand-init` init container reads the CSS and config ConfigMaps. The API values mount the ConfigMap `codemie-brand-email`.
 
