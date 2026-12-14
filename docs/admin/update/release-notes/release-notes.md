@@ -44,7 +44,7 @@ Do not upgrade LiteLLM beyond this version until it has been verified with CodeM
 
 - **CodeMie Keycloak Theme:** 2.71.0 → 2.75.1
 
-The image adds the neutral parent theme `codemie-base`. The themes `codemie` and `codemie-base` now have the types `login` and `email`. Keycloak child themes for [white-label theming](../../configuration/codemie/white-label/index.md) extend `codemie-base` and do not load with 2.71.0. The `codemie` login page does not change.
+The image adds the neutral parent theme `codemie-base`. The themes `codemie` and `codemie-base` now have the types `login` and `email`. Keycloak child themes for [white-label theming](../../configuration/codemie/white-label/index.md) extend `codemie-base`. The `codemie` login page does not change.
 
 **Upgrade instructions:** [Keycloak Theme Setup](../3rd-party-components/keycloak/keycloak-theme-setup.md)
 
