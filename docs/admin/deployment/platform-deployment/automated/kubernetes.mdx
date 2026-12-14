@@ -22,7 +22,7 @@ Scripted deployment is recommended for standard installations as it automates co
 
 The `helm-charts.sh` script from the [codemie-helm-charts](https://gitbud.epam.com/epm-cdme/codemie-helm-charts) repository automates the installation of:
 
-- **Infrastructure services** — Nginx Ingress Controller, cloud-specific Storage Class
+- **Infrastructure services** — Nginx Ingress Controller, cloud-specific Storage Class, optional Envoy Gateway
 - **Data layer** — Elasticsearch
 - **Security components** — Keycloak Operator, Keycloak, OAuth2 Proxy
 - **Messaging system** — NATS, NATS Auth Callout
@@ -254,9 +254,29 @@ bash get-codemie-latest-release-version.sh -c key.json
 | --------- | ------------------------------------------------------------------- |
 | `litellm` | LiteLLM Proxy — unified LLM API, multi-model routing, cost tracking |
 | `pgadmin` | PostgreSQL admin interface for database inspection                  |
+| `envoy`   | Envoy Gateway — Gateway API controller and the `codemie` Gateway    |
 
 :::warning LiteLLM Configuration Required
 If deploying with `--optional litellm`, complete the [LiteLLM Proxy Installation and Configuration Guide](../../extensions/litellm-proxy/index.md) **before** running the deployment script.
+:::
+
+:::info Envoy Gateway
+With `--optional envoy`, the script installs the `envoy-gateway` Helm chart into the `envoy-gateway-system` namespace, using `envoy-gateway/values-<cloud>.yaml`. The chart installs the Envoy Gateway controller (`gateway-helm` 1.10.0) and creates the following cluster-level resources:
+
+- `GatewayClass` named `envoy`
+- `Gateway` named `codemie`, with an HTTP listener on port 443 and a TCP listener on port 4222 (NATS)
+- `EnvoyProxy` configuration, which exposes the proxy service named `codemie` with the type set in `envoyProxy.serviceType`
+- `ClientTrafficPolicy` for forwarded headers and client IP detection
+
+Routes are accepted only from the namespaces listed in `envoyGateway.allowRoutesFrom` (HTTP) and `envoyGateway.allowTCPRoutesFrom` (TCP) in the values file. The component is installed in the `all` and `recommended` modes and is not touched by the `update` mode.
+
+Envoy Gateway is installed next to the Nginx Ingress Controller and does not replace it. The `envoy-gateway/values-aws.yaml` file is currently the only values file provided in the chart, so the option is available for AWS deployments.
+:::
+
+:::warning Enable `envoy-config` in codemie-platform-config
+The `envoy-config` sub-component of the `codemie-platform-config` chart is disabled by default (`envoy-config.enabled: false`). It creates the Envoy Gateway security policies (OIDC and JWT authentication) and extension policies for CodeMie. Before running the script with `--optional envoy`, set `envoy-config.enabled: true` in `codemie-platform-config/values-<cloud>.yaml` and review the `%%DOMAIN%%` and OIDC client settings in that section. Without it, the Gateway is installed but the CodeMie routes are not protected by these policies.
+
+For details, see [Platform Configuration](../manual/kubernetes/platform-config.mdx).
 :::
 
 Skip this step if not deploying optional components.
@@ -273,8 +293,11 @@ bash helm-charts.sh --cloud aws --version <version> --mode all
 # With LiteLLM proxy for multi-model routing
 bash helm-charts.sh --cloud aws --version <version> --mode all --optional litellm
 
+# With Envoy Gateway
+bash helm-charts.sh --cloud aws --version <version> --mode all --optional envoy
+
 # With all optional components
-bash helm-charts.sh --cloud aws --version <version> --mode all --optional litellm,pgadmin
+bash helm-charts.sh --cloud aws --version <version> --mode all --optional litellm,pgadmin,envoy
 
 # Cluster with existing Nginx Ingress (skip ingress installation)
 bash helm-charts.sh --cloud aws --version <version> --mode recommended
@@ -332,13 +355,13 @@ The deployment script is idempotent — you can safely re-run it after a failure
 
 ### Script Parameters
 
-| Parameter       | Description               | Required | Values                                 |
-| --------------- | ------------------------- | -------- | -------------------------------------- |
-| `-h, --help`    | Show help message         | No       | —                                      |
-| `-c, --cloud`   | Target cloud provider     | Yes      | `aws`, `gcp`, `azure`                  |
-| `-v, --version` | CodeMie component version | Yes      | e.g., `2.26.0`                         |
-| `-m, --mode`    | Installation mode         | Yes      | `all`, `recommended`, `update`         |
-| `--optional`    | Optional components       | No       | `litellm`, `pgadmin` (comma-separated) |
+| Parameter       | Description               | Required | Values                                          |
+| --------------- | ------------------------- | -------- | ----------------------------------------------- |
+| `-h, --help`    | Show help message         | No       | —                                               |
+| `-c, --cloud`   | Target cloud provider     | Yes      | `aws`, `gcp`, `azure`                           |
+| `-v, --version` | CodeMie component version | Yes      | e.g., `2.26.0`                                  |
+| `-m, --mode`    | Installation mode         | Yes      | `all`, `recommended`, `update`                  |
+| `--optional`    | Optional components       | No       | `litellm`, `pgadmin`, `envoy` (comma-separated) |
 
 ### Deployment Modes
 

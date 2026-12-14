@@ -97,6 +97,44 @@ To roll back, activate an earlier **Ready** version.
 
 To stop a version that is not needed, open its menu (**⋮**), select **Cancel version…**, and confirm. A version can be canceled until it passes the checks.
 
+## Download a Version
+
+CodeMie keeps the original file of every retained version, an HTML file or a ZIP. Managers can download it to change the content and upload it again as a new version. The file is saved with the name and type that it had at upload.
+
+Only managers (the owner of the application, the administrators of its project, and platform administrators) see the download action. People who can open the application but cannot update it, such as project members, people the application is shared with, and marketplace viewers, never see it.
+
+### Download the Active Version
+
+1. Open the menu (**⋮**) of the application card, the application details page, or the application viewer.
+2. Select **Download live version**.
+
+The original file of the **Active** version is saved. The menu has no **Download live version** item when the application has no active version. In that case, download a version from the version list.
+
+### Download Any Other Version
+
+1. Open the application details page.
+2. In the **Versions** section, open the menu (**⋮**) of the version.
+3. Select **Download**.
+
+Only versions with the **Ready** or **Active** status can be downloaded.
+
+### Versions That Cannot Be Downloaded
+
+**Download** is not shown for versions that have not passed the security checks, that is, versions with any status other than **Ready** or **Active**:
+
+- **Uploading**, **Queued**, **Checking**, and **Needs setup**: the version has not passed the checks yet;
+- **Rejected**: the version failed the security checks;
+- **Failed**: the checks did not finish;
+- **Canceled**: a manager canceled the version.
+
+:::note
+The restriction on **Rejected** versions is deliberate. A rejected file can contain malware or a credential, and saving it to a local machine could put the machine at risk. To fix a rejected version, read **Validation details** and prepare the files again from the source project, or download the last **Ready** version and change it, if that version is still retained. See [Rejection Reasons](#rejection-reasons).
+:::
+
+If the download fails, for example because of a network error, an error message is shown and no partial file is saved. Select **Download** again to retry.
+
+A version can be downloaded only while it is retained. See [Version Retention](#version-retention).
+
 ## Version Retention
 
 CodeMie keeps these versions:

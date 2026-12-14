@@ -225,19 +225,28 @@ confirmation dialog.
 An override pins one member to a fixed limit instead of the even share — a larger allowance for a
 heavy user, or a smaller one to rein someone in.
 
-1. In the **Project members** table, click the member's allocation for the category to change.
-2. The **Budget Override** dialog opens.
+1. In the **Project members** table, open the **Budget Override** dialog for the member.
+2. The dialog shows the **Platform**, **CLI**, and **Premium Models** categories side by side. A category that
+   already carries an override is tagged **Override**.
 
 ![Budget Override dialog for a project member](./images/budget-override-dialog.png)
 
-3. Confirm or change the **Budget category**.
-4. Set the **Hard limit** and **Soft limit** for this member.
-5. Optionally record an **Override reason** for audit purposes.
-6. Click **Save Override**.
+3. Set the **Hard Limit** and **Soft Limit** for each category to change. The **Max available** hint under
+   each field shows the highest value that can be entered.
+4. Optionally record an **Override reason** for audit purposes.
+5. Click **Save Override**.
 
 The member switches to fixed allocation mode, their amount is locked, and the rest of the project
-budget is re-divided evenly among the members still on an even share. Click **Clear Override** to
-return the member to the even split.
+budget is re-divided evenly among the members still on an even share.
+
+#### Returning to the Project Allocation
+
+The **Use project allocation** action at the bottom-left of the dialog returns the member to the
+default project allocation. It resets the hard and soft limits of all three categories at once,
+including categories that were not overridden.
+
+The action changes only the values displayed in the dialog. Nothing is persisted until
+**Save Override** is clicked. **Cancel** closes the dialog and leaves the saved allocations unchanged.
 
 :::warning
 A fixed override cannot exceed the project's hard limit for that category.

@@ -74,6 +74,16 @@ const sidebars: SidebarsConfig = {
                 'user-guide/assistants/copy-table',
                 'user-guide/assistants/chat-input-settings',
                 'user-guide/assistants/chat-notifications',
+                {
+                  type: 'category',
+                  label: 'Agent Workspace',
+                  link: {
+                    type: 'doc',
+                    id: 'user-guide/assistants/agent-workspace/agent-workspace',
+                  },
+                  collapsed: true,
+                  items: ['user-guide/assistants/agent-workspace/workspace-file-preview'],
+                },
               ],
             },
           ],
@@ -233,6 +243,7 @@ const sidebars: SidebarsConfig = {
                     'user-guide/tools_integrations/tools/mcp/clone-mcp-server',
                     'user-guide/tools_integrations/tools/mcp/mcp-server-instructions',
                     'user-guide/tools_integrations/tools/mcp/mcp-generated-files',
+                    'user-guide/tools_integrations/tools/mcp/mcp-management',
                   ],
                 },
               ],
@@ -425,6 +436,7 @@ const sidebars: SidebarsConfig = {
                 'user-guide/applications/hosted-applications/share',
                 'user-guide/applications/hosted-applications/open-and-view',
                 'user-guide/applications/hosted-applications/manage',
+                'user-guide/applications/hosted-applications/usage-analytics',
               ],
             },
             'user-guide/applications/integration-guide',
@@ -584,6 +596,7 @@ const sidebars: SidebarsConfig = {
                         'admin/deployment/platform-deployment/manual/kubernetes/k8s-components',
                         'admin/deployment/platform-deployment/manual/kubernetes/data-layer',
                         'admin/deployment/platform-deployment/manual/kubernetes/security-and-identity',
+                        'admin/deployment/platform-deployment/manual/kubernetes/platform-config',
                         'admin/deployment/platform-deployment/manual/kubernetes/plugin-engine',
                         'admin/deployment/platform-deployment/manual/kubernetes/core-components',
                         'admin/deployment/platform-deployment/manual/kubernetes/observability',
@@ -725,6 +738,19 @@ const sidebars: SidebarsConfig = {
                 'admin/configuration/codemie/project-budget-management',
                 'admin/configuration/codemie/provisioning-clients',
                 'admin/configuration/codemie/servicenow-budget-integration',
+                {
+                  type: 'category',
+                  label: 'White-Label Theming',
+                  link: {
+                    type: 'doc',
+                    id: 'admin/configuration/codemie/white-label/white-label-overview',
+                  },
+                  collapsed: true,
+                  items: [
+                    'admin/configuration/codemie/white-label/package-reference',
+                    'admin/configuration/codemie/white-label/keycloak-package-reference',
+                  ],
+                },
               ],
             },
             {
@@ -868,6 +894,18 @@ const sidebars: SidebarsConfig = {
               collapsed: true,
               items: [
                 'admin/update/codemie-platform/update-core-components',
+                {
+                  type: 'category',
+                  label: 'CodeMie Platform Config',
+                  link: {
+                    type: 'doc',
+                    id: 'admin/update/codemie-platform/codemie-platform-config/codemie-platform-config',
+                  },
+                  collapsed: true,
+                  items: [
+                    'admin/update/codemie-platform/codemie-platform-config/codemie-platform-config-1.0.0',
+                  ],
+                },
                 'admin/update/codemie-platform/update-image-pull-secret',
               ],
             },
@@ -927,6 +965,18 @@ const sidebars: SidebarsConfig = {
                 'admin/update/3rd-party-components/fluent-bit/fluent-bit-upgrade',
                 'admin/update/3rd-party-components/nats/nats-upgrade',
                 'admin/update/3rd-party-components/oauth2-proxy/oauth2-proxy-upgrade',
+                {
+                  type: 'category',
+                  label: 'Envoy Gateway',
+                  link: {
+                    type: 'doc',
+                    id: 'admin/update/3rd-party-components/envoy-gateway/envoy-gateway',
+                  },
+                  collapsed: true,
+                  items: [
+                    'admin/update/3rd-party-components/envoy-gateway/ingress-nginx-to-envoy-gateway-migration',
+                  ],
+                },
               ],
             },
           ],
