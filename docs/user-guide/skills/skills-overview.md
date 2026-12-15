@@ -64,11 +64,11 @@ Public skills can be discovered and attached from the Skills Marketplace.
 
 ## Guided Assistant Creation
 
-**Guided Assistant Creation** is a public skill provided by the platform. Attach it to a chat or an assistant and describe the assistant you need: the skill asks only about what is missing, shows a draft you can revise, and creates the assistant after you approve it.
+**Guided Assistant Creation** is a public skill provided by the platform. When it is attached to a chat or an assistant, the user describes the assistant they need. The skill asks only about what is missing, shows a draft the user can revise, and creates the assistant after the user approves it.
 
 ```
 User: "I need an assistant that answers questions about our Jira tickets"
-→ Skill offers your default project and asks what is missing
+→ Skill offers the user's default project and asks what is missing
 → Skill shows a draft: name, model, toolkits, datasources
 → User approves the creation prompt
 → Assistant is created and the skill reports where to find it
@@ -76,12 +76,12 @@ User: "I need an assistant that answers questions about our Jira tickets"
 
 **Good to know**
 
-- **Approval** - Nothing is created until you approve the creation prompt. On request, the skill can send one test message to the new assistant, also after your approval.
-- **Private by default** - The new assistant is shared with the project only if you ask for it.
-- **Only what you can use** - The draft includes only models, toolkits and datasources available to you in the project. The skill names anything it had to leave out.
+- **Approval** - Nothing is created until the user approves the creation prompt. On request, the skill sends one test message to the new assistant, also after approval.
+- **Private by default** - The new assistant is shared with the project only on request.
+- **Only available parts** - The draft includes only models, toolkits and datasources available to the user in the project. The skill names anything it had to leave out.
 - **Credentials** - If a selected toolkit has no integration credentials in the project, the assistant is not created and the skill lists the toolkits to set up.
 - **Same name** - If an assistant with the same name already exists in the project, the skill asks whether to rename it or create another one.
-- **Workflows** - The creation prompt is not available in workflows, so use the skill in a chat.
+- **Workflows** - The creation prompt is not available in workflows, so the skill creates assistants only in a chat.
 
 ## Marking Skills as Favorites
 
