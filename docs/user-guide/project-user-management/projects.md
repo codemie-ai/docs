@@ -511,7 +511,7 @@ The **Audit** tab is shown when all of the following conditions are met:
 - The project has a project instance ID.
 - The current user is a Platform Admin, a Maintainer, or a Project Admin of the project.
 
-The tab is hidden for Auditors, regular users, and personal projects. Opening the Audit URL directly without these permissions shows the message "You do not have access to this section."
+The tab is hidden for Auditors, regular users, and personal projects. Opening the Audit URL directly shows the message "This section is not available for personal projects." for a personal project, and "You do not have access to this section." in other cases.
 
 ### Audit Table
 
