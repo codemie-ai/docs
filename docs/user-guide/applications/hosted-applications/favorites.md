@@ -45,13 +45,13 @@ Favorite hosted applications are also listed on the **Favorites** page in the ma
 
 The filters narrow the favorites list and are kept in the page address, so a filtered view can be bookmarked or shared:
 
-| Filter         | Behavior                                                         |
-| -------------- | ---------------------------------------------------------------- |
-| **Search**     | Finds favorites by name or description.                          |
-| **Project**    | Shows applications that belong to the selected projects.         |
-| **Category**   | Shows applications in the selected categories.                   |
-| **Created by** | Lists the creators of favorites from all tabs, not only one tab. |
-| **Shared**     | **All**, **Shared with project**, or **Not shared**.             |
+| Filter                  | Behavior                                                                         |
+| ----------------------- | -------------------------------------------------------------------------------- |
+| **Search**              | Finds favorites by name or description.                                          |
+| **Project**             | Shows applications that belong to the selected projects.                         |
+| **Created by**          | Lists the creators of favorites from all tabs, not only one tab.                 |
+| **Categories**          | Shows applications in the selected categories.                                   |
+| **Shared with project** | **All**, **Yes**, or **No**: whether the application is shared with its project. |
 
 There is no **Status** filter on this tab.
 
