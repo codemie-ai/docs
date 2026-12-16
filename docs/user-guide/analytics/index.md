@@ -70,8 +70,8 @@ The dashboard opens on the **Insights** tab, which shows platform and CLI analyt
 - **Users** — **Platform Users** and **CLI Users**, with a switch between them.
 - **Platform Activity** — top assistants and workflows, assistant chats, workflow executions,
   and marketplace publications.
-- **CLI Usage** — usage by coding agent and, when user enrichment is enabled, CLI spend by
-  classification for users or projects.
+- **CLI Usage** — usage by coding agent (with user enrichment enabled, also primary skill and top
+  countries by cost), and CLI spend by classification and top spenders for users or projects.
 
 Each section appears only when the feature behind it is enabled for the instance, and loads when
 you scroll to it.
