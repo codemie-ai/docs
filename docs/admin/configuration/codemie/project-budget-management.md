@@ -24,6 +24,10 @@ Before managing project budgets, ensure the following are configured:
 
 ## Enabling Budget Management UI
 
+:::note Removed in 2.41.0
+The `viteEnableBudgetManagement` setting is removed since CodeMie **2.41.0**. The budget management UI no longer requires this flag.
+:::
+
 In the `codemie-ui` Helm chart `values.yaml`, set:
 
 ```yaml
