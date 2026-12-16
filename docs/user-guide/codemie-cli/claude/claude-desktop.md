@@ -23,6 +23,7 @@ added per profile, as described in [Available Models](./index.md#available-model
 
 ## Prerequisites
 
+- Execution Policy set to enable running scripts: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
 - CodeMie CLI installed: `npm install -g @codemieai/code`
 - Logged in with an SSO-backed CodeMie profile: `codemie profile login`
 - Claude Desktop installed
