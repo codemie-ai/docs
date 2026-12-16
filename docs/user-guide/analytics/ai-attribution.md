@@ -23,6 +23,12 @@ AI Attribution shows the sessions that developers' tools send through the CodeMi
 on for Claude Code and GitHub Copilot, see [Enable AI Analytics](../codemie-cli/enable-analytics.md).
 :::
 
+:::info Hide prompts for a project
+For projects that must not store prompt text, an administrator can turn on
+[Prompt Sanitization](./prompt-sanitization.md). CodeMie then keeps only command and skill names,
+ticket keys and MR/PR references from prompts, and replaces other content before storage.
+:::
+
 :::info Estimated costs
 Costs are estimated from token counts and model prices, before any invoice. Models without a
 configured price count as $0 and are listed in a notice above the figures.
