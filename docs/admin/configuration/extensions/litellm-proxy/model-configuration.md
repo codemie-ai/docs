@@ -408,6 +408,7 @@ Configuration examples for these models can be found in the provider-specific se
 | [`gpt-6.1-sol`](#gpt-61-sol)                                | GPT-6.1 Sol            |
 | [`gpt-6.1-terra-2026-10-26`](#gpt-61-terra)                 | GPT-6.1 Terra          |
 | [`gpt-6.2-sol`](#gpt-62-sol)                                | GPT-6.2 Sol            |
+| [`gpt-6.3-astra`](#gpt-63-astra)                            | GPT-6.3 Astra          |
 | [`gpt-audio-1.5`](#gpt-audio-15)                            | GPT Audio 1.5          |
 | [`codemie-text-embedding-ada-002`](#text-embedding-ada-002) | Text Embedding Ada-002 |
 | [`codemie-text-embedding-3-small`](#text-embedding-3-small) | Text Embedding 3 Small |
@@ -1511,6 +1512,29 @@ model_list:
     id: gpt-6.2-sol-polandcentral-0
     base_model: azure/gpt-6.2-sol
     label: "GPT-6.2 Sol"
+    mode: responses
+```
+
+</details>
+
+### GPT-6.3 series
+
+#### GPT-6.3 Astra
+
+<details>
+<summary><strong>GPT-6.3 Astra</strong></summary>
+
+```yaml
+- model_name: gpt-6.3-astra
+  litellm_params:
+    model: azure/gpt-6.3-astra-2026-12-11
+    api_base: https://api-base-polandcentral-0.openai.azure.com/
+    litellm_credential_name: default_azure_openai_credential
+    additional_drop_params: ["temperature", "top_p"]
+  model_info:
+    id: gpt-6.3-astra-polandcentral-0
+    base_model: azure/gpt-6.3-astra
+    label: "GPT-6.3 Astra"
     mode: responses
 ```
 
