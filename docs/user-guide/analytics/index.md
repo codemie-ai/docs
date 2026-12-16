@@ -59,13 +59,22 @@ To access the Analytics Dashboard:
 
 ![Analytics Dashboard Overview](./images/analytics-dashboard-overview.png)
 
-The dashboard opens on the **Insights** tab and displays:
+The dashboard opens on the **Insights** tab, which shows platform and CLI analytics on one page:
 
 - **Summary Metrics** — key cost and usage figures: total money spent, platform LLM cost,
   ELI cost, re-ranking cost, token counts (input, cached input, output, re-ranking), unique
-  active users, unique assistants invoked, and unique workflows invoked.
-- **Assistants & Workflows** — top assistants by total messages and workflows performance
-  table with execution metrics and success rates.
+  active users, unique assistants invoked, and unique workflows invoked. When CLI analytics is
+  enabled, a **CLI** group shows the CLI usage overview next to the overall figures.
+- **Spending Over Time**, **Money Spent Breakdown** and **LLM Usage** — where the money goes, by
+  source, project, user and model. See [Spend Inventory](./spend-inventory.md).
+- **Users** — **Platform Users** and **CLI Users**, with a switch between them.
+- **Platform Activity** — top assistants and workflows, assistant chats, workflow executions,
+  and marketplace publications.
+- **CLI Usage** — usage by coding agent and, when user enrichment is enabled, CLI spend by
+  classification for users or projects.
+
+Each section appears only when the feature behind it is enabled for the instance, and loads when
+you scroll to it.
 
 :::tip
 To view your personal spending against your budget limit, go to
@@ -107,7 +116,7 @@ Project Admins have limited access to analytics data scoped to their managed pro
 
 Users with the Auditor flag have the same analytics visibility as Platform Admins:
 
-- Access all dashboard tabs: **Insights**, **CLI Insights**, **AI/Run Adoption**, and **Leaderboard**
+- Access all dashboard tabs: **Insights**, **AI/Run Adoption**, and **Leaderboard**
 - View statistics for **all projects** in the organization
 - View statistics for **all users** using CodeMie
 - Access the full **Summary Metrics** panel
@@ -162,8 +171,7 @@ See [Routing Analytics](./routing-analytics.md) for an explanation of the dashbo
 ## Context Compression
 
 When Headroom context compression is enabled for the instance, the **Insights** tab shows the
-**Context Compression** section with original, compacted and saved tokens, savings over time and
-savings by strategy. See [Context Compression (Headroom)](../assistants/context-compression.md#in-analytics).
+**Context Compression** section with original, compacted and saved tokens and savings over time. See [Context Compression (Headroom)](../assistants/context-compression.md#in-analytics).
 
 ## Spend Inventory
 
