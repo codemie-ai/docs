@@ -105,7 +105,7 @@ The cron schedule is evaluated in the selected timezone. For example, `12 11 * *
 ### 4. Configure Resource Settings
 
 - **Resource Type**: Select **Workflow** (can also be Assistant or Datasources)
-- **Resource ID**: Enter the ID of your workflow
+- **Resource**: Search for the workflow by name and select it from the dropdown. The search starts after the first character is entered, and only resources of the selected type are listed. Entering a resource ID manually is not supported.
 
 ### 5. Add Starting Prompt (Optional)
 
