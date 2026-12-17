@@ -432,7 +432,6 @@ Each change is shown as the field name followed by the previous value, an arrow,
 - Below the field changes, or on their own if the event has no field changes, the cell lists additional event details as a label and value pair:
   - **Domain**, only if it differs from the **Area** of the event.
   - Other recorded attributes of the event, for example **Project role** and **Is project admin**. Which attributes are listed depends on the event type.
-  - **Actor ID**, if the event records the user who triggered it.
 - Technical attributes, such as the correlation ID and the currency, are not shown.
 - If the event has no values to show, the cell contains `—`.
 
