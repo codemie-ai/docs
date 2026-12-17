@@ -28,7 +28,7 @@ Creating a workflow from scratch can be complex, especially for first-time users
 
    ![Configure Template Variables dialog with two placeholder fields filled in](./images/configure-template-variables-dialog.png)
 
-   Provide a value for every field and click **Apply**. The template's YAML configuration, description, and start hint are filled in automatically with the provided values before the create form opens.
+   Provide a value for every field and click **Apply**. The template's YAML configuration, description, start hint, and conversation starters are filled in automatically with the provided values before the create form opens.
 
    Clicking **Cancel** on this dialog exits the create-from-template flow and returns to the templates list, without opening a blank workflow form.
 
@@ -38,15 +38,16 @@ Creating a workflow from scratch can be complex, especially for first-time users
 
 ### Workflow Configuration
 
-| Field                        | Description                                                                             |
-| ---------------------------- | --------------------------------------------------------------------------------------- |
-| **Project name**             | The AI/Run CodeMie project (pre-populated by default)                                   |
-| **Shared with Project Team** | Enable to allow teammates to view and use the workflow                                  |
-| **Name**                     | Unique name for the workflow (required, empty until it is entered)                      |
-| **Description**              | Brief description of the workflow's features and purpose (pre-filled from the template) |
-| **Start Hint**               | Optional hint shown to users when they start a new execution                            |
-| **Icon URL**                 | URL to an icon image for the workflow avatar                                            |
-| **Categories**               | Optional. Up to 3 categories that describe the workflow's use case                      |
+| Field                        | Description                                                                                     |
+| ---------------------------- | ----------------------------------------------------------------------------------------------- |
+| **Project name**             | The AI/Run CodeMie project (pre-populated by default)                                           |
+| **Shared with Project Team** | Enable to allow teammates to view and use the workflow                                          |
+| **Name**                     | Unique name for the workflow (required, empty until it is entered)                              |
+| **Description**              | Brief description of the workflow's features and purpose (pre-filled from the template)         |
+| **Start Hint**               | Optional hint shown to users when they start a new execution                                    |
+| **Conversation starters**    | Optional. Up to 4 example prompts shown in a new chat (pre-filled if the template defines them) |
+| **Icon URL**                 | URL to an icon image for the workflow avatar                                                    |
+| **Categories**               | Optional. Up to 3 categories that describe the workflow's use case                              |
 
 7. Click **Save** to save the workflow, or **Save and Run** to save and run it immediately.
 
@@ -68,7 +69,7 @@ datasource_ids: [ ${input:git_datasource_id} ]
 
 If the same placeholder name appears multiple times in a template, it is treated as a single variable — a value is requested for it only once, and that value is substituted everywhere the placeholder appears.
 
-When creating a workflow from a template that contains placeholders, the **Configure Template Variables** dialog lists every unique placeholder found in the template and requires a value for each before continuing. All values are substituted into the template's YAML configuration, description, and start hint before the workflow create form opens.
+When creating a workflow from a template that contains placeholders, the **Configure Template Variables** dialog lists every unique placeholder found in the template and requires a value for each before continuing. All values are substituted into the template's YAML configuration, description, start hint, and conversation starters before the workflow create form opens.
 
 :::note
 Placeholder variables (`${input:variable_name}`) are resolved once, when a workflow is created from a template. This is different from the `{{variable_name}}` syntax described in [Workflow Configuration Introduction](./configuration/introduction.md), which is resolved at workflow execution time.
