@@ -181,8 +181,12 @@ and IDP-claims mode — see [Budget Attribution](./budget-attribution.md).
   next request is attributed using the personal-project and first-project-by-name fallbacks.
 
 :::note
-The default project is controlled by administrators only. Users cannot choose the billing
-project per chat or per conversation, and the charged project is not shown to users in the chat.
+The default project is controlled by administrators only: Platform Admins and Maintainers set it
+in **Users Management**, and Project Admins can set their own project as the default of its
+members. See
+[Set the Project as a Member's Default Project](../project-user-management/projects.md#set-the-project-as-a-members-default-project).
+Users cannot choose the billing project per chat or per conversation, and the charged project is
+not shown to users in the chat.
 :::
 
 ### Viewing Budgets
@@ -457,7 +461,7 @@ This is not a bug. Enforcement precision is bounded by `LITELLM_CUSTOMER_CACHE_T
 | Goal                                                  | Recommendation                                                                                                                                                                                                                                                                                                          |
 | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Getting started                                       | Create default budgets for all three categories (Platform, CLI, Premium) — otherwise users without a personal budget will be blocked in uncovered categories                                                                                                                                                            |
-| Users working across several projects                 | Assign each user a [default project](#default-project) in **Users Management** — usage that is not tied to a specific project is then charged to that project's budget instead of the personal budget                                                                                                                   |
+| Users working across several projects                 | Assign each user a [default project](#default-project) in **Users Management**, or let Project Admins set it from the project's **Members** tab — usage that is not tied to a specific project is then charged to that project's budget instead of the personal budget                                                  |
 | Team cost control without blocking individual members | Create a project budget with **Enforce member spend limits = Disabled** — the overall limit is controlled at the team level without blocking individual members                                                                                                                                                         |
 | Strict per-user control within a project              | Enable **Enforce member spend limits** — each member receives a fixed quota with blocking on overspend                                                                                                                                                                                                                  |
 | Architects / Team leads                               | Use Override with **Enforce member spend limits** enabled to individually increase a specific member's quota                                                                                                                                                                                                            |

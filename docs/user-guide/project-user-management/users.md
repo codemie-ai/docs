@@ -355,8 +355,13 @@ recorded is not moved to the new project.
 | **Project Admin**                   | ❌                   | ❌                     |
 | **User**                            | ❌                   | ❌                     |
 
-Auditors see the **Default** column with all radio buttons disabled. Project Admins cannot set
-the default project for members of their projects, and users cannot choose their own default
-project. Setting a default for many users at once through **Bulk Actions** is not supported.
+Auditors see the **Default** column with all radio buttons disabled. In **Users Management**,
+Project Admins cannot set the default project, and users cannot choose their own default
+project. Setting a default for many users at once through **Bulk Actions** in **Users Management**
+is not supported.
+
+Project Admins can instead make their own project the default project of its members, one at a
+time or in bulk, from the project's **Members** tab. The project must have an assigned budget.
+See [Set the Project as a Member's Default Project](./projects.md#set-the-project-as-a-members-default-project).
 
 ![User Details panel as seen by an Auditor — the Default column is visible, all radio buttons are disabled](./images/auditor-user-details-readonly.png)
