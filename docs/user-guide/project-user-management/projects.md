@@ -50,6 +50,60 @@ The projects list displays all projects you have access to. For each project, th
 
 ![Projects list](./images/projects-list.png)
 
+### AI Attribution Status and Filter
+
+When [AI Attribution](../analytics/ai-attribution.md) is enabled for the deployment, the projects list
+adds an **AI Attribution** column and an **AI Attribution** filter. The column shows whether the
+AI Attribution (CLI analytics) setting is switched on for each project, so projects that collect
+AI Attribution data can be found without opening each one.
+
+![Projects list with the AI Attribution column and filter](./images/projects-list-ai-attribution.png)
+
+| Column value | Meaning                                                                                                                     |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| **Enabled**  | AI Attribution is switched on for the project.                                                                              |
+| **Disabled** | AI Attribution is switched off for the project.                                                                             |
+| **N/A**      | The setting is not visible to the current user for this project. The tooltip reads _You don't have access to this setting_. |
+
+**N/A** never means **Disabled**. The status of a project is visible to Platform Admins and
+Maintainers on every project, and to Project Admins on the projects they administer.
+
+To list only the projects with AI Attribution enabled:
+
+1. Open the **AI Attribution** filter above the table.
+2. Select **AI Attribution enabled**.
+
+The list returns to the first page and shows only projects with the status **Enabled**. The filter
+combines with the search and the other filters, and the page count matches the filtered result. If
+no project matches, the list shows the empty-results message. To restore the full list, select
+**All projects** in the same filter. The selection is remembered between visits, and **Clear All**
+resets only the search.
+
+![Projects list filtered to projects with AI Attribution enabled](./images/projects-list-ai-attribution-filter.png)
+
+:::note Availability
+The column and the filter are shown only when the `features:cliAnalytics` feature is enabled for the
+deployment (Enterprise package; see
+[Customer Feature Configuration](../../admin/configuration/codemie/customer-feature-configuration.md))
+and the user is a Platform Admin, a Maintainer, or a Project Admin of at least one project.
+Auditors and project members without the Project Admin role see neither.
+:::
+
+#### API and SDK
+
+The same filter is available in `GET /v1/projects` as the optional `cli_analytics_enabled` query
+parameter. When the parameter is omitted, no AI Attribution restriction applies. `true` returns
+only projects with the setting enabled, and `false` only projects with it disabled. Results are
+limited to the projects whose setting the caller may see, so the filter never reveals the status
+of hidden projects.
+
+The Python and Node.js SDKs expose the parameter on the list-projects call:
+
+- Python: `ProjectService.list_projects(cli_analytics_enabled=True)`
+- Node.js: `ProjectService.listProjects({ cli_analytics_enabled: true })` (`client.projects`)
+
+An omitted argument does not send the parameter, and `False` stays a real filter.
+
 ## Create a Project
 
 1. Click the **Create** button in the top-right corner of the Projects Management page.
