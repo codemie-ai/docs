@@ -166,13 +166,13 @@ command-line argument of about 960 characters or more. The command then ends sil
 For messages longer than about 800 characters, and always for multi-line or generated text such as
 ticket bodies, the message is passed through a file or stdin instead of the command line:
 
-- **`--message-file <path>`** (recommended): reads the message text from a UTF-8 file.
+- **`--message-file <path>`** (recommended): reads the message text from a UTF-8 file, with or without a byte order mark (BOM).
 
   ```bash
   codemie assistants chat "<assistant-id>" --message-file ./message.txt
   ```
 
-- **`-` as the message**: reads the message text from stdin, for output piped from another program.
+- **`-` as the message**: reads the message text from stdin, for output piped from another program. The piped text must be UTF-8, with or without a BOM.
 
   ```bash
   cat ./message.txt | codemie assistants chat "<assistant-id>" -
@@ -189,6 +189,7 @@ combined.
 The command exits with code `1` and an error message, before any request is sent, in these cases:
 
 - The file is missing, unreadable or not a regular file.
+- The message is not UTF-8 text. Other encodings, such as UTF-16 or Latin-1, are rejected for both `--message-file` and `-`. A UTF-8 BOM is accepted.
 - The message is empty or contains only whitespace.
 - `--message-file` is combined with a message argument (including `-`).
 - The assistant ID is omitted.
