@@ -46,7 +46,7 @@ This release has not been published yet. The release date and the GitHub tag are
 
 <h4>LiteLLM 1.113.6</h4>
 
-Updated from 1.101.6. For details, see the [LiteLLM 1.113.6 Release Notes ↗](https://github.com/BerriAI/litellm/releases/tag/v1.113.6).
+Updated from 1.112.0. For details, see the [LiteLLM 1.113.6 Release Notes ↗](https://github.com/BerriAI/litellm/releases/tag/v1.113.6).
 
 The `litellm` chart now depends on the `litellm-helm` chart 1.110.4, updated from 1.101.6. The features added in the new chart version are disabled by default.
 
