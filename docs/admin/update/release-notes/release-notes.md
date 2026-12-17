@@ -33,6 +33,27 @@ Do not upgrade LiteLLM beyond this version until it has been verified with CodeM
 
 ## December 2026 {#2026-12}
 
+<details className="release" id="v2-78-0">
+<summary><span className="release__version">CodeMie 2.78.0</span><span className="release__date">TBD</span><span className="badge badge--info">Component updates</span></summary>
+
+**Release Date:** TBD
+
+<h3>Third-Party Component Updates</h3>
+
+<h4>Keycloak 26.8.3</h4>
+
+- **Keycloak:** 26.8.2 → 26.8.3
+
+Keycloak 26.8.3 is a patch release with security fixes, and the upgrade is recommended. For details, see the [Keycloak 26.8.3 release ↗](https://github.com/keycloak/keycloak/releases/tag/26.8.3).
+
+**Upgrade instructions:** [Keycloak Upgrade 26.8.2 → 26.8.3](../3rd-party-components/keycloak/keycloak-upgrade/keycloak-26-8-2-to-26-8-3.md)
+
+<h3>Configuration Changes</h3>
+
+No breaking configuration changes were introduced in this release.
+
+</details>
+
 <details className="release" id="v2-77-0">
 <summary><span className="release__version">CodeMie 2.77.0</span><span className="release__date">Dec 17, 2026</span><span className="badge badge--secondary">1 hotfix</span></summary>
 
