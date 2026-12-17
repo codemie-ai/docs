@@ -41,11 +41,13 @@ While a list or preview is loading, a spinner is displayed. If loading fails, an
 
 ## Capabilities
 
-| Capability                        | Description                                                                                                   |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| [File preview](./file-preview.md) | Readable preview of Markdown, JSON, logs, source code, and images, with an expanded view for long files.      |
-| Download                          | The **Download** button downloads the selected file as stored in the workspace. It works for every file type. |
+| Capability                                                      | Description                                                                                                                  |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| [File preview](./file-preview.md)                               | Readable preview of Markdown, JSON, logs, source code, and images, with an expanded view for long files.                     |
+| Download                                                        | The **Download** button downloads the selected file as stored in the workspace. It works for every file type.                |
+| [Send to hosted applications](./send-to-hosted-applications.md) | Publishes an HTML file, a folder, or the whole workspace as a new hosted application or as a new version of an existing one. |
 
 ## Topics
 
 - [Previewing Agent Workspace Files](./file-preview.md) - Supported file types, front matter, JSON formatting, copying, and the expanded view
+- [Send Workspace Files to Hosted Applications](./send-to-hosted-applications.md) - Publishing an HTML page or a static site from the workspace, file selection, packing rules, and limits
