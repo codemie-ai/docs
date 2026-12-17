@@ -56,10 +56,6 @@ This is useful when the assistant's prompt references personal attributes, for e
 
 An assistant can be shared with selected colleagues without exposing it to the whole project. Access is granted per user and can be revoked at any time. This mechanism is independent of the **Shared with Project** option, which remains unchanged.
 
-:::info Prerequisites
-Sharing with specific users is available only when the platform runs in [platform-managed mode](../../admin/configuration/access-control/platform-managed-mode-configuration.md) (`ENABLE_USER_MANAGEMENT=True`). The **Share** action is not displayed otherwise.
-:::
-
 ### What Recipients Can Do
 
 A user who has been granted access can:

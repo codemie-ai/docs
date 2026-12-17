@@ -355,7 +355,7 @@ Configuration for Google Cloud Storage backend (requires `FILES_STORAGE_TYPE=gcp
 
 ### Hosted Applications
 
-Settings for custom (hosted) static web applications. The feature is switched on with the `features:hostedApplications` component in `customer-config.yaml` (override: `FEATURE_HOSTED_APPLICATIONS=true|false`) and also needs `ENABLE_USER_MANAGEMENT=true` and `FRONTEND_URL` (the only origin allowed to embed content). For the validator pod, ingress, rollout, and operations, see [Custom Applications](./hosted-applications.md).
+Settings for custom (hosted) static web applications. The feature is switched on with the `features:hostedApplications` component in `customer-config.yaml` (override: `FEATURE_HOSTED_APPLICATIONS=true|false`) and also needs `FRONTEND_URL` (the only origin allowed to embed content). For the validator pod, ingress, rollout, and operations, see [Custom Applications](./hosted-applications.md).
 
 | Parameter                                  | Type    | Default                 | Description                                                                                                                                                                                            |
 | ------------------------------------------ | ------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -459,28 +459,25 @@ Configure authentication providers and access control for users and administrato
 | `ADMIN_USER_ID`       | string | `""`      | User ID to automatically grant admin privileges on startup             |
 | `ADMIN_ROLE_NAME`     | string | `"admin"` | Role name identifying administrators in the system                     |
 
-### User Management Mode
+### User Management
 
-Controls whether user roles and project access are read from JWT claims (Keycloak-managed mode)
-or stored in the platform database (Platform-managed mode). See
-[Access Control Overview](../access-control/index.md) for a full comparison.
+User roles, project memberships, and users are stored in the platform database.
+See [Access Control Overview](../access-control/index.md) for details.
 
-For step-by-step instructions on enabling Platform-managed mode and migrating existing
-Keycloak users, see
-[Platform-managed Mode Configuration](../access-control/platform-managed-mode-configuration.md).
+For step-by-step instructions on migrating existing Keycloak users, see
+[User Management Configuration](../access-control/platform-managed-mode-configuration.md).
 
-| Parameter                           | Type   | Default | Description                                                                                                                                                                                                                                                                                                                                              |
-| ----------------------------------- | ------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ENABLE_USER_MANAGEMENT`            | bool   | `false` | Master switch. `true` enables Platform-managed mode: roles and project membership are stored in the platform DB and managed through the in-app UI. `false` uses Keycloak-managed mode where JWT claims are the authoritative source. `IDP_MANAGED_ENABLED=true` turns it on.                                                                             |
-| `IDP_MANAGED_ENABLED`               | bool   | `false` | Enterprise feature. `true` enables [IdP-managed mode](../access-control/idp-managed-mode-configuration.md): the identity provider owns users, the administrator role, and project membership, and changes to them through the platform are refused with `403`. Turns `ENABLE_USER_MANAGEMENT` on. The platform does not start with `IDP_PROVIDER=local`. |
-| `IDP_SYNC_SERVICE_ACCOUNT_USERNAME` | string | empty   | User name (`preferred_username`) of the one service account that may call the `/v1/idp-sync/` management API, for example `service-account-<client-id>` in Keycloak. An empty value closes the API to everyone. Used with IdP-managed mode.                                                                                                              |
-| `USER_PROJECT_LIMIT`                | int    | `3`     | Maximum number of shared projects a regular user can be assigned to. Enforced only when `ENABLE_USER_MANAGEMENT=true`. Super Admins always have unlimited access.                                                                                                                                                                                        |
+| Parameter                           | Type   | Default | Description                                                                                                                                                                                                                                                                                                           |
+| ----------------------------------- | ------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `IDP_MANAGED_ENABLED`               | bool   | `false` | Enterprise feature. `true` enables [IdP-managed mode](../access-control/idp-managed-mode-configuration.md): the identity provider owns users, the administrator role, and project membership, and changes to them through the platform are refused with `403`. The platform does not start with `IDP_PROVIDER=local`. |
+| `IDP_SYNC_SERVICE_ACCOUNT_USERNAME` | string | empty   | User name (`preferred_username`) of the one service account that may call the `/v1/idp-sync/` management API, for example `service-account-<client-id>` in Keycloak. An empty value closes the API to everyone. Used with IdP-managed mode.                                                                           |
+| `USER_PROJECT_LIMIT`                | int    | `3`     | Maximum number of shared projects a regular user can be assigned to. Super Admins always have unlimited access.                                                                                                                                                                                                       |
 
 #### Keycloak User Migration
 
-Required only when `ENABLE_USER_MANAGEMENT=true` and `IDP_PROVIDER=keycloak`. Enables a
-one-time import of existing Keycloak users and their project attributes into the platform
-database on startup.
+Optional. Enables a one-time import of existing Keycloak users and their project attributes into
+the platform database on startup. Used only when upgrading a deployment that read roles and project
+access from Keycloak JWT claims. Takes effect only with `IDP_PROVIDER=keycloak`.
 
 | Parameter                                  | Type    | Default | Description                                                                                                                                      |
 | ------------------------------------------ | ------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -515,7 +512,7 @@ Setting `AUTHORIZATION_HEADER` to `Authorization` is supported — the Bearer sc
 
 ### Admin Bootstrap
 
-Auto-create a SuperAdmin account on startup when none exists. Active only when `IDP_PROVIDER=local` and `ENABLE_USER_MANAGEMENT=true` in non-local environments.
+Auto-create a SuperAdmin account on startup when none exists. Active only when `IDP_PROVIDER=local` in non-local environments.
 
 | Parameter             | Type   | Default | Description                                                                            |
 | --------------------- | ------ | ------- | -------------------------------------------------------------------------------------- |
@@ -598,7 +595,7 @@ SMTP configuration for sending verification and password-reset emails. Only acti
 
 ### Provisioning API
 
-Enterprise feature. Requires `ENABLE_USER_MANAGEMENT=true`. Clients are registered in `provisioning-clients-config.yaml`, located by `PROVISIONING_CLIENTS_CONFIG_DIR` (see [Configuration File Paths](#configuration-file-paths)). See [Provisioning Clients Configuration](./provisioning-clients.md) for setup.
+Enterprise feature. Clients are registered in `provisioning-clients-config.yaml`, located by `PROVISIONING_CLIENTS_CONFIG_DIR` (see [Configuration File Paths](#configuration-file-paths)). See [Provisioning Clients Configuration](./provisioning-clients.md) for setup.
 
 | Parameter                  | Type | Default | Description                                                                                                                                         |
 | -------------------------- | ---- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |

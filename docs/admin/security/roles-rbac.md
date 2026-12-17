@@ -48,10 +48,8 @@ The [**Auditor flag**](#auditor-flag) is a separate boolean attribute that can b
 
 :::tip Note on Access Timing
 
-- In deployments where user management is enabled inside CodeMie, project access and admin status
-  are read from identity data at first sign-in and then managed within CodeMie.
-- In deployments where user management is **not** enabled in CodeMie, platform admin status
-  is resolved directly from the identity provider settings on each authentication.
+- Project access and admin status are read from identity data at first sign-in and then managed
+  within CodeMie.
   :::
 
 ## Role Descriptions

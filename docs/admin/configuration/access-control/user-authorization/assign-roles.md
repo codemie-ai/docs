@@ -12,7 +12,7 @@ Assigning a role is the first mandatory step in user authorization. A role defin
 | Role        | Permissions & Configuration                                                                                                                                                                                                                                                             |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `admin`     | **Global Platform Administrator.**<br/><br/>This role grants the highest level of access and **does not require any additional attributes.**<br/><br/>Permissions include:<br/>• Managing **all** assistants on the platform<br/>• Creating projects<br/>• Creating global integrations |
-| `developer` | **Base role for project-level access.**<br/><br/>This role **does nothing on its own**. It **always requires** at least one attribute (`applications` or `applications_admin`) to grant the user access to specific projects.                                                           |
+| `developer` | **Base role for project-level access.**<br/><br/>This role **does nothing on its own**. The user must be assigned to at least one project in the in-app UI (or through the optional `applications` / `applications_admin` attributes on the first login) to access specific projects.   |
 
 ## How to Assign a Role
 
@@ -49,18 +49,13 @@ After assignment, the role should appear in the user's role mappings list. The u
 
 ## Next Steps
 
-After assigning a role, the configuration path depends on the role assigned **and the
-deployment mode**:
+After assigning a role, the configuration path depends on the role assigned:
 
-**For `admin` role users:** Configuration is complete in both modes. The user can sign in
-with full platform access.
+**For `admin` role users:** Configuration is complete. The user can sign in with full platform
+access.
 
-**For `developer` role users:**
-
-- **Keycloak-managed mode** (`ENABLE_USER_MANAGEMENT=False`) — continue to
-  [Assign Attributes](./assign-attributes.md) to grant project access via Keycloak attributes.
-  Without attributes, `developer` users cannot access any projects.
-- **Platform-managed mode** (`ENABLE_USER_MANAGEMENT=True`) — no further Keycloak configuration
-  needed. The user can sign in immediately. A Platform Admin then assigns them to projects
-  through the in-app UI: see
-  [Project & User Management](../../../../user-guide/project-user-management/projects.md).
+**For `developer` role users:** No further Keycloak configuration is needed. The user can sign
+in immediately. A Platform Admin then assigns them to projects through the in-app UI: see
+[Project & User Management](../../../../user-guide/project-user-management/projects.md).
+Optionally, projects can be pre-assigned on the first login through Keycloak attributes: see
+[Assign Attributes](./assign-attributes.md).

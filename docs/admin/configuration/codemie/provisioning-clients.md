@@ -28,11 +28,10 @@ For the endpoints a client calls, see [ServiceNow Budget Integration](./servicen
 
 ## Prerequisites
 
-| Setting                           | Value    | Description                                                                                                                                                                                               |
-| --------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PROVISIONING_API_ENABLED`        | `true`   | Mounts `/v1/provisioning`. Default: `false`                                                                                                                                                               |
-| `ENABLE_USER_MANAGEMENT`          | `true`   | Required as well. Without it, the router is not mounted and startup logs `provisioning_api_disabled`. See [Platform-Managed Mode Configuration](../access-control/platform-managed-mode-configuration.md) |
-| `PROVISIONING_CLIENTS_CONFIG_DIR` | Optional | Directory that holds the file. Default: `config/provisioning_clients` in the repository, which is `/app/config/provisioning_clients` in the image                                                         |
+| Setting                           | Value    | Description                                                                                                                                       |
+| --------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PROVISIONING_API_ENABLED`        | `true`   | Mounts `/v1/provisioning`. Default: `false`                                                                                                       |
+| `PROVISIONING_CLIENTS_CONFIG_DIR` | Optional | Directory that holds the file. Default: `config/provisioning_clients` in the repository, which is `/app/config/provisioning_clients` in the image |
 
 Depending on what the client sends and how tokens are validated:
 
@@ -195,13 +194,11 @@ extraEnv:
 
 ### 3. Enable the Provisioning API
 
-If the API is not enabled yet, add both variables to `extraEnv`:
+If the API is not enabled yet, add the variable to `extraEnv`:
 
 ```yaml
 extraEnv:
   - name: PROVISIONING_API_ENABLED
-    value: 'true'
-  - name: ENABLE_USER_MANAGEMENT
     value: 'true'
 ```
 
@@ -295,7 +292,7 @@ Every message starts with `[ProvisioningClientsConfig]`.
 
 | Symptom                                                                       | Cause and Fix                                                                                                                                                                                          |
 | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `404` on every `/v1/provisioning` route                                       | The API is not mounted. Check `PROVISIONING_API_ENABLED` and `ENABLE_USER_MANAGEMENT`, and look for the `provisioning_api_disabled` log line                                                           |
+| `404` on every `/v1/provisioning` route                                       | The API is not mounted. Check `PROVISIONING_API_ENABLED`, and look for the `provisioning_api_disabled` log line                                                                                        |
 | `401`                                                                         | Token problem: it has expired, JWKS validation rejected its issuer or audience (see [JWKS Validation and Audience](#jwks-validation-and-audience)), or the CodeMie user is deactivated                 |
 | `403` "This endpoint is reserved for registered provisioning clients."        | The token's user ID is not in the file, or the pods were not restarted. The log line `access_denied_provisioning_client: actor_user_id=<id>` shows the ID CodeMie received; register that value        |
 | `403` "This provisioning client does not hold the permission `<permission>`." | The grant is missing. A `PUT` or `PATCH` that would create the project, or that sends `cost_center` or `admin_emails`, also needs `manage-projects`. Log line: `access_denied_provisioning_permission` |

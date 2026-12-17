@@ -1,26 +1,26 @@
 ---
 id: platform-managed-mode-configuration
 sidebar_position: 3
-title: Platform-managed Mode Configuration
-description: How to enable Platform-managed mode for fresh installations and when switching from Keycloak-managed mode
+title: User Management Configuration
+description: How user roles and project assignments are managed in the platform, and how to migrate existing Keycloak users
 pagination_prev: admin/configuration/access-control/access-control-overview
 pagination_next: null
 ---
 
-In **Platform-managed mode** (`ENABLE_USER_MANAGEMENT=true`), user roles and project
-assignments are stored in the platform database and managed through the in-app UI
-(**Settings → Administration**). This is in contrast to the default Keycloak-managed
-mode, where roles and project access are read from JWT claims on every request.
+User roles and project assignments are stored in the platform database and managed through the
+in-app UI (**Settings → Administration**). User management is always on and has no switch. The only
+alternative is [IdP-managed mode](./idp-managed-mode-configuration.md) (Enterprise package), where the
+identity provider owns users, the administrator role, and project membership.
 
-For a comparison of both modes, see the
-[Access Control Overview](./index.md#deployment-modes).
+For an overview of user management, see the
+[Access Control Overview](./index.md#user-management).
 
 ## Deployment Scenarios
 
-| Scenario                                                                              | Steps required                                                                                                          |
-| ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| **Fresh installation** — deploying AI/Run CodeMie for the first time                  | [Step 1](#step-1-configure-helm-values) only                                                                            |
-| **Switching from Keycloak-managed mode** — existing deployment with users in Keycloak | [Step 1](#step-1-configure-helm-values) and [Step 2](#step-2-migrate-existing-keycloak-users-existing-deployments-only) |
+| Scenario                                                                                           | Steps required                                                                                                          |
+| -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| **Fresh installation** — deploying AI/Run CodeMie for the first time                               | [Step 1](#step-1-configure-helm-values) only                                                                            |
+| **Upgrading a Keycloak-managed deployment** — existing deployment that read access from JWT claims | [Step 1](#step-1-configure-helm-values) and [Step 2](#step-2-migrate-existing-keycloak-users-existing-deployments-only) |
 
 ## Prerequisites
 
@@ -33,19 +33,13 @@ For a comparison of both modes, see the
 
 ### AI/Run CodeMie Backend
 
-In the `codemie-api` Helm chart, add the following variables to the `extraEnv` list:
+In the `codemie-api` Helm chart, add the following variable to the `extraEnv` list:
 
 ```yaml
 extraEnv:
-  - name: ENABLE_USER_MANAGEMENT
-    value: 'true'
   - name: USER_PROJECT_LIMIT
     value: '3'
 ```
-
-`ENABLE_USER_MANAGEMENT` activates Platform-managed mode. When set to `true`, user roles
-and project assignments are stored in the platform database and managed through the in-app
-UI instead of being read from Keycloak JWT claims.
 
 `USER_PROJECT_LIMIT` sets the maximum number of shared projects a regular user can be
 assigned to. Super Admins are always exempt from this limit. Adjust the value to match
@@ -70,14 +64,13 @@ Apply the changes to the deployment.
 ## Step 2: Migrate Existing Keycloak Users (existing deployments only)
 
 :::info When is this step required?
-Only perform this step if you are **switching an existing deployment** from Keycloak-managed
-mode to Platform-managed mode and you are using `IDP_PROVIDER=keycloak`.
+Only perform this step if you are **upgrading an existing deployment** that previously ran in
+Keycloak-managed mode (`ENABLE_USER_MANAGEMENT=false`) and you are using `IDP_PROVIDER=keycloak`.
 
-For **new installations** where `ENABLE_USER_MANAGEMENT=true` is set from the start, skip
-this step entirely.
+For **new installations**, skip this step entirely.
 :::
 
-When switching to Platform-managed mode on an existing deployment, the platform database
+On a deployment that previously ran in Keycloak-managed mode, the platform database
 has no knowledge of existing Keycloak users or their project assignments. The one-time
 Keycloak User Migration reads users and their `applications` / `applications_admin`
 attributes from Keycloak and imports them into the platform database.
@@ -108,8 +101,7 @@ In the Keycloak Admin Console, create a new client in the target realm:
 
 #### Configure environment variables
 
-Add the following environment variables to the AI/Run CodeMie Backend deployment alongside
-`ENABLE_USER_MANAGEMENT=true`:
+Add the following environment variables to the AI/Run CodeMie Backend deployment:
 
 | Variable                       | Example value                  | Description                                                      |
 | ------------------------------ | ------------------------------ | ---------------------------------------------------------------- |
@@ -134,8 +126,6 @@ kubectl create secret generic codemie-migration-secret \
 
 ```yaml
 extraEnv:
-  - name: ENABLE_USER_MANAGEMENT
-    value: 'true'
   - name: KEYCLOAK_MIGRATION_ENABLED
     value: 'true'
   - name: KEYCLOAK_ADMIN_URL
@@ -169,14 +159,6 @@ and must not remain in your configuration:
 - `KEYCLOAK_ADMIN_CLIENT_ID`
 - `KEYCLOAK_ADMIN_CLIENT_SECRET`
 
-Your final `extraEnv` should contain only the Platform-managed mode setting:
-
-```yaml
-extraEnv:
-  - name: ENABLE_USER_MANAGEMENT
-    value: 'true'
-```
-
 Apply the changes to the deployment.
 
 The service account client is no longer needed either. In the Keycloak Admin Console, open **Clients** → `codemie-migration-client` → **Action** → **Delete**, then delete the Kubernetes secret:
@@ -209,21 +191,23 @@ UPDATE users SET is_maintainer = true, is_admin = true WHERE email = '<user-emai
 `is_admin` must also be set to `true` — the Maintainer role implies Admin.
 :::
 
-## Upgrading from 2.18.x to 2.19.0
+## Upgrading a Keycloak-managed Deployment
 
-AI/Run CodeMie 2.19.0 introduces Platform-managed mode. The table below summarizes what
-changes during the upgrade and what action, if any, is required from you.
+Deployments that ran with `ENABLE_USER_MANAGEMENT=false` (Keycloak-managed mode) store users in the
+platform database after the upgrade. The table below summarizes what changes during the upgrade and
+what action, if any, is required.
 
-| Area                               | What happens                                                                                                            | Action required                                                                                                                                                                 |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Database schema                    | New user management tables (`users`, `user_projects`, and related tables) are created automatically when the pod starts | None — Alembic migrations run on startup                                                                                                                                        |
-| Platform-managed mode activation   | Off by default in 2.19.0 (`ENABLE_USER_MANAGEMENT=false`)                                                               | Add the backend environment variable and feature flags from [Step 1](#step-1-configure-helm-values) before or during the upgrade if you want to enable it                       |
-| Existing Keycloak user assignments | Not migrated automatically                                                                                              | Follow [Step 2](#step-2-migrate-existing-keycloak-users-existing-deployments-only) on first startup if you use `IDP_PROVIDER=keycloak` and want to preserve project assignments |
+| Area                               | What happens                                                                                                        | Action required                                                                                                                                                                 |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Database schema                    | User management tables (`users`, `user_projects`, and related tables) are created automatically when the pod starts | None — Alembic migrations run on startup                                                                                                                                        |
+| `ENABLE_USER_MANAGEMENT` variable  | Removed. User management is always on and the variable is ignored                                                   | Optional — remove the variable from the Helm values                                                                                                                             |
+| JWT claims as the access source    | Removed. Roles and project membership are no longer read from JWT claims on every request                           | Assign roles and projects in the in-app UI. Keycloak attributes are read only on the first login of a user                                                                      |
+| Existing Keycloak user assignments | Not migrated automatically                                                                                          | Follow [Step 2](#step-2-migrate-existing-keycloak-users-existing-deployments-only) on first startup if you use `IDP_PROVIDER=keycloak` and want to preserve project assignments |
 
 ### How to upgrade
 
-1. Update your Helm values to add the Platform-managed mode parameters from
-   [Step 1](#step-1-configure-helm-values).
+1. If the Helm values contain `ENABLE_USER_MANAGEMENT`, remove it. Add the parameters from
+   [Step 1](#step-1-configure-helm-values) if they are not set yet.
 
 2. Run `helm upgrade` for both components:
 
@@ -249,6 +233,6 @@ changes during the upgrade and what action, if any, is required from you.
 
 ## See Also
 
-- [API Configuration Reference — User Management Mode](../codemie/api-configuration.md#user-management-mode)
+- [API Configuration Reference — User Management](../codemie/api-configuration.md#user-management)
 - [Platform Administration Guide](../codemie/platform-administration.md)
 - [Project & User Management](../../../user-guide/project-user-management/projects.md)

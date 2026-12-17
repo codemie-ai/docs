@@ -45,7 +45,7 @@ Copy the **Client Secret** from the Credentials tab.
 
 ### Step 4 — Add automation mappers (required)
 
-Without mappers, new SSO users are created in Keycloak but cannot access the platform. Configure two mappers on the Identity Provider:
+Without mappers, new SSO users are created in Keycloak but cannot access the platform. Configure the following mappers on the Identity Provider:
 
 **Mapper 1 — Assign Default Role:**
 
@@ -53,11 +53,13 @@ Without mappers, new SSO users are created in Keycloak but cannot access the pla
 - Role: `developer`
 - Sync Mode: `Import`
 
-**Mapper 2 — Assign Default Project:**
+**Mapper 2 — Sync Profile Picture (optional):**
 
 - Mapper Type: `Attribute Importer`
-- Claim: `email` (or `preferred_username` / `upn` depending on IdP)
-- User Attribute Name: `applications`
+- Claim: `picture`
+- User Attribute Name: `picture`
+
+Project access is managed in the in-app UI after the first login, so no mapper for projects is needed.
 
 ## Microsoft Entra ID (fully documented)
 

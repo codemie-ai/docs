@@ -112,7 +112,7 @@ The one project per user that pays for the user's LLM usage when a request is no
 
 ### External User (`availableForExternal`)
 
-A configuration parameter that controls component visibility based on the user's `user_type` value. When set to `false`, the component is hidden from users whose `user_type` is `external` (contractors, partners, or other external users). When set to `true` (the default), the component is visible to all users regardless of their type. In Keycloak-managed mode this value comes from a Keycloak attribute; in Platform-managed mode it is stored in the platform database.
+A configuration parameter that controls component visibility based on the user's `user_type` value. When set to `false`, the component is hidden from users whose `user_type` is `external` (contractors, partners, or other external users). When set to `true` (the default), the component is visible to all users regardless of their type. The value is read from the `user_type` Keycloak attribute on the first login of a user and is then stored in the platform database.
 
 ### External Tools
 
@@ -153,24 +153,18 @@ See [Default Integration](#default-integration) for how CodeMie selects one auto
 
 ### JWT attributes
 
-:::info Keycloak-managed mode only
-JWT attributes apply to deployments with `ENABLE_USER_MANAGEMENT=False`, where Keycloak JWT
-claims are the authoritative source for user roles and project access. In Platform-managed mode
-(`ENABLE_USER_MANAGEMENT=True`), these values are stored in the platform database and managed
-through the in-app UI — Keycloak attribute configuration is not required.
-:::
-
-Claim parameters in Keycloak JWT tokens that control project access and permissions in
-**Keycloak-managed mode**. There are four attribute types:
+Claim parameters in Keycloak JWT tokens that seed the user record on the **first login** of a user.
+After that, roles and project memberships are stored in the platform database and managed through
+the in-app UI. Later logins synchronize only profile fields, so changing the attributes of a user
+who has already signed in has no effect. There are four attribute types:
 
 - **applications**: Grants Standard User access to specified projects (comma-separated list of project names). Users can create, edit, delete, share, and publish their own assistants within these projects.
 - **applications_admin**: Grants Project Administrator privileges for specified projects (comma-separated list). Users can manage all assistants and project integrations within these projects.
 - **isAdmin**: Platform Administrator flag (boolean `true` or `false`). Grants access to create projects, create katas, and manage all administrative features across the entire platform.
 - **user_type**: Controls UI component visibility. When set to `external`, components configured with `availableForExternal: false` are hidden. Intended for contractors, partners, and other external users who should have a restricted view.
 
-In Keycloak-managed mode, `applications` and `applications_admin` attributes apply only to users with
-the `developer` role and determine which projects they can access. The `isAdmin` flag provides
-platform-wide access independent of project membership.
+The `applications` and `applications_admin` attributes apply only to users with the `developer` role.
+The `isAdmin` flag provides platform-wide access independent of project membership.
 
 ---
 

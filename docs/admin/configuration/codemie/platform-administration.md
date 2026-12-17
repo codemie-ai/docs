@@ -49,11 +49,8 @@ Fill in a unique **Project Name** (e.g., `sample_project`) and click **Add**.
 ![Project Creation Form](@site/docs/admin/configuration/images/user-configuration/image-2025-9-17_9-4-43.png)
 
 :::note Next Step
-After creating the project, assign users to it:
-
-- **Keycloak-managed mode** — follow [Step 2.2: Assign Attributes](../access-control/user-authorization/assign-attributes.md) to add the project name to the user's `applications` attribute in Keycloak.
-- **Platform-managed mode** — open the project in Settings → Administration → Projects management and add users directly from the [Projects Management](../../../user-guide/project-user-management/projects.md) UI.
-  :::
+After creating the project, assign users to it. Open the project in Settings → Administration → Projects management and add users directly from the [Projects Management](../../../user-guide/project-user-management/projects.md) UI.
+:::
 
 ## Accessing Existing Projects
 
@@ -66,7 +63,3 @@ _Example: The project dropdown is initially empty, but projects appear after typ
 ![Empty Dropdown](@site/docs/admin/configuration/images/user-configuration/image-2025-9-17_9-8-51.png)
 
 ![Projects After Search](@site/docs/admin/configuration/images/user-configuration/image-2025-9-17_9-10-29.png)
-
----
-
-**Optional Convenience Tip (Keycloak-managed mode only):** For frequently used projects, you can optionally assign the `applications` attribute to an `admin` user in Keycloak. Any projects listed in this attribute will then appear in their dropdown by default, without needing to search. For more details, see [Assign Attributes](../access-control/user-authorization/assign-attributes.md).

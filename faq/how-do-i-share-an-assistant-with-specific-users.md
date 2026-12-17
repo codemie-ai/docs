@@ -8,7 +8,7 @@ An assistant owner can grant access to selected internal CodeMie users without s
 
 Recipients can find the assistant under their personal project, chat with it, and view its configuration, but cannot edit or re-share it. To revoke access, open the same dialog and click **Remove** next to the user. Access is removed immediately.
 
-The **Share** action is available only when the platform runs in platform-managed mode (`ENABLE_USER_MANAGEMENT=True`), and assistants that use personal integrations cannot be shared this way.
+Assistants that use personal integrations cannot be shared this way.
 
 ## Sources
 

@@ -39,7 +39,7 @@ While the feature is off, the Applications page shows only Platform apps and no 
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Content domain  | A separate registrable domain, for example `apps-content.example.net` when CodeMie runs on `example.com`. Never a subdomain of CodeMie or the identity provider.             |
 | DNS and TLS     | Wildcard DNS `*.<content domain>` to the ingress controller or the Gateway, and a wildcard certificate.                                                                      |
-| Identity        | `ENABLE_USER_MANAGEMENT=true`. Any installed `IDP_PROVIDER` works.                                                                                                           |
+| Identity        | Any installed `IDP_PROVIDER` works.                                                                                                                                          |
 | Storage         | A dedicated private bucket, with `FILES_STORAGE_TYPE` set to `aws` (S3) or `gcp` (GCS). Azure is not supported yet.                                                          |
 | Validator nodes | Linux amd64 nodes with Landlock ABI 3 or later (normally Linux 6.2 or later). On GKE, a dedicated Ubuntu node pool (not Autopilot). See [Validator nodes](#validator-nodes). |
 
@@ -58,7 +58,7 @@ If the feature is enabled but the deployment cannot run it safely, it stays off 
 - `FRONTEND_URL` uses HTTPS;
 - `HOSTED_APPS_CREDENTIAL_SECRET` has at least 32 bytes, and `HOSTED_APPS_VALIDATOR_KEY` at least 32 characters;
 - `HOSTED_APPS_VALIDATOR_URL` has no path, query, or credentials;
-- user management is on, and the configured identity provider is installed;
+- the configured identity provider is installed;
 - the storage settings are valid.
 
 While the feature is off, management requests get `403 FEATURE_DISABLED`, and content hosts answer `503`.

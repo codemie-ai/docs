@@ -53,7 +53,6 @@ sequenceDiagram
 ### Prerequisites
 
 - [Project budget management](./project-budget-management.md) is configured, including LiteLLM Proxy.
-- Platform-managed user management is enabled (`ENABLE_USER_MANAGEMENT=true`). See [Platform-managed mode configuration](../access-control/platform-managed-mode-configuration.md).
 - Cost centers are enabled (`features:costCenters`) if requests link projects to cost centers. See [Chargeback and Cost Centers](../../../user-guide/budget-management/chargeback-cost-centers.md).
 - Administrator access to Keycloak.
 
