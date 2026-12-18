@@ -427,6 +427,7 @@ Configuration examples for these models can be found in the provider-specific se
 | [`gemini-3.1-pro`](#gemini-31-pro)                 | Gemini 3.1 Pro                         |
 | [`gemini-3.1-flash-image`](#gemini-31-flash-image) | Gemini 3.1 Flash Image (Nano Banana 2) |
 | [`gemini-nano-banana-2.1`](#gemini-nano-banana-21) | Gemini Nano Banana 2.1                 |
+| [`gemini-nano-banana-3`](#gemini-nano-banana-3)    | Gemini Nano Banana 3                   |
 | [`gemini-3.5-flash`](#gemini-35-flash)             | Gemini 3.5 Flash                       |
 | [`gemini-3.7-flash`](#gemini-37-flash)             | Gemini 3.7 Flash                       |
 | [`gemini-3.8-flash`](#gemini-38-flash)             | Gemini 3.8 Flash                       |
@@ -1817,6 +1818,26 @@ The `litellm_settings` approach is recommended when all Gemini models share the 
     id: gemini-nano-banana-2.1-global
     base_model: vertex_ai/gemini-nano-banana-2.1
     label: "Gemini Nano Banana 2.1"
+    forbidden_for_web: true
+    supports_image_generation: true
+```
+
+</details>
+
+#### Gemini Nano Banana 3
+
+<details>
+<summary><strong>Gemini Nano Banana 3</strong></summary>
+
+```yaml
+- model_name: gemini-nano-banana-3
+  litellm_params:
+    model: vertex_ai/gemini-nano-banana-3
+    vertex_location: "global"
+  model_info:
+    id: gemini-nano-banana-3-global
+    base_model: vertex_ai/gemini-nano-banana-3
+    label: "Gemini Nano Banana 3"
     forbidden_for_web: true
     supports_image_generation: true
 ```

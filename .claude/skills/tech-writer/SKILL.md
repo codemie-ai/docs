@@ -30,6 +30,39 @@ This skill uses two global skills that must be available in `~/.claude/skills/`:
 
 ---
 
+## Impersonal Voice (HARD RULE - applies to every output)
+
+Never use second-person pronouns ("you", "your", "yours", "yourself", "you'll", "you're") in
+anything written for the repository. This covers all of the following, not only documentation pages:
+
+- Documentation pages, including release notes (`docs/admin/update/release-notes/release-notes.md`)
+- FAQ entries in `faq/`
+- Commit messages, MR/PR titles and MR/PR descriptions
+- Front matter text, admonitions, table cells and image alt text
+
+Write about the deployment, the component, the file or the role (administrators, users), or use
+a passive construction.
+
+| Instead of                                 | Write                                                    |
+| ------------------------------------------ | -------------------------------------------------------- |
+| remove it from your configuration          | remove it from the configuration                         |
+| If your deployment sets this value, update | If the deployment sets this value, update                |
+| You can enable the feature in Helm values  | Administrators can enable the feature in the Helm values |
+| Replace `<x>` with your domain             | Replace `<x>` with the domain                            |
+
+The rule is enforced by a check, not by memory. Before finishing Phase 6, before every commit and
+before writing any MR/PR description, run the second-person scan below and fix every hit:
+
+```bash
+git diff main --unified=0 -- docs faq | grep -E '^\+' | grep -v '^+++' | grep -niE "\b(you|your|yours|yourself|you'll|you're|you've)\b"
+```
+
+No output means the check passed. For the MR/PR title and body, read the text once more and rephrase
+anything second-person before running the create command. Text quoted verbatim from a UI label or
+a third-party source is the only exception.
+
+---
+
 ## Workflow Overview
 
 1. Context gathering (Jira ticket or user input)
@@ -146,7 +179,19 @@ If screenshot files are found:
    - What UI element, feature, or step it shows
    - Which section of the platform it relates to
    - Whether it matches the feature/topic being documented
-3. **Build a "pending screenshots" list** — original filename + inferred content description.
+3. **Check each screenshot against the Screenshot Guidelines below** and add any violations to the pending list.
+4. **Build a "pending screenshots" list** — original filename + inferred content description + guideline violations (if any).
+
+#### Screenshot Guidelines
+
+- **Show the full application window** — screenshots must not be cropped; the entire application page (the whole app viewport) should be visible, so the reader sees where in the application they are, which page or section is open, and what surrounds the feature — not just an isolated fragment of the UI.
+- **Blur sensitive data** — names, surnames, email addresses, usernames, IP addresses, hostnames, internal URLs, API endpoints, tokens, or any other credentials must be blurred before publishing.
+- **No browser or PC interface elements** — no browser navigation panel (address bar, tabs, bookmarks bar, extensions, toolbar) and no elements of the computer: OS menu bar, dock/taskbar, desktop, other open windows, notifications, or system tray. Only the application's content area.
+- **100% zoom** — no browser or OS display zoom when taking screenshots.
+- **Standard aspect ratios** — 4:3, 16:9, or 16:10. No ultrawide formats (21:9, 43:18, etc.).
+- **Highlights** — borders or outlines that mark UI elements use a **2px** stroke; accent color is `#f6823d`.
+
+If a screenshot violates any of these (e.g. visible browser address bar, unblurred email, ultrawide ratio), do not silently use it: flag it to the user in the Phase 3 approach proposal and ask for a corrected version.
 
 This context feeds directly into your approach proposal: you'll know which steps or features have visual coverage, and can plan where each screenshot will appear in the documentation.
 
@@ -327,8 +372,8 @@ reachable from this catalog is effectively undiscoverable.
 **Angle brackets** are interpreted as JSX. Always wrap in backticks:
 
 ```markdown
-✅ Replace `<your-domain>` with your domain
-❌ Replace <your-domain> with your domain     ← MDX compilation error
+✅ Replace `<domain>` with the domain
+❌ Replace <domain> with the domain           ← MDX compilation error
 ```
 
 **Props variables** cannot go in standard code blocks or backticks:
@@ -538,6 +583,7 @@ For each pending screenshot:
 ### QA Checklist (Complete Before Proceeding to Phase 7)
 
 - [ ] All screenshots moved from `screenshots/` to the correct `images/` folder and referenced in docs
+- [ ] All screenshots comply with the Screenshot Guidelines (Phase 2.5): full app window, no browser/OS elements, sensitive data blurred, 100% zoom, standard aspect ratio
 - [ ] All front matter fields present and correct
 - [ ] Document ID is clean (no numbers), matches sidebars.ts reference
 - [ ] Images stored locally in `images/` with relative paths
@@ -552,7 +598,7 @@ For each pending screenshot:
       new page, `✨` on the section entry in all three places (front matter, sidebars.ts, landing
       FeatureCard), and a row added or updated in `docs/user-guide/getting-started/enterprise-features.md`
 - [ ] If Enterprise: no `✨` on child pages — section index only
-- [ ] No "you" or "your" in the documentation — use impersonal constructions throughout
+- [ ] Second-person scan from "Impersonal Voice" returns no output for docs, FAQ, release notes, commit messages and MR/PR text
 - [ ] Self-review: read through as target reader, verify all steps logical and complete
 
 ### Validation
@@ -633,7 +679,9 @@ For each question, create a markdown file in the `faq/` directory.
 - [Documentation Page Title](https://docs.codemie.ai/path-to-new-doc)
 ```
 
-Keep answers focused. Users scanning FAQs want quick answers, not full tutorials.
+Keep answers focused. Users scanning FAQs want quick answers, not full tutorials. FAQ answers
+follow the Impersonal Voice rule too, even when the codemie-onboarding response uses "you":
+rewrite those sentences before saving.
 
 ### Step 4: Confirm Completion
 

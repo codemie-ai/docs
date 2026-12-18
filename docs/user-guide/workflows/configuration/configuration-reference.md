@@ -380,6 +380,7 @@ tools:
     tool_result_json_pointer: /path/to/result
     trace: false
     resolve_dynamic_values_in_response: false
+    pass_user_input: false  # code_executor only, see below
     mcp_server: {...}  # See Section 3.6 for MCP Server configuration
 ```
 
@@ -393,6 +394,23 @@ tools:
 - **trace**: Enable detailed logging
 - **resolve_dynamic_values_in_response**: Process template variables in tool output
 - **mcp_server**: MCP server configuration for MCP tools (see Section 3.6)
+- **pass_user_input**: Opt-in flag, `false` by default. Only the `code_executor` tool supports it; any other tool fails with an error when the flag is set. When enabled, the script receives the run's user input in the `USER_INPUT` environment variable, so deterministic steps run without an LLM call. Details:
+  - The script reads the value with `os.environ.get("USER_INPUT")` or `os.getenv("USER_INPUT")`. Direct indexing of `os.environ` is blocked by the security policy.
+  - Works in both `SHARED` and `JOBS` sandbox modes.
+  - The value is sanitized: null bytes and lone surrogates are stripped.
+  - The state fails when the input exceeds 32 KB (32768 bytes in UTF-8). The input is not truncated.
+  - `USER_INPUT` holds the original prompt of the run and does not change after an interrupt and resume. The resume reply is read from `context_store` or `messages`.
+
+```yaml
+tools:
+  - id: parse-input
+    tool: code_executor
+    pass_user_input: true
+    tool_args:
+      code: |
+        import os
+        print((os.environ.get("USER_INPUT") or "").strip().upper())
+```
 
 #### Advanced Tools Examples:
 

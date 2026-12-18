@@ -26,14 +26,19 @@ words:
   - analysed
   # Project/Brand names
   - HMAC
+  - apng
   - dbuser
   - serviceaccount
   - codemie
+  - Cowork
+  - pullrequest
+  - pullrequests
   - passwordless
   - SAMEORIGIN
   - AI/Run
   - airun
   - envoyproxy
+  - getenv
   - docusaurus
   - easyops
   - AICE
@@ -386,6 +391,15 @@ words:
   - ONCPU
   - LOOKBACK
   - vbscript
+  # White-label theming words
+  - Fira
+  - rrggbb
+  - kc.sh
+  - keycloak-themes
+  - childTheme
+  - binaryData
+  - mktemp
+  - unzip
 
 # Ignore RegExp patterns (for things like URLs, version numbers, etc.)
 ignoreRegExpList:

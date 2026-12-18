@@ -167,7 +167,7 @@ for platform configuration.
 :::
 
 :::info Git vs VCS
-**By choosing Git tool only:** The operations listed above are available. Git data source must be added as additional context.
+**By choosing Git tool only:** The operations listed above are available. The tools work on a Git data source added as additional context, or, for GitHub, GitLab, and Bitbucket, on a repository URL and branch named in the assistant instructions. See [Choose Which Repository the Git Tools Use](./git-github-gitlab-bitbucket.md#3-choose-which-repository-the-git-tools-use).
 
 **By choosing VCS tool:** All operations are available without needing additional Git data source context.
 :::
@@ -178,12 +178,13 @@ for platform configuration.
 
 AI/Run CodeMie supports MCP servers for extending assistant capabilities.
 
-| Topic                                                                   | Description                                                    |
-| ----------------------------------------------------------------------- | -------------------------------------------------------------- |
-| **[Adding an MCP Server](./mcp/adding-an-mcp-server.md)**               | Learn how to add and configure MCP servers                     |
-| **[MCP Integration Credentials](./mcp/mcp-integration-credentials.md)** | Choose whose credentials each user runs the MCP server under   |
-| **[Clone MCP Server](./mcp/clone-mcp-server.md)**                       | Create a new catalog entry from an existing MCP server         |
-| **[MCP Server Instructions](./mcp/mcp-server-instructions.md)**         | Usage instructions declared by MCP servers reach the assistant |
+| Topic                                                                   | Description                                                                                                  |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **[Adding an MCP Server](./mcp/adding-an-mcp-server.md)**               | Learn how to add and configure MCP servers                                                                   |
+| **[MCP Integration Credentials](./mcp/mcp-integration-credentials.md)** | Choose whose credentials each user runs the MCP server under                                                 |
+| **[Clone MCP Server](./mcp/clone-mcp-server.md)**                       | Create a new catalog entry from an existing MCP server                                                       |
+| **[MCP Server Instructions](./mcp/mcp-server-instructions.md)**         | Usage instructions declared by MCP servers reach the assistant                                               |
+| **[MCP Management](./mcp/mcp-management.md)**                           | ✨ See which Assistants, Skills, and Workflows use each MCP server, sort by usage, and delete servers safely |
 
 ---
 

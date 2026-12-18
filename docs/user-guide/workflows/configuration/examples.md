@@ -1514,3 +1514,34 @@ See [Validation modes and required coverage](./workflow-states.md#validation-mod
 and [Contract coverage](./workflow-states.md#contract-coverage) for the rules behind these results.
 
 ---
+
+### 11.7 Example: Deterministic code_executor Step with pass_user_input
+
+This workflow runs a deterministic step without an LLM call. The `code_executor` tool entry sets
+`pass_user_input: true`, so the script reads the run's user input from the `USER_INPUT`
+environment variable. For the flag rules, see
+[Tool Properties](./configuration-reference.md#tool-properties).
+
+```yaml
+tools:
+  - id: normalize-input
+    tool: code_executor
+    pass_user_input: true
+    tool_args:
+      code: |
+        import os
+        text = os.environ.get("USER_INPUT") or ""
+        print(" ".join(text.split()).lower())
+
+states:
+  - id: normalize
+    tool_id: normalize-input
+    next:
+      state_id: end
+```
+
+:::warning
+`USER_INPUT` is the original prompt of the run and does not change after an interrupt and resume.
+A reply given on resume is not visible in `USER_INPUT`; the script must read it from `context_store`
+or `messages`. An input above 32 KB (32768 bytes in UTF-8) fails the state and is not truncated.
+:::

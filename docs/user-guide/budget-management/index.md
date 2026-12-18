@@ -203,6 +203,12 @@ The **Created By** value is resolved as follows:
 
 The creator is recorded when the budget is created and does not change when the budget is edited.
 
+#### Users Column
+
+The budget list includes a **Users** column. It is shown to users with the **Admin** or **Maintainer** role (not **Auditor**). The column shows a badge with a user icon and the number of users assigned to the budget in that row. A budget with no assigned users shows **0**.
+
+Click the badge to open [Users Management](../project-user-management/users.md) filtered by that budget. The list then contains exactly the users assigned to the budget: filters from your previous visit to the Users page are not applied.
+
 ### Personal Budgets
 
 #### Creating a Budget
