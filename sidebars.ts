@@ -290,7 +290,11 @@ const sidebars: SidebarsConfig = {
             id: 'user-guide/schedulers/schedulers',
           },
           collapsed: true,
-          items: ['user-guide/schedulers/create-scheduler', 'user-guide/schedulers/monitor-runs'],
+          items: [
+            'user-guide/schedulers/unified-schedulers-list',
+            'user-guide/schedulers/create-scheduler',
+            'user-guide/schedulers/monitor-runs',
+          ],
         },
         {
           type: 'category',
