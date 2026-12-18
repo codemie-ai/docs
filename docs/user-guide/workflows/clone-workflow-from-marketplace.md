@@ -36,7 +36,7 @@ The **Clone Workflow** editor opens with the original workflow's graph and confi
 
    ![Clone Workflow with the Workflow configuration panel](./images/marketplace/clone-workflow-form.png)
 
-4. Optionally adjust **Shared with Project Team**, **Description**, **Start Hint** and **Icon URL**, then click **Save** in the panel.
+4. Optionally adjust **Shared with Project Team**, **Description**, **Start Hint**, **Conversation starters** and **Icon URL**, then click **Save** in the panel.
 
 ### 4. Complete Cloning
 

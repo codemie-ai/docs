@@ -114,11 +114,35 @@ Configure essential workflow settings:
 - **Name\*** (Required): The workflow name
 - **Description**: Brief explanation of the workflow's purpose and features
 - **Start Hint**: Custom text displayed below the prompt input field when users start a workflow execution.
+- **Conversation starters**: Optional. Up to 4 example prompts shown to users in a new chat with the workflow. See [Conversation Starters](#conversation-starters).
 - **Upload logo** or **Icon URL**: Upload an image or link to one for the workflow avatar (PNG, JPEG or SVG, up to 512 KB)
 - **Categories**: Optional. Select up to 3 categories that describe the workflow's use case. The list is the same as for assistants. The field is at the bottom of the tab, below **Icon URL**: scroll down in the panel to reach it. See [Workflow Categories](#workflow-categories).
 
 :::info Required Fields
 Fields marked with an asterisk (\*) are required and must be filled in before saving the workflow.
+:::
+
+#### Conversation Starters
+
+Conversation starters are example prompts that show users what to ask or provide when they begin a chat with the workflow. They are displayed under the greeting in a [workflow chat](./workflows-overview.md#starting-workflow-in-chat-mode) that has no messages yet. The **Conversation starters** field is on the **Basic** tab of the **Workflow Config** panel, below **Start Hint**.
+
+![Conversation starters field with three starters on the Basic tab of the Workflow configuration panel](./images/workflow-config-conversation-starters.png)
+
+To configure conversation starters:
+
+1. Enter the text of the first starter. To add another one, click **Add** and fill in the new field.
+2. To change a starter, edit its text. To remove it, click the delete icon next to it.
+3. Click **Save** in the panel, then save the workflow.
+
+The following rules apply:
+
+- A workflow can have up to 4 conversation starters.
+- Each starter can contain up to 200 characters. The form cannot be saved while a starter exceeds the limit.
+- Empty starters are not saved.
+- If no starters are configured, none are shown in the chat.
+
+:::note
+**Start Hint** and **Conversation starters** are independent fields. The start hint is shown when a workflow execution is started, and conversation starters are shown in the workflow chat.
 :::
 
 #### Workflow Categories

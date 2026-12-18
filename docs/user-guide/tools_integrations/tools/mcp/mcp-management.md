@@ -5,7 +5,7 @@ sidebar_label: ✨ MCP Management
 sidebar_position: 6
 pagination_prev: user-guide/tools_integrations/tools/mcp/mcp
 pagination_next: null
-description: Review how many Assistants, Skills, and Workflows use each MCP server in the catalog, sort the catalog by usage, open the matching asset lists, and delete servers safely.
+description: Search the MCP catalog by name or description, review how many Assistants, Skills, and Workflows use each MCP server, sort the catalog by usage, open the matching asset lists, and delete servers safely.
 ---
 
 import EnterpriseFeature from '@site/src/components/EnterpriseFeature';
@@ -58,6 +58,25 @@ The counts can differ from the numbers shown in earlier releases. The previous *
 :::note
 Only administrators and maintainers receive counts. For other users, the counts are not returned and the list stays sorted by name.
 :::
+
+## Search the Catalog
+
+The **Search** field above the catalog table finds MCP servers by name or description.
+
+1. Open **Settings** → **Administration** → **MCPs management**.
+2. Type part of a name or description in the **Search** field. The list updates shortly after typing stops.
+3. Review the matching rows. Use the page navigation to move through the results.
+4. Click the clear button (×) in the **Search** field to restore the full list.
+
+The search has these rules:
+
+- Matching is case-insensitive and finds any part of the text.
+- The search covers the servers shown in the list. By default, the list shows only public and active MCP servers, so private and inactive servers are not found by search.
+- Leading and trailing spaces are ignored. Text that contains only spaces shows the full list.
+- A new search returns the list to the first page. The current sort order is kept, and the search is kept when the page or sort changes.
+- When no server matches, the table shows "No MCP servers match this search." When the catalog itself is empty, it shows "No MCP servers have been added yet."
+- If the list cannot be loaded, an error message with a **Retry** button is shown instead of the no-match text.
+- The search affects only this page. The server lists in Assistants, Skills, and Workflows are not changed.
 
 ## Sort the Catalog by Usage
 

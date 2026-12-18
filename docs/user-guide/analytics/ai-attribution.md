@@ -23,6 +23,12 @@ AI Attribution shows the sessions that developers' tools send through the CodeMi
 on for Claude Code and GitHub Copilot, see [Enable AI Analytics](../codemie-cli/enable-analytics.md).
 :::
 
+:::tip Find projects with AI Attribution enabled
+The projects list in **Settings → Administration → Projects management** shows an AI Attribution
+status for each project and can be filtered to enabled projects. See
+[AI Attribution Status and Filter](../project-user-management/projects.md#ai-attribution-status-and-filter).
+:::
+
 :::info Estimated costs
 Costs are estimated from token counts and model prices, before any invoice. Models without a
 configured price count as $0 and are listed in a notice above the figures.

@@ -161,15 +161,17 @@ The top of the panel displays workflow metadata:
 
 ## Starting Workflow in Chat Mode
 
-Launch workflows within a chat interface, preserving conversational context and minimizing context switching. Your chat prompt serves as the initial input for the workflow.
+Launch workflows within a chat interface, preserving conversational context and minimizing context switching. The chat prompt serves as the initial input for the workflow.
 
 1. Click the **Start Chat** button on the workflow card
 
    ![Workflow in chat mode](./images/workflows-overview/workflow-chat-interface.png)
 
-2. Enter the prompt in the chat interface and send it
+2. Enter the prompt in the chat interface and send it. If the workflow has [conversation starters](./create-workflow.md#conversation-starters), they are shown under the greeting. Click a starter to copy its text to the prompt field, edit the text if needed and send it.
 
-3. The workflow executes with your message as the initial input
+   ![New workflow chat with three conversation starters under the greeting](./images/workflows-overview/workflow-chat-conversation-starters.png)
+
+3. The workflow executes with the message as the initial input
 
 4. Monitor progress and view results in the chat. The response shows the executed states and the workflow result. The highlighted **Open execution page** icon in the message action bar below the response opens the execution page (see the next section).
 
@@ -289,7 +291,7 @@ All workflow executions are saved in the execution history. Switch between past 
 
 ## Marking Workflows as Favorites
 
-Any workflow can be marked as a favorite for quick access. Click the star icon (**Add to favorites**) on a workflow card to save it. All favorite workflows are listed under **Favorites** in the workflow categories on the left. To remove a workflow from favorites, click the filled star and confirm with **Remove**.
+Any workflow can be marked as a favorite for quick access. Click the star icon (**Add to favorites**) on a workflow card to save it. All favorite workflows are listed under **Favorites** in the workflow categories on the left. To remove a workflow from favorites, click the filled star and confirm with **Remove**. Hosted applications can be starred as well. See [Favorite Hosted Applications](../applications/hosted-applications/favorites.md).
 
 See [Favorites](../assistants/favorites.md) for full details.
 
