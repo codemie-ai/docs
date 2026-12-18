@@ -104,7 +104,7 @@ Managers see a next-step button on the card: **Upload version**, **Activate vers
 
 ## Get Started
 
-1. [Create and upload](./create-and-upload.md) an application.
+1. [Create and upload](./create-and-upload.md) an application, or [send files from a chat workspace](../../assistants/agent-workspace/send-to-hosted-applications.md).
 2. Check the security checks and activate a version: [Versions and Validation](./versions-and-validation.md).
 3. Set the [card cover](./card-cover.md).
 4. [Share](./share.md) the application.

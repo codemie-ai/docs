@@ -82,7 +82,10 @@ const sidebars: SidebarsConfig = {
                     id: 'user-guide/assistants/agent-workspace/agent-workspace',
                   },
                   collapsed: true,
-                  items: ['user-guide/assistants/agent-workspace/workspace-file-preview'],
+                  items: [
+                    'user-guide/assistants/agent-workspace/workspace-file-preview',
+                    'user-guide/assistants/agent-workspace/send-to-hosted-applications',
+                  ],
                 },
               ],
             },
