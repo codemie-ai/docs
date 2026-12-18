@@ -27,6 +27,7 @@ Each row in the table shows:
 | ------------------- | ------------------------------------------------------------------------- |
 | **Name**            | The scheduler alias (auto-generated or user-defined)                      |
 | **Resource**        | The type of resource being triggered (Assistant, Workflow, or Datasource) |
+| **Scope**           | **User** or **Project**                                                   |
 | **Project**         | The project the scheduler belongs to                                      |
 | **Schedule**        | A human-readable description of the cron schedule                         |
 | **Last run**        | Timestamp of the most recent execution                                    |
@@ -34,14 +35,15 @@ Each row in the table shows:
 | **Next run**        | Timestamp of the next scheduled execution                                 |
 | **Status**          | Whether the scheduler is currently Enabled or Disabled                    |
 
-## Scheduler Type
+## Scheduler Scope
 
-The **Scheduler Type** toggle in the top-right corner switches between **User** schedulers (created by the current user) and other views. The default view shows user-owned schedulers.
+The list combines User and Project schedulers. Each row shows its **Scope**, and the **Scope** filter narrows the list to one scope. See [Unified Schedulers List](./unified-schedulers-list.md).
 
 ## Filtering
 
 The left panel provides filters to narrow the list:
 
+- **Scope** — All, User, or Project (shown only to users who can see both scopes)
 - **Resource Type** — All, Workflow, Assistant, or Datasource
 - **Project** — Filter by project
 - **Resource** — Filter by a specific resource
