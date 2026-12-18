@@ -435,6 +435,7 @@ Configuration examples for these models can be found in the provider-specific se
 | [`gemini-4-carbon`](#gemini-4-carbon)              | Gemini 4 Carbon                        |
 | [`gemini-4-hydrogen`](#gemini-4-hydrogen)          | Gemini 4 Hydrogen                      |
 | [`gemini-4-neon`](#gemini-4-neon)                  | Gemini 4 Neon                          |
+| [`gemini-helium`](#gemini-helium)                  | Gemini Helium                          |
 | [`text-embedding-005`](#embeddings-for-text)       | Text Embedding                         |
 
 ### GitHub Copilot Models
@@ -2008,6 +2009,37 @@ The EU deployment has `order: 1` and the global deployment has `order: 2`. LiteL
     id: gemini-4-neon-global
     base_model: vertex_ai/gemini-4-neon
     label: "Gemini 4 Neon"
+```
+
+</details>
+
+#### Gemini Helium
+
+The EU deployment has `order: 1` and the global deployment has `order: 2`. LiteLLM sends requests to the EU endpoint first and falls back to the global endpoint only when the EU deployment is unavailable.
+
+<details>
+<summary><strong>Gemini Helium</strong></summary>
+
+```yaml
+- model_name: gemini-helium
+  litellm_params:
+    model: vertex_ai/gemini-helium
+    vertex_location: "eu"
+    order: 1
+  model_info:
+    id: gemini-helium-eu
+    base_model: vertex_ai/gemini-helium
+    label: "Gemini Helium"
+
+- model_name: gemini-helium
+  litellm_params:
+    model: vertex_ai/gemini-helium
+    vertex_location: "global"
+    order: 2
+  model_info:
+    id: gemini-helium-global
+    base_model: vertex_ai/gemini-helium
+    label: "Gemini Helium"
 ```
 
 </details>
