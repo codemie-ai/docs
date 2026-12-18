@@ -44,17 +44,7 @@ data:
 Save the client secret for Keycloak configuration: `kubectl get secret oauth2-proxy -n oauth2-proxy -o jsonpath='{.data.client-secret}' | base64 -d`
 :::
 
-### Step 3: Copy Keycloak Admin Secret
-
-OAuth2 Proxy needs Keycloak admin credentials for setup. Copy the secret:
-
-```bash
-kubectl get secret keycloak-admin -n security -o yaml | \
-  sed '/namespace:/d' | \
-  kubectl apply -n oauth2-proxy -f -
-```
-
-### Step 4: Configure Domain Name
+### Step 3: Configure Domain Name
 
 Fill in missing values in <code>oauth2-proxy/{props.valuesFileName}</code> file by replacing `%%DOMAIN%%` with your domain name, e.g., `example.com`
 
@@ -62,7 +52,7 @@ Fill in missing values in <code>oauth2-proxy/{props.valuesFileName}</code> file 
 If you followed the Getting Started steps in the [overview](./), this should already be configured.
 :::
 
-### Step 5: Install OAuth2 Proxy Helm Chart
+### Step 4: Install OAuth2 Proxy Helm Chart
 
 Deploy OAuth2 Proxy:
 
@@ -75,7 +65,7 @@ Deploy OAuth2 Proxy:
   --dependency-update`}
 </CodeBlock>
 
-### Step 6: Verify OAuth2 Proxy Deployment
+### Step 5: Verify OAuth2 Proxy Deployment
 
 Check that OAuth2 Proxy is running:
 

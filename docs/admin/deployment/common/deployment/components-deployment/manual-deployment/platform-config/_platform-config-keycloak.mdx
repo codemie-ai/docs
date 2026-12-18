@@ -1,0 +1,31 @@
+### keycloak-config
+
+The minimal configuration:
+
+```yaml
+keycloak-config:
+  # -- Flag to enable keycloak-config sub-component and manage Keycloak instance configuration
+  enabled: true
+
+  # -- namespace name where to install Keycloak Operator resources, typically omitted
+  namespace: "security"
+
+  # -- URL to access Keycloak instance (kubernetes-internal)
+  url: "http://keycloakx-http/auth"
+
+  # -- kubernetes secret to use for admin operations (e.g. create realm). Must be present in the same namespace
+  secret:
+    name: "keycloak-admin"
+
+  # -- Realms configuration
+  realms:
+    # -- predefined realm for AI/Run CodeMie
+    codemie-prod:
+      # -- Realm Clients configuration
+      clients:
+        # -- predefined client
+        codemie:
+          urls:
+            # -- URL to use for redirect-based Browser Authentication Flow.
+            web: "https://codemie.%%DOMAIN%%/"
+```

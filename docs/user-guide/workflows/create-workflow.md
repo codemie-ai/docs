@@ -22,16 +22,20 @@ Before creating a workflow, ensure you have:
 
 ## Creating a New Workflow
 
-1. Go to the **Workflows** section in the left sidebar
-2. Click **+ Create Workflow**:
+1. Go to the **Workflows** section in the left navigation.
+2. Click **Create Workflow** in the upper right corner of the workflow list (it is available on **My Workflows**, **All Workflows**, **Templates** and the other workflow pages):
 
-   ![Create Workflow button](../images/image48.png)
+   ![Create Workflow button highlighted on the My Workflows page](./images/create-workflow-button.png)
+
+The **Create Workflow** page opens with the Visual Workflow Editor, an empty canvas that contains only the **Start** and **End** nodes.
 
 ## Building Workflows with the Visual Editor
 
 The **Visual Workflow Editor** is a drag-and-drop interface that makes building workflows intuitive and visual. Instead of writing YAML code, you design workflows graphically.
 
-![Visual Workflow Editor](./images/visual-editor-controls.png)
+![Workflow editor with Check, save actions, and Workflow Config outlined](./images/editor-controls.png)
+
+The orange rectangles identify **Check**, the save actions, and **Workflow Config**.
 
 :::tip Learn by Watching
 Watch this [video walkthrough of the Visual Workflow Editor](https://youtu.be/zacMZpM5MNU?si=dML07SgqFmL56TjQ) to see all features in action.
@@ -43,26 +47,27 @@ The Visual Workflow Editor consists of three main areas that help you design and
 
 ### Left Sidebar: Nodes Palette
 
-The left sidebar contains all available node types organized by category:
+The **Nodes** panel on the left of the canvas (**Drag to canvas**) contains all available node types organized by group. Use the **Collapse sidebar** button in the panel header to collapse it.
 
-**Control Nodes:**
+**Control:**
 
 - **Conditional**: Branching logic with if/else conditions
 - **Switch**: Multi-path routing based on values
 - **Iterator**: Loop through collections of data
 
-**Action Nodes:**
+**Action:**
 
 - **Assistant**: AI-powered processing with assistants
 - **Tool**: External system integrations (Jira, Confluence, etc.)
 - **Custom**: Execute custom code or scripts
 - **Transform**: Transform data structures between states
+- **Sub-Workflow**: Run another workflow as a step (shown only when the feature is enabled on the instance)
 
 **Other:**
 
 - **Note**: Add documentation and comments to your workflow
 
-To add a node, simply click on it in the sidebar or drag-and-drop it directly onto the canvas.
+To add a node, click it in the panel or drag-and-drop it onto the canvas. A node added with a click opens its **Node configuration** panel right away.
 
 ### Bottom Left: View Controls
 
@@ -71,7 +76,7 @@ Visual controls for managing your workflow view:
 - **Zoom In/Out**: Adjust the canvas zoom level
 - **Fit View**: Automatically fit the entire workflow in the viewport
 - **Lock/Unlock**: Lock the canvas to prevent accidental changes
-- **Download Schema**: Export the workflow schema as an image
+- **Download**: Export the workflow schema as an image
 
 ### Upper Right: Workflow Actions & Configuration
 
@@ -81,14 +86,17 @@ This section provides essential tools for managing your workflow:
 
 - **Cancel**: Discard changes and exit without saving
 - **Save**: Save the current workflow configuration
-- **Save & Run**: Save and immediately execute the workflow
+- **Save and Run**: Save the workflow, then open the run dialog unless contract warnings need review
 
 **Workflow Tools:**
 
-- **Load Example**: Load a pre-built example workflow as a starting point
+- **Check**: Validate the current configuration without saving or executing it
+- **Issues**: Open the findings from the latest check or save
+- **Load Example**: Load a pre-built example workflow as a starting point (shown only when a new workflow is created)
+- **Documentation**: Open this documentation
 - **Beautify**: Automatically organize and align nodes for better visual layout
 - **Undo**: Revert to the previous state (appears after making changes)
-- **YAML**: Switch to YAML editor to view or edit the configuration code
+- **YAML**: Open the YAML configuration of the workflow to view or edit it
 - **Workflow Config**: Access Basic and Advanced configuration settings
 
 ### Workflow Configuration Menu
@@ -97,32 +105,56 @@ Click the **Workflow Config** button to access configuration options:
 
 **Basic Tab:**
 
-![Basic Configuration](./images/visual-editor-basic-config.png)
+![Basic tab of the Workflow configuration panel](./images/visual-editor-basic-config.png)
 
 Configure essential workflow settings:
 
 - **Project name**: Select the project where you want to add the workflow
-- **Shared with Project**: Enable to make your workflow visible to your project team
-- **Name\*** (Required): Unique identifier for your workflow
+- **Shared with Project Team**: Enable to make the workflow visible to the project team
+- **Name\*** (Required): The workflow name
 - **Description**: Brief explanation of the workflow's purpose and features
 - **Start Hint**: Custom text displayed below the prompt input field when users start a workflow execution.
-- **Icon URL**: Link to an image (.png or .svg) for the workflow avatar
-- **Categories**: Optional. Select up to 3 categories that describe the workflow's use case. The list is the same as for assistants. See [Workflow Categories](#workflow-categories).
+- **Conversation starters**: Optional. Up to 4 example prompts shown to users in a new chat with the workflow. See [Conversation Starters](#conversation-starters).
+- **Upload logo** or **Icon URL**: Upload an image or link to one for the workflow avatar (PNG, JPEG or SVG, up to 512 KB)
+- **Categories**: Optional. Select up to 3 categories that describe the workflow's use case. The list is the same as for assistants. The field is at the bottom of the tab, below **Icon URL**: scroll down in the panel to reach it. See [Workflow Categories](#workflow-categories).
 
 :::info Required Fields
 Fields marked with an asterisk (\*) are required and must be filled in before saving the workflow.
 :::
 
+#### Conversation Starters
+
+Conversation starters are example prompts that show users what to ask or provide when they begin a chat with the workflow. They are displayed under the greeting in a [workflow chat](./workflows-overview.md#starting-workflow-in-chat-mode) that has no messages yet. The **Conversation starters** field is on the **Basic** tab of the **Workflow Config** panel, below **Start Hint**.
+
+![Conversation starters field with three starters on the Basic tab of the Workflow configuration panel](./images/workflow-config-conversation-starters.png)
+
+To configure conversation starters:
+
+1. Enter the text of the first starter. To add another one, click **Add** and fill in the new field.
+2. To change a starter, edit its text. To remove it, click the delete icon next to it.
+3. Click **Save** in the panel, then save the workflow.
+
+The following rules apply:
+
+- A workflow can have up to 4 conversation starters.
+- Each starter can contain up to 200 characters. The form cannot be saved while a starter exceeds the limit.
+- Empty starters are not saved.
+- If no starters are configured, none are shown in the chat.
+
+:::note
+**Start Hint** and **Conversation starters** are independent fields. The start hint is shown when a workflow execution is started, and conversation starters are shown in the workflow chat.
+:::
+
 #### Workflow Categories
 
-The **Categories** field is a multi-select dropdown located below **Icon URL** in the workflow configuration. The same field is available in the create/edit form and in the **Basic** tab of the Visual Editor **Workflow Config** menu.
+The **Categories** field is a multi-select dropdown located below **Icon URL** at the bottom of the **Basic** tab of the **Workflow Config** panel. Each option has a checkbox and a short description, and a search box helps to find a category.
 
-![Categories field in the workflow configuration](./images/workflow-config-categories-field.png)
+![Categories dropdown with two categories selected in the Workflow Config panel](./images/workflow-config-categories-field.png)
 
 - Selecting categories is optional. A workflow can be saved with no categories.
 - A maximum of 3 categories can be selected. Once 3 are chosen, additional options cannot be selected until one is removed.
 - Selected categories are saved with the workflow and pre-filled when the workflow is edited again.
-- Categories assigned here are used to [filter workflows](./workflows-overview.md#filtering-workflows-by-category) on the **My Workflows** and **All Workflows** pages.
+- Categories assigned here are used to [filter workflows](./workflows-overview.md#filtering-workflows-by-category) on the **My Workflows**, **All Workflows** and **Marketplace** pages.
 
 :::note
 Categories are managed centrally and shared with assistants. See [Assistant Categories Management](../assistants/assistant-categories-management.md). This is the same field that is used when [publishing to the Marketplace](./marketplace-publishing.md#selecting-categories): the publish dialog starts with the workflow's current categories, and publishing saves the chosen categories to the workflow, replacing the previous selection.
@@ -130,12 +162,36 @@ Categories are managed centrally and shared with assistants. See [Assistant Cate
 
 **Advanced Tab:**
 
-![Advanced Configuration](./images/visual-editor-advanced-config.png)
+![Advanced tab of the Workflow configuration panel with the Performance, Retry Policy and Context Compression sections expanded](./images/visual-editor-advanced-config.png)
 
-- **Summarization Settings**: Token and message limits for automatic summarization
-- **Performance Settings**: Parallel task execution and recursion depth limits
-- **Retry Policy**: Configure retry attempts and backoff strategy for failed operations
-- **Context compression (Headroom)**: Compress the context of every assistant node to reduce token usage. Shown only when context compression is enabled for the instance. See [Context Compression (Headroom)](../assistants/context-compression.md#set-compression-for-the-whole-workflow)
+- **Summarization Settings**: The **Enable Summarization** switch (on by default), **Tokens Limit Before Summarization** (placeholder 100000) and **Messages Limit Before Summarization** (placeholder 20)
+- **Performance Settings**: **Max Concurrency** (parallel task execution, placeholder 10) and **Recursion Limit** (placeholder 25)
+- **Retry Policy**: **Max Attempts** (placeholder 10), **Initial Interval (sec)** (1), **Max Interval (sec)** (60) and **Backoff Factor** (2) for failed operations
+- **Contracts**: Set workflow validation modes and input-contract coverage, depending on the platform settings.
+- **Context Compression (Headroom)**: Compress the context of every assistant node to reduce token usage. It contains the **Enable context compression** switch (off by default), the **Compress user input** and **Compress tool outputs** checkboxes (both selected once compression is enabled), a **Strategy** list (**Lossless**, **Balanced** or **Aggressive**; **Balanced** is shown by default) and a **Reset to defaults** button. Sub-assistants do not inherit this setting. System prompts, assistant replies, attached files and images are not compressed. The section is shown only when Headroom is enabled for the instance. See [Context Compression (Headroom)](../assistants/context-compression.md#set-compression-for-the-whole-workflow)
+- **Contracts**: Select the workflow **Save validation** mode and whether input-contract coverage is required
+
+Each section can be expanded or collapsed. The fields show their default values as placeholders.
+
+#### Workflow contract settings
+
+Open **Workflow Config → Advanced** and expand **Contracts**:
+
+- With save-time linking enabled, **Save validation** governs Save, Check, and dry-run. Turn on
+  **Require input contracts** to require declared or derived input coverage on every reachable
+  state.
+- With runtime checks enabled, select **Runtime validation**. **Default (warn)** records
+  violations and lets the node continue. Select **strict** to fail a node on a violation when
+  the checker successfully records it. Save the settings and use the page-level **Save** to
+  update the workflow.
+
+![Workflow Contracts settings with Runtime validation set to warn](./images/workflow-runtime-validation.jpg)
+
+When only runtime checks are enabled, **Contracts** shows **Runtime validation**. Edit
+`input_schema` in the YAML editor in that configuration.
+
+See [Validation modes and required coverage](./configuration/workflow-states.md#validation-modes-and-required-coverage)
+and [Runtime contract checks](./configuration/workflow-states.md#runtime-contract-checks).
 
 :::info Configuration Sync
 Changes made in the Visual Editor are automatically reflected in the YAML configuration, and vice versa. Both views stay synchronized in real-time.
@@ -146,9 +202,24 @@ Changes made in the Visual Editor are automatically reflected in the YAML config
 ### Adding and Configuring Nodes
 
 1. **Add a Node**: Click a node type in the sidebar or drag it to the canvas
-2. **Configure the Node**: Click the node to open its configuration window
+2. **Configure the Node**: Click the node to open its **Node configuration** panel
 3. **Set Parameters**: Customize the node's behavior (assistant selection, task prompts, conditions, etc.)
-4. **Save Configuration**: Click **Save** to apply your changes
+4. **Save Configuration**: Click **Save** in the panel to apply the changes, or **Cancel** to discard them
+
+#### Node contract fields
+
+Select an action node. Its **Contracts** section is expanded by default. The Assistant node below
+declares an optional `topic` input and an example-form `reply` output. It inherits **Save validation**
+from the workflow and overrides **Runtime validation** with **strict**.
+
+![Assistant node Contracts section with Save validation inherited and Runtime validation set to strict](./images/node-runtime-validation.jpg)
+
+When runtime checks are enabled, a node shows **Runtime validation** in **Contracts** if it has
+an input contract field with text or a schema-shaped state output contract. Keep **Use workflow default**
+to inherit the workflow mode, or select **warn** or **strict**. Save the node, then use the
+page-level **Save**. For a Transform node’s runtime output check, set the state-level
+`output_schema` in YAML. The **Output Schema** field in **Transform Configuration** controls the
+transform's own output validation. See [Output check details](./configuration/workflow-states.md#when-each-check-runs-and-what-it-reports).
 
 #### Smart Configuration Validation
 
@@ -169,7 +240,7 @@ Quickly duplicate existing nodes with their configuration:
 - **Windows/Linux**: Select a node and press `Ctrl+D`
 - **macOS**: Select a node and press `Cmd+D`
 
-This creates a copy of the selected node with all its settings, which you can then modify as needed.
+The **Duplicate** button in the **Node configuration** panel does the same. It creates a copy of the selected node with all its settings, which can then be modified as needed.
 
 ### Connecting Nodes
 
@@ -195,8 +266,9 @@ The system automatically organizes the node layout, validates links, and generat
 Remove nodes or connections through their configuration windows:
 
 1. Click on the node or connection
-2. In the configuration window, click the **Delete** button
-3. Confirm the deletion
+2. In the **Node configuration** panel, click the **Delete** button, or press `Delete` or `Backspace`
+
+The node is removed immediately, without a confirmation step.
 
 ### Assistant State
 
@@ -220,15 +292,15 @@ Calls external APIs or integrations (Jira, Confluence, GitHub, etc.) for fast, r
 
 #### Selecting Tools
 
-![Tool Selection](./images/tool-node-configuration.png)
+![Tool node configuration panel with the Select tool and Select MCP tool buttons](./images/tool-node-configuration.png)
 
-When you add a Tool node to your workflow, the configuration panel displays two selection options:
+When a Tool node is added to a workflow, the **Node configuration** panel displays two selection buttons:
 
-1. **Select Tool** - Shows all previously connected integrations organized by category (Access Management, Azure DevOps, Cloud, Codebase Tools, Project Management, VCS, Data Management, IT Service Management). Your connected tools appear in the "Available Tools" list for quick selection.
+1. **Select tool** - Opens the **Select Tool** dialog with the **Available Tools** list, grouped by category (for example Access Management, Azure DevOps Work Item, Cloud, Codebase Tools, Project Management, VCS, Data Management, IT Service Management and Quality Assurance). Each category shows whether a tool is selected. Click **Configure Available Tools** in the dialog to manage integrations.
 
-2. **Select MCP Tool** - Shows all configured MCP (Model Context Protocol) servers that you've added. MCP servers enable AI agents to access live data sources like file systems, databases, and APIs.
+2. **Select MCP tool** - Opens the **Select MCP Server** dialog with the MCP (Model Context Protocol) servers that are installed. MCP servers enable AI agents to access live data sources like file systems, databases, and APIs. If no server is installed, the dialog offers **Browse Catalog** and **Manual Setup**.
 
-Both connected tools and MCP servers are immediately available in the selection list - no additional configuration needed for already set up integrations.
+Below the buttons the panel provides the **Input Key** and **Tool Result JSON Pointer** fields, the **Enable Tracing** and **Resolve Dynamic Values in Response** switches, the **State ID**, and the **Output contract**. Tools and MCP servers that are already set up are available in the dialogs without additional configuration.
 
 ### Custom State
 
@@ -297,14 +369,14 @@ The main canvas shows your workflow as a connected graph of nodes. Use the view 
 
 ### YAML configuration view
 
-Click the **YAML** button to see the generated YAML configuration. This view shows how your visual design translates to code.
+Click the **YAML** button to see the generated YAML configuration. The **Workflow configuration** panel opens on its **YAML** tab (next to **Basic** and **Advanced**), and shows how the visual design translates to code. While the YAML tab is open, the node panel and **Beautify** are disabled.
 
 If you need direct control over the workflow configuration, you can switch to YAML editing mode:
 
 1. Click the **YAML** button in the upper right corner
-2. Edit the YAML configuration directly
+2. Edit the YAML configuration directly in the panel (use **Expand** for a larger editor)
 
-When editing an existing workflow, use **Version History** in the YAML header to browse prior versions, compare changes, and restore a previous configuration. See [Workflow Version History](./workflow-version-history.md) for details.
+When editing an existing workflow, use **Version History** in the YAML header (or in the editor toolbar) to browse prior versions, compare changes, and restore a previous configuration. See [Workflow Version History](./workflow-version-history.md) for details.
 
 :::info Configuration Sync
 The Visual Editor and YAML editor are synchronized. Changes made in one view are automatically reflected in the other.
@@ -338,19 +410,103 @@ Writing a workflow from scratch without `meta_states` is safe — the editor lay
 automatically the first time it opens, then saves the resulting positions.
 :::
 
+## Checking Workflow Contracts
+
+**Check** validates the current configuration without saving it or starting an execution.
+Use it after you change a contract, a node, or a connection.
+
+### Read errors and warnings
+
+1. Click **Check**.
+2. Read the **Issues** panel. Errors appear before warnings. Informational findings appear under
+   **Unverified**, which starts collapsed when other groups are present.
+3. Read the coverage count separately from the findings. Full coverage does not prove that the
+   requirements passed.
+
+In the example below, **Producer** supplies a number named `value`. **Consumer** requires a
+string named `value` and another field named `missing`. Check reports one type warning and one
+missing-field error. The error blocks saving even in `warn` mode. Both states have input
+contracts, so coverage is still **2 of 2**.
+
+![Issues panel with one error, one warning, full coverage, and the affected node outlined](./images/mixed-errors-and-warnings.png)
+
+**Changes not saved yet** appears when you check a new workflow or one with unsaved edits. It
+means the result describes the form on your screen, not a stored workflow. A Check on a saved,
+unedited workflow shows no such note.
+
+The **Issues** button shows the number of unresolved findings, and its color follows the most
+severe one. If no issues are found, the panel stays closed and a message reports
+**No issues found** with the coverage count. A Check that takes longer than 30 seconds stops with
+**Check timed out. Try again.** For the outcome rules, see [Requirement outcomes](./configuration/workflow-states.md#requirement-outcomes).
+
+### Find and repair an issue
+
+Select **Go to Issue** on a finding. The editor opens the relevant node configuration and focuses
+the field. Here, the missing-field error points to **Consumer → Input contract**.
+
+For a workflow-level finding on **Save validation** or **Require input contracts**, **Go to Issue**
+opens **Workflow Config → Advanced** with the **Contracts** section expanded.
+
+When the node form has no control for the field, **Go to Issue** opens the YAML editor instead.
+This happens, for example, for a task on a Tool or Transform node, or for a contract key while
+contract linking is disabled on the platform.
+
+![Go to Issue focuses the input contract and displays its error message](./images/go-to-issue.png)
+
+To repair this example, remove `missing` from both `properties` and `required`, and change the
+type of `value` from `string` to `number`. Apply the node changes with the panel's **Save** button.
+Then open **Issues** again.
+
+![Issues marked Resolved after a local edit, with Check outlined](./images/resolved-before-check.png)
+
+**Resolved** means the local field changed. It does not prove that backend validation passed.
+An issue without a field location is not marked **Resolved** by a local edit. It is marked
+**Resolved** only when you remove its state, and it stays in the list until the next Check or
+Save. Click **Check** again. This repaired example returns no issues. Use the page-level **Save** to
+store the workflow.
+
 ## Saving and Running Workflows
 
 ### Save Options
 
 - **Save**: Save the workflow configuration without executing
-- **Save & Run**: Save and immediately execute the workflow to test it
+- **Save and Run**: Save the workflow, then open the run dialog so you can start an execution
 - **Cancel**: Discard all changes and exit
+
+#### Saving with contract warnings
+
+When the workflow has [contract](./configuration/workflow-states.md#using-check-in-the-editor)
+warnings, the visual editor saves it and stays open. This applies to both **Save** and
+**Save and Run**: Save does not return to the workflow list, and Save and Run does not continue
+straight to execution. A new workflow switches from the create page to the edit page. The editor
+then offers three actions:
+
+- **Saved** is a disabled indicator that confirms the workflow was stored. Warnings do not
+  prevent saving.
+- **Done** closes the editor.
+- **Run anyway** continues to the run dialog despite the warnings. Execution still requires the
+  run dialog: enter the input and start the run there.
+
+These actions stay until you edit the workflow. After an edit, **Cancel**, **Save**, and
+**Save and Run** return.
+
+The example below keeps only the type mismatch from the previous section. Save succeeds in
+`warn` mode. The outlined status and actions confirm that the workflow is saved and that execution
+is a separate choice. The **Issues** panel reads **Workflow created with warnings** after the first
+save of a new workflow and **Saved with warnings** after a later save.
+
+![Workflow created with warnings, with Done, Saved, and Run anyway outlined](./images/saved-with-warnings.png)
+
+Warnings and informational `UNVERIFIED` results are different. A warning means the analysis
+found a likely problem, such as an optional field that a state needs. `UNVERIFIED` means the
+analysis could not establish the result, and in `warn` mode it is informational only. Under
+`strict`, `UNVERIFIED` results block saving.
 
 ### Testing Your Workflow
 
 After creating your workflow:
 
-1. Click **Save & Run** to test immediately
+1. Click **Save and Run** to save and open the run dialog
 2. Enter required input parameters in the execution dialog
 3. Monitor the execution progress
 4. Review the results and debug if needed
@@ -384,7 +540,7 @@ Use the **Beautify** button regularly to keep your workflow visually organized a
 
 ### Test Incrementally
 
-Test each node configuration individually before connecting the complete workflow. Use **Save & Run** frequently during development.
+Test each node configuration individually before connecting the complete workflow. Use **Save and Run** frequently during development.
 
 ### Use the Undo Feature
 

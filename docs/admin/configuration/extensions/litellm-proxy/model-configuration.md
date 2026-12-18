@@ -408,6 +408,7 @@ Configuration examples for these models can be found in the provider-specific se
 | [`gpt-6.1-sol`](#gpt-61-sol)                                | GPT-6.1 Sol            |
 | [`gpt-6.1-terra-2026-10-26`](#gpt-61-terra)                 | GPT-6.1 Terra          |
 | [`gpt-6.2-sol`](#gpt-62-sol)                                | GPT-6.2 Sol            |
+| [`gpt-audio-1.5`](#gpt-audio-15)                            | GPT Audio 1.5          |
 | [`codemie-text-embedding-ada-002`](#text-embedding-ada-002) | Text Embedding Ada-002 |
 | [`codemie-text-embedding-3-small`](#text-embedding-3-small) | Text Embedding 3 Small |
 | [`codemie-text-embedding-3-large`](#text-embedding-3-large) | Text Embedding 3 Large |
@@ -422,17 +423,18 @@ Configuration examples for these models can be found in the provider-specific se
 
 | Model Name                                         | Description                            |
 | -------------------------------------------------- | -------------------------------------- |
-| [`claude-4-5-sonnet-vertex`](#claude-sonnet-45-1)  | Claude 4.5 Sonnet                      |
 | [`gemini-3-flash`](#gemini-3-flash)                | Gemini 3 Flash                         |
 | [`gemini-3.1-pro`](#gemini-31-pro)                 | Gemini 3.1 Pro                         |
 | [`gemini-3.1-flash-image`](#gemini-31-flash-image) | Gemini 3.1 Flash Image (Nano Banana 2) |
 | [`gemini-nano-banana-2.1`](#gemini-nano-banana-21) | Gemini Nano Banana 2.1                 |
+| [`gemini-nano-banana-3`](#gemini-nano-banana-3)    | Gemini Nano Banana 3                   |
 | [`gemini-3.5-flash`](#gemini-35-flash)             | Gemini 3.5 Flash                       |
 | [`gemini-3.7-flash`](#gemini-37-flash)             | Gemini 3.7 Flash                       |
 | [`gemini-3.8-flash`](#gemini-38-flash)             | Gemini 3.8 Flash                       |
 | [`gemini-4-argon`](#gemini-4-argon)                | Gemini 4 Argon                         |
 | [`gemini-4-carbon`](#gemini-4-carbon)              | Gemini 4 Carbon                        |
 | [`gemini-4-hydrogen`](#gemini-4-hydrogen)          | Gemini 4 Hydrogen                      |
+| [`gemini-4-neon`](#gemini-4-neon)                  | Gemini 4 Neon                          |
 | [`text-embedding-005`](#embeddings-for-text)       | Text Embedding                         |
 
 ### GitHub Copilot Models
@@ -1514,6 +1516,28 @@ model_list:
 
 </details>
 
+### GPT Audio series
+
+#### GPT Audio 1.5
+
+<details>
+<summary><strong>GPT Audio 1.5</strong></summary>
+
+```yaml
+- model_name: gpt-audio-1.5
+  litellm_params:
+    model: azure/gpt-audio-1.5-2026-02-23
+    api_base: https://api-base-swedencentral.services.ai.azure.com
+    litellm_credential_name: default_azure_openai_credential
+  model_info:
+    id: gpt-audio-1.5-swedencentral
+    base_model: azure/gpt-audio-1.5
+    label: "GPT Audio 1.5"
+    mode: chat
+```
+
+</details>
+
 ### GPT-5-codex
 
 #### GPT-5.3-codex
@@ -1800,6 +1824,26 @@ The `litellm_settings` approach is recommended when all Gemini models share the 
 
 </details>
 
+#### Gemini Nano Banana 3
+
+<details>
+<summary><strong>Gemini Nano Banana 3</strong></summary>
+
+```yaml
+- model_name: gemini-nano-banana-3
+  litellm_params:
+    model: vertex_ai/gemini-nano-banana-3
+    vertex_location: "global"
+  model_info:
+    id: gemini-nano-banana-3-global
+    base_model: vertex_ai/gemini-nano-banana-3
+    label: "Gemini Nano Banana 3"
+    forbidden_for_web: true
+    supports_image_generation: true
+```
+
+</details>
+
 #### Gemini 3.5 Flash
 
 <details>
@@ -1939,41 +1983,31 @@ The EU deployment has `order: 1` and the global deployment has `order: 2`. LiteL
 
 </details>
 
-### Claude Sonnet
-
-:::info Claude on Vertex AI: Required Parameters
-Claude models on Vertex AI **require** two parameters specified per model entry:
-
-- `vertex_ai_project` – your GCP project ID (e.g. `os.environ/VERTEX_PROJECT`)
-- `vertex_ai_location` – the region where the model is deployed (e.g. `"europe-west1"`, `"us-east5"`)
-
-:::
-
-#### Claude Sonnet 4.5
+#### Gemini 4 Neon
 
 <details>
-<summary><strong>Claude Sonnet 4.5</strong></summary>
+<summary><strong>Gemini 4 Neon</strong></summary>
 
 ```yaml
-- model_name: claude-4-5-sonnet-vertex
+- model_name: gemini-4-neon
   litellm_params:
-    model: vertex_ai/claude-sonnet-4-5
-    vertex_ai_project: os.environ/VERTEX_PROJECT
-    vertex_ai_location: "europe-west1"
+    model: vertex_ai/gemini-4-neon
+    vertex_location: "eu"
+    order: 1
   model_info:
-    id: claude-4-5-sonnet-europe-west1-vertex-ai
-    base_model: vertex_ai/claude-sonnet-4-5@20250929
-    label: "VertexAI Claude Sonnet 4.5"
+    id: gemini-4-neon-eu
+    base_model: vertex_ai/gemini-4-neon
+    label: "Gemini 4 Neon"
 
-- model_name: claude-4-5-sonnet-vertex
+- model_name: gemini-4-neon
   litellm_params:
-    model: vertex_ai/claude-sonnet-4-5
-    vertex_ai_project: os.environ/VERTEX_PROJECT
-    vertex_ai_location: "us-east5"
+    model: vertex_ai/gemini-4-neon
+    vertex_location: "global"
+    order: 2
   model_info:
-    id: claude-4-5-sonnet-us-east5-vertex-ai
-    base_model: vertex_ai/claude-sonnet-4-5@20250929
-    label: "VertexAI Claude Sonnet 4.5"
+    id: gemini-4-neon-global
+    base_model: vertex_ai/gemini-4-neon
+    label: "Gemini 4 Neon"
 ```
 
 </details>

@@ -228,6 +228,9 @@ max_concurrency: 10
 - **enable_summarization_node**: Enable automatic result summarization (default: true)
 - **recursion_limit**: Maximum workflow execution steps (default: 50)
 - **max_concurrency**: Maximum concurrent parallel state executions
+- **save_validation**: Save-time contract validation mode, `warn` or `strict` (default: `warn`), shown as **Save validation** in the editor. It applies at save time only: Save, Check, and dry-run. Can also be set on a state, where it overrides the workflow value for that state — see [Validation modes and required coverage](./workflow-states.md#validation-modes-and-required-coverage)
+- **runtime_validation**: Runtime contract check mode. The configuration accepts `warn` and `strict` and defaults to `warn` at workflow level. Applies when platform runtime checks are enabled. See [Runtime contract checks](./workflow-states.md#runtime-contract-checks).
+- **require_input_contracts**: Boolean, workflow level only (default: `false`). When `true`, a reachable state without declared or derived input-contract coverage blocks saving — see [Validation modes and required coverage](./workflow-states.md#validation-modes-and-required-coverage)
 - **headroom**: Context compression for every assistant node of the workflow (optional). Accepts
   `enabled`, `compress_user_messages`, `compress_tool_outputs` and `strategy`. Node-level
   `headroom` blocks override it key by key. See
@@ -238,6 +241,9 @@ max_concurrency: 10
     enabled: true
     strategy: balanced
   ```
+
+- **save_validation**: Save-time contract validation mode, `warn` or `strict` (default: `warn`), shown as **Save validation** in the editor. It applies at save time only: Save, Check, and dry-run. Can also be set on a state, where it overrides the workflow value for that state — see [Validation modes and required coverage](./workflow-states.md#validation-modes-and-required-coverage)
+- **require_input_contracts**: Boolean, workflow level only (default: `false`). When `true`, a reachable state without declared or derived input-contract coverage blocks saving — see [Validation modes and required coverage](./workflow-states.md#validation-modes-and-required-coverage)
 
 #### Workflow-Level Settings Examples:
 
@@ -374,6 +380,7 @@ tools:
     tool_result_json_pointer: /path/to/result
     trace: false
     resolve_dynamic_values_in_response: false
+    pass_user_input: false  # code_executor only, see below
     mcp_server: {...}  # See Section 3.6 for MCP Server configuration
 ```
 
@@ -387,6 +394,23 @@ tools:
 - **trace**: Enable detailed logging
 - **resolve_dynamic_values_in_response**: Process template variables in tool output
 - **mcp_server**: MCP server configuration for MCP tools (see Section 3.6)
+- **pass_user_input**: Opt-in flag, `false` by default. Only the `code_executor` tool supports it; any other tool fails with an error when the flag is set. When enabled, the script receives the run's user input in the `USER_INPUT` environment variable, so deterministic steps run without an LLM call. Details:
+  - The script reads the value with `os.environ.get("USER_INPUT")` or `os.getenv("USER_INPUT")`. Direct indexing of `os.environ` is blocked by the security policy.
+  - Works in both `SHARED` and `JOBS` sandbox modes.
+  - The value is sanitized: null bytes and lone surrogates are stripped.
+  - The state fails when the input exceeds 32 KB (32768 bytes in UTF-8). The input is not truncated.
+  - `USER_INPUT` holds the original prompt of the run and does not change after an interrupt and resume. The resume reply is read from `context_store` or `messages`.
+
+```yaml
+tools:
+  - id: parse-input
+    tool: code_executor
+    pass_user_input: true
+    tool_args:
+      code: |
+        import os
+        print((os.environ.get("USER_INPUT") or "").strip().upper())
+```
 
 #### Advanced Tools Examples:
 
@@ -572,6 +596,12 @@ states:
 ```
 
 (See Section 4 for detailed state configuration)
+
+State-level contract keys:
+
+- **input_schema**: Declared input contract as JSON text (a root object with `"type": "object"` and a `properties` object, optional `required` list; up to 64 KiB and 32 nesting levels) — see [Input contracts](./workflow-states.md#input-contracts-input_schema)
+- **save_validation**: `warn` or `strict`; overrides the workflow-level value for this state at save time — see [Validation modes and required coverage](./workflow-states.md#validation-modes-and-required-coverage)
+- **runtime_validation**: Explicit `warn` or `strict` override for this state. Omit the key to inherit the workflow mode. Applies when platform runtime checks are enabled. See [Runtime contract checks](./workflow-states.md#runtime-contract-checks).
 
 ### 3.5 Custom Nodes Configuration
 

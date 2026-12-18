@@ -26,10 +26,152 @@ Review every release between the current and target version that has a **Breakin
 
 :::warning Use the verified LiteLLM version
 While regular CodeMie upgrades are recommended, keep LiteLLM at the version that has been tested and verified with the deployed CodeMie release.
-The currently tested and verified LiteLLM version is **1.101.6**.
+The currently tested and verified LiteLLM version is **1.112.0**.
 
 Do not upgrade LiteLLM beyond this version until it has been verified with CodeMie. Newer LiteLLM releases are not validated against CodeMie and may be incompatible with it or introduce unexpected bugs that affect platform stability.
 :::
+
+## December 2026 {#2026-12}
+
+<details className="release" id="v2-77-0">
+<summary><span className="release__version">CodeMie 2.77.0</span><span className="release__date">Dec 17, 2026</span><span className="badge badge--secondary">1 hotfix</span></summary>
+
+**Release Date:** December 17, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.77.0)
+
+<h3>Third-Party Component Updates</h3>
+
+No third-party component updates in this release.
+
+<h3>Configuration Changes</h3>
+
+No breaking configuration changes were introduced in this release.
+
+<h3>Hotfixes</h3>
+
+- **2.77.1** · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.77.1) – December 17, 2026
+
+</details>
+
+<details className="release" id="v2-76-0">
+<summary><span className="release__version">CodeMie 2.76.0</span><span className="release__date">Dec 14, 2026</span><span className="badge badge--info">Component updates</span></summary>
+
+**Release Date:** December 14, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.76.0)
+
+<h3>Third-Party Component Updates</h3>
+
+<h4>CodeMie Keycloak Theme 2.75.1</h4>
+
+- **CodeMie Keycloak Theme:** 2.71.0 → 2.75.1
+
+The image adds the neutral parent theme `codemie-base`. The themes `codemie` and `codemie-base` now have the types `login` and `email`. Keycloak child themes for [white-label theming](../../configuration/codemie/white-label/index.md) extend `codemie-base`. The `codemie` login page does not change.
+
+**Upgrade instructions:** [Keycloak Theme Setup](../3rd-party-components/keycloak/keycloak-theme-setup.md)
+
+<h3>Configuration Changes</h3>
+
+No breaking configuration changes were introduced in this release.
+
+</details>
+
+<details className="release" id="v2-75-0">
+<summary><span className="release__version">CodeMie 2.75.0</span><span className="release__date">Dec 10, 2026</span><span className="badge badge--warning">Config changes</span><span className="badge badge--info">Component updates</span><span className="badge badge--secondary">1 hotfix</span></summary>
+
+**Release Date:** December 10, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.75.0)
+
+<h3>Third-Party Component Updates</h3>
+
+<h4>LiteLLM 1.112.0</h4>
+
+Updated from 1.101.6. For details, see the [LiteLLM 1.112.0 Release Notes ↗](https://github.com/BerriAI/litellm/releases/tag/v1.112.0).
+
+<h4>Envoy Gateway</h4>
+
+Gateway API support is available for AWS deployments. Envoy Gateway is an optional component that can replace `ingress-nginx`. Gateway API support is enabled individually for each platform component in the Helm values.
+
+**Upgrade instructions:** [Migrate from ingress-nginx to Envoy Gateway](../3rd-party-components/envoy-gateway/ingress-nginx-to-envoy-gateway-migration.md)
+
+<h3>Configuration Changes</h3>
+
+<h4>Code Executor</h4>
+
+1. **`sandbox-shared` mode removed** — the Code Executor now runs only in `sandbox-jobs` mode, which has been the default since [2.55.0](#v2-55-0). A leftover `CODE_EXECUTOR_SANDBOX_MODE=sandbox-shared` is treated as `sandbox-jobs` and logs a warning; remove it from the configuration.
+
+   :::warning Verify the Jobs requirements before upgrading
+   If the Code Executor is enabled, the executor needs RBAC permissions for Jobs and, when `CODE_EXECUTOR_RUNTIME_CLASS_NAME` is set (default `gvisor`), that RuntimeClass must exist in the cluster. Otherwise executions fail.
+   :::
+
+2. **Settings removed** — `CODE_EXECUTOR_SESSION_TIMEOUT`, `CODE_EXECUTOR_KEEP_TEMPLATE`, and `CODE_EXECUTOR_SKIP_ENVIRONMENT_SETUP` no longer have any effect.
+
+See [Code Executor Configuration](../../configuration/codemie/code-executor-configuration.md#sandbox-mode) for details.
+
+<h4>White-Label Theming</h4>
+
+**New feature** — a deployment can present AI/Run CodeMie under a customer brand: product name, colors, logos, favicons, help links, platform emails, and the Keycloak login page and emails. The brand is described in theme packages and deployed with `helm-charts.sh --brand`, without a fork or an image build. For details, see [White-Label Theming](../../configuration/codemie/white-label/index.md).
+
+The Keycloak child theme extends the parent theme `codemie-base`, which is part of CodeMie Keycloak Theme 2.75.1 and later. The 2.75.0 charts still pin theme 2.71.0, so the Keycloak part of the brand needs the theme update from [2.76.0](#v2-76-0).
+
+Since 2.73.0, the `codemie-ui` chart mounts three brand ConfigMaps itself: `codemie-brand-css`, `codemie-brand-config` and `codemie-brand-assets`. The assets ConfigMap is mounted at `/usr/share/nginx/html/brand`, and the `brand-init` init container reads the CSS and config ConfigMaps. The API values mount the ConfigMap `codemie-brand-email`.
+
+:::warning Installations with existing UI customizations
+A custom volume that is mounted at `/usr/share/nginx/html/brand`, for example in a fork of the chart that serves custom logos, conflicts with the chart mount. A pod accepts only one volume at a given path. Use one of these options:
+
+1. **Keep the customization on its own path.** Change the `mountPath` of the custom volume to another folder under the web root, for example `/usr/share/nginx/html/custom-brand`, and change the logo references from `/brand/<file>` to `/custom-brand/<file>`. The two flows then run side by side, and the chart stays unchanged.
+2. **Move to white-label theming.** Put the logos and favicons in the theme package and deploy with `helm-charts.sh --brand`. Then remove the custom mount. The package covers the two logos, the two favicons and the web app manifest. Logos that are built into the UI source or the image are not affected.
+
+Logos and other assets that are compiled into a custom UI image keep working without any change.
+:::
+
+:::warning Pass `--brand` on every run
+The brand is applied only when `--brand` is passed to `helm-charts.sh`. A run without it restores the default brand.
+:::
+
+<h3>Hotfixes</h3>
+
+- **2.75.1** · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.75.1) – December 10, 2026
+
+</details>
+
+<details className="release" id="v2-74-0">
+<summary><span className="release__version">CodeMie 2.74.0</span><span className="release__date">Dec 7, 2026</span><span className="release__no-action">No admin action required</span></summary>
+
+**Release Date:** December 7, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.74.0)
+
+<h3>Third-Party Component Updates</h3>
+
+No third-party component updates in this release.
+
+<h3>Configuration Changes</h3>
+
+No breaking configuration changes were introduced in this release.
+
+</details>
+
+<details className="release" id="v2-73-0">
+<summary><span className="release__version">CodeMie 2.73.0</span><span className="release__date">Dec 3, 2026</span><span className="badge badge--danger">Breaking</span><span className="badge badge--warning">Config changes</span></summary>
+
+**Release Date:** December 3, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.73.0)
+
+<h3>Third-Party Component Updates</h3>
+
+No third-party component updates in this release.
+
+<h3>Configuration Changes</h3>
+
+<h4>CodeMie Platform Config</h4>
+
+1. **New `codemie-platform-config` Helm chart** — manages platform-specific configuration. The chart configures Keycloak through Keycloak Operator resources, which were previously part of the `oauth2-proxy` chart.
+
+   The `oauth2-proxy` component is planned for deprecation and removal from the default platform installation, so all CodeMie-specific resources are moved out of it.
+
+   :::warning Keycloak configuration enabled by default
+   Installations that do not use Keycloak or Keycloak Operator must disable the `keycloak-config` sub-component in `codemie-platform-config/values-<cloud-provider>.yaml`.
+   :::
+
+   :::warning Manual deployments require migration
+   The Keycloak Operator resources move to the `security` namespace, and Keycloak Operator must be upgraded to 1.36.0. Follow the [Initial Setup guide](../codemie-platform/codemie-platform-config/codemie-platform-config-1.0.0) for existing installations.
+   :::
+
+</details>
 
 ## November 2026 {#2026-11}
 
@@ -321,7 +463,14 @@ No breaking configuration changes were introduced in this release.
 
 </details>
 
-## October 2026 {#2026-10}
+## Older Releases {#older-releases}
+
+Releases from previous months, grouped by year and month. Expand a month to see its releases.
+
+### 2026 {#older-2026}
+
+<details className="release-archive" id="2026-10">
+<summary><span className="release-archive__month">October</span><span className="release-archive__count">9 releases</span><span className="release-archive__range">2.55.0 – 2.63.0</span></summary>
 
 <details className="release" id="v2-63-0">
 <summary><span className="release__version">CodeMie 2.63.0</span><span className="release__date">Oct 30, 2026</span><span className="badge badge--info">Component updates</span></summary>
@@ -526,11 +675,7 @@ No third-party component updates in this release.
 
 </details>
 
-## Older Releases {#older-releases}
-
-Releases from previous months, grouped by year and month. Expand a month to see its releases.
-
-### 2026 {#older-2026}
+</details>
 
 <details className="release-archive" id="2026-09">
 <summary><span className="release-archive__month">September</span><span className="release-archive__count">9 releases</span><span className="release-archive__range">2.46.0 – 2.54.0</span></summary>

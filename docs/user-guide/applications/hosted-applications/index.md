@@ -82,7 +82,7 @@ Each card shows the cover (see [Card Cover](./card-cover.md)), the name, the cre
 - **No active version yet**: nobody can open the application until a manager activates a version.
 - **Suspended**: a platform administrator suspended the application.
 
-Managers see a next-step button on the card: **Upload version**, **Activate version**, or **Manage**. The card menu (**⋮**) shows the actions that the current user is allowed to do: **Open**, **Details**, **Edit**, **Upload new version**, **Publish to Marketplace** or **Remove from Marketplace**, **Share**, and **Delete**.
+Managers see a next-step button on the card: **Upload version**, **Activate version**, or **Manage**. The card menu (**⋮**) shows the actions that the current user is allowed to do: **Open**, **Details**, **Edit**, **Upload new version**, **Download live version** (managers only), **Publish to Marketplace** or **Remove from Marketplace**, **Share**, and **Delete**.
 
 ## Who Can Do What
 
@@ -109,4 +109,12 @@ Managers see a next-step button on the card: **Upload version**, **Activate vers
 3. Set the [card cover](./card-cover.md).
 4. [Share](./share.md) the application.
 5. [Open](./open-and-view.md) the application.
-6. [Edit, move, or delete](./manage.md) the application later.
+6. Star the application as a [favorite](./favorites.md) for quick access.
+7. [Edit, move, or delete](./manage.md) the application later.
+8. Review [usage analytics](./usage-analytics.md): opens and unique users.
+
+## Deploy from the Terminal
+
+The `codemie sdk hosted-apps` commands let developers create, update, download, and manage hosted applications from a terminal or script without opening the CodeMie UI. The workflow supports deploying HTML files, ZIP archives, and build folders, waiting for validation, and activating a version — all from the command line or from an agent in a Claude Code session.
+
+See [Deploy from the Command Line](./deploy-from-cli.md).
