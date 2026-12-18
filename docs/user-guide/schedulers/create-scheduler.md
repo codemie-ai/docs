@@ -90,12 +90,20 @@ The type of resource to trigger on each execution. Available options:
 - **Workflow** — triggers a workflow execution, optionally with a starting prompt.
 - **Datasource** — triggers a data source reindex.
 
-### Resource ID
+### Resource
 
-The identifier of the specific resource to trigger. After selecting a Resource Type, enter the ID of the target assistant, workflow, or data source.
+The specific resource to trigger. The **Resource** field is a searchable single-select dropdown that becomes available after a Resource Type is selected. Entering a resource ID manually is not supported.
+
+To select a resource:
+
+1. Select a **Resource Type**.
+2. Start typing the resource name in the **Resource** field. The search starts after the first character is entered, and the input has no maximum length.
+3. Select one resource from the results list.
+
+The results include only resources of the selected Resource Type. The list is scrollable and is not paginated. The selected resource is applied to the scheduler configuration, so there is no need to leave the form to look up an ID. When the Resource Type is changed, the resource must be selected again.
 
 :::note
-Sensitive information in the Resource ID field is encrypted and displayed in masked format. Non-sensitive fields do not need to be re-entered when editing.
+Datasources of the `knowledge-base-file` type cannot be triggered by a schedule and are rejected when the scheduler is saved.
 :::
 
 ## Saving the Scheduler
