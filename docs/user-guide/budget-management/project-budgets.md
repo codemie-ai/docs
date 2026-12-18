@@ -294,6 +294,27 @@ previous key's counter is reset, but historical spend is preserved in platform a
 (Elasticsearch), and total expenditure will not exceed the combined sum of both keys.
 :::
 
+## Audit Trail for Budget Changes
+
+Each save of a project budget from the **Manage Budget** dropdown is recorded in the project audit
+log. Only the values that changed are recorded, so a save with unchanged values adds no entries.
+
+| Change in the saved budget                                            | Audit entries                                                                                                                                 |
+| --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Name**, **Description**, **Reset Period**, or notification settings | One budget-group update entry. A changed description is recorded with its previous and new values. Clearing a description is recorded as null |
+| **Total Budget**                                                      | One budget-group update entry, plus a category entry for each category whose hard or soft limit changed as a result                           |
+| **Hard Limit** or **Soft Limit** of a category                        | One category entry per category whose limit changed, in addition to the budget-group update entry                                             |
+| **Reset Period** only                                                 | The budget-group update entry only. No category entry is written                                                                              |
+| Category added to the budget                                          | No entry for the new category                                                                                                                 |
+| Category removed from the budget                                      | The existing deletion entry for the removed category                                                                                          |
+
+Category entries are written only after the category changes are applied. If the save fails later,
+no category entries are written for that save.
+
+Rebalance is recorded differently from edits. Each Rebalance writes a rebalanced entry for every
+active category and one group-level rebalanced entry. A Rebalance does not write a budget-group
+update entry.
+
 ## See Also
 
 - [Budget Management](./index.md) — budget types, categories, priority, and enforcement behavior
