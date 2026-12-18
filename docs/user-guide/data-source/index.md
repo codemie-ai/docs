@@ -35,3 +35,4 @@ Connect and configure different types of data sources:
 - [Add AWS Knowledge Bases as Data Sources](./datasources-types/add-aws-knowledge-bases.md) - Integrate AWS Knowledge Bases
 - [Add and Index xWiki Data Source](./datasources-types/add-xwiki-data-source.md) - Connect and index xWiki space pages
 - [Add and Index Provider Data Source](./datasources-types/add-provider-datasource.md) - Connect indexed repositories with external analysis toolkits
+- [Add and Index SharePoint Data Source](./datasources-types/add-sharepoint-data-source.md) - Index SharePoint pages, documents and lists with read-only access and project sharing

@@ -289,6 +289,7 @@ const sidebars: SidebarsConfig = {
                 'user-guide/data-source/datasources-types/add-azure-devops-work-items-data-source',
                 'user-guide/data-source/datasources-types/add-xwiki-data-source',
                 'user-guide/data-source/datasources-types/add-provider-datasource',
+                'user-guide/data-source/datasources-types/add-sharepoint-data-source',
               ],
             },
           ],
