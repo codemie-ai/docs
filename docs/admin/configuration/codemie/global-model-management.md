@@ -27,14 +27,14 @@ The page requires the global `admin` role. It is not visible to users with the m
 
 The table on the page lists every chat and embedding model available on the platform.
 
-| Column               | Description                                                                                            |
-| -------------------- | ------------------------------------------------------------------------------------------------------ |
-| **Model**            | Display label and internal base name. An **Unsaved Changes** badge appears on rows with pending edits. |
-| **Provider**         | The cloud or proxy provider (e.g., Azure OpenAI, AWS Bedrock, Google Vertex AI).                       |
-| **Capabilities**     | Capability chips for multimodal input, tool use, and image generation (chat models only).              |
-| **Cost / 1M tokens** | Input and output cost in USD per million tokens, where declared in the model configuration.            |
-| **Status**           | Current model status. See [Model statuses](#model-statuses) below.                                     |
-| **...** (actions)    | Row actions menu. Shown only for deprecated chat models. See [Retiring a model](#retiring-a-model).    |
+| Column               | Description                                                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| **Model**            | Display label and internal base name. An **Unsaved Changes** badge appears on rows with pending edits.                   |
+| **Provider**         | The cloud or proxy provider (e.g., Azure OpenAI, AWS Bedrock, Google Vertex AI).                                         |
+| **Capabilities**     | Capability chips for multimodal input, tool use, and image generation (chat models only).                                |
+| **Cost / 1M tokens** | Input and output cost in USD per million tokens, where declared in the model configuration.                              |
+| **Status**           | Current model status. See [Model statuses](#model-statuses) below.                                                       |
+| **...** (actions)    | Row actions menu. Shown only for deprecated chat models that are not routers. See [Retiring a model](#retiring-a-model). |
 
 Rows with a faint amber background are **premium models**. Their cost is highlighted in amber in the **Cost** column.
 
@@ -141,15 +141,15 @@ Retirement cannot be undone. A retired model cannot be enabled, deprecated, or d
 
 ### Requirements
 
-- The model is a chat model, is not a switchyard router, and has the **Deprecated** status. Deprecate the model first and apply the change.
-- The replacement is an enabled chat model that is not a switchyard router.
+- The model is a chat model, is not a router (switchyard or LiteLLM auto-router), and has the **Deprecated** status. Deprecate the model first and apply the change.
+- The replacement is an enabled chat model that is not a router (switchyard or LiteLLM auto-router).
 - The row has no unsaved edits. While it has a pending status change, **Retire model** is disabled until the change is applied or discarded.
 
 ### Steps
 
 1. Locate the deprecated model in the table.
 2. Open the **...** menu at the end of the row and select **Retire model**.
-3. In the **Replacement model** list, choose the model that assistants and workflows move to. Only enabled chat models are listed.
+3. In the **Replacement model** list, choose the model that assistants and workflows move to. Only enabled chat models that are not routers are listed.
 4. Click **Retire model** to confirm.
 
 When the call completes, the dialog shows how many assistants and workflows were migrated and how many workflows were skipped. The table reloads, and the row shows the **Retired** badge. Unsaved edits on other rows are kept.
@@ -208,11 +208,11 @@ POST /v1/admin/llm/{base_name}/retire
 }
 ```
 
-| Status code | Cause                                                                                                              |
-| ----------- | ------------------------------------------------------------------------------------------------------------------ |
-| `400`       | The source or the replacement is not a chat model or is a switchyard router, or both name the same model.          |
-| `404`       | The source or the replacement model does not exist in the catalog.                                                 |
-| `409`       | The source model is not deprecated (including a model that is already retired), or the replacement is not enabled. |
+| Status code | Cause                                                                                                                              |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `400`       | The source or the replacement is not a chat model or is a router (switchyard or LiteLLM auto-router), or both name the same model. |
+| `404`       | The source or the replacement model does not exist in the catalog.                                                                 |
+| `409`       | The source model is not deprecated (including a model that is already retired), or the replacement is not enabled.                 |
 
 ### Migrating References Without Retiring
 
