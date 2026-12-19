@@ -941,6 +941,7 @@ const sidebars: SidebarsConfig = {
                       },
                       collapsed: true,
                       items: [
+                        'admin/update/3rd-party-components/keycloak/keycloak-upgrade/keycloak-26-8-2-to-26-8-3',
                         'admin/update/3rd-party-components/keycloak/keycloak-upgrade/keycloak-26-7-to-26-8',
                         'admin/update/3rd-party-components/keycloak/keycloak-upgrade/keycloak-26-6-to-26-7',
                         'admin/update/3rd-party-components/keycloak/keycloak-upgrade/keycloak-26-5-to-26-6',
