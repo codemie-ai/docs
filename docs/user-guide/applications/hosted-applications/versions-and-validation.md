@@ -89,9 +89,15 @@ With **Single-page app with history routing**, a link to a route such as `/repor
 1. When a version is **Ready**, select **Preview** to open it. Only managers can preview, and only managers see versions that are not active.
 2. Select **Activate version** and confirm in the **Activate this version?** dialog.
 
-   ![Activate this version confirmation on the application details page](./images/activate-version-dialog.png)
-
 The version becomes **Active** at once for all people with access. The application link does not change. A version that failed, was canceled, or is still in progress never replaces the active version.
+
+When at least one person has download access, the **Activate this version?** dialog states that people with download access can download this version's full original upload, including files the live site does not serve, and lists their names. Activation is not blocked by this reminder.
+
+The dialog has one of two views:
+
+![Activate this version confirmation when no person has download access](./images/no-users-activate-version.png)
+
+![Activate this version confirmation when people have download access, with their names](./images/user-present-activate-version.png)
 
 To roll back, activate an earlier **Ready** version.
 
@@ -101,16 +107,18 @@ To stop a version that is not needed, open its menu (**⋮**), select **Cancel v
 
 CodeMie keeps the original file of every retained version, an HTML file or a ZIP. Managers can download it to change the content and upload it again as a new version. The file is saved with the name and type that it had at upload.
 
-Only managers (the owner of the application, the administrators of its project, and platform administrators) see the download action. People who can open the application but cannot update it, such as project members, people the application is shared with, and marketplace viewers, never see it.
+Managers (the owner of the application, the administrators of its project, and platform administrators) see the download action for every retained version. People with download access see **Download live version** for the live version only; see [Download Access](./share.md#download-access). People who can open the application but have no download access, such as project members, people shared with by name without download access, and marketplace viewers, do not see the action.
 
 ### Download the Active Version
 
 1. Open the menu (**⋮**) of the application card, the application details page, or the application viewer.
 2. Select **Download live version**.
 
-The original file of the **Active** version is saved. The menu has no **Download live version** item when the application has no active version. In that case, download a version from the version list.
+The original file of the **Active** version is saved. The menu has no **Download live version** item when the application has no active version. In that case, a manager downloads a version from the version list.
 
 ### Download Any Other Version
+
+Only managers can download a version other than the live version.
 
 1. Open the application details page.
 2. In the **Versions** section, open the menu (**⋮**) of the version.

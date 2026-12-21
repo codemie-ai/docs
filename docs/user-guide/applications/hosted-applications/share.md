@@ -12,7 +12,7 @@ pagination_next: null
 
 New applications are private: only their managers can open them. Managers choose who else can open the **active version**. This page describes the four ways to share and how to remove access.
 
-People with access can open the application, but cannot edit it, share it further, or see other versions. Only internal, signed-in users of the organization can open a hosted application. CodeMie does not notify people about shares, so send them the link.
+People with access can open the application, but cannot edit it, share it further, or see other versions. Managers can also allow named people to download the original upload of the live version; see [Download Access](#download-access). Only internal, signed-in users of the organization can open a hosted application. CodeMie does not notify people about shares, so send them the link.
 
 ## Ways to Share
 
@@ -35,9 +35,27 @@ Turn on **Shared with project** when creating the application, or later with **E
 2. In the search field, type at least two characters of a colleague's name or email, and select the person. People who already have access are not listed.
 3. Add more people if necessary, and select **Save**.
 
-![Share dialog with a search field, share link controls, and the people with access](./images/share-dialog.png)
+![Share dialog with a search field, share link controls, and the people with access](./images/share-dialog-new.png)
 
 The **People With Access** list shows everyone who has access by name or by link. People who joined through the share link have a **via link** tag.
+
+### Download Access
+
+Download access lets a named person download the original upload of the live version, to change the files and build on them. It is granted per person and is separate from opening the application. Managers who can share the application grant, change, and stop download access in the CodeMie UI.
+
+1. Open the **Share** dialog and open the **Access** list of a person in **People With Access**.
+2. Select **View and download**. The **Allow download?** dialog states that the person receives the full original upload of the live version and of every future live version, including files that the live site does not serve.
+3. Select **Allow download**. Select **Cancel** to keep the access unchanged.
+
+![Allow download confirmation in the Share dialog, before download access is granted to a person](./images/granting-download-access-to-user.png)
+
+Other points:
+
+- Only people added by name can receive download access. People who joined through the share link have no **Access** list; add them by name to grant download.
+- The grant follows the live version. When a new version becomes live, the person downloads it without a new grant.
+- A person with download access can download the live version only, from the **Download live version** item in the menu (**⋮**), or with `codemie sdk hosted-apps download <app-id>`. Other versions remain available to managers only.
+- To stop download, open the **Access** list of the person and select **View only**. The change applies at once and needs no confirmation. The person keeps view access.
+- Changes to download access are recorded in the platform activity log, with the person who made them and the time.
 
 ### Share Link
 
@@ -66,6 +84,7 @@ An application can be in the Marketplace before it has an active version. Its ca
 | To remove                           | Do this                                                        |
 | ----------------------------------- | -------------------------------------------------------------- |
 | One person                          | In the **Share** dialog, select **Remove** next to the person. |
+| Download access of one person       | In the **Access** list of the person, select **View only**.    |
 | Everybody who joined through a link | Select **Revoke link**.                                        |
 | Project members                     | Turn off **Shared with project** with **Edit**.                |
 | The organization                    | Select **Remove from Marketplace**.                            |
@@ -74,4 +93,4 @@ A person removed while the share link is still active can come back through the 
 
 Access changes apply at once. An application that is already open stops loading new content for a person who lost access.
 
-While an application is suspended, managers can remove access but cannot add it. See [Suspension](./manage.md#suspension).
+While an application is suspended, managers can remove access and stop download, but cannot add access or allow download. People with download access cannot download the application. See [Suspension](./manage.md#suspension).
