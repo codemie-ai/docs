@@ -26,12 +26,43 @@ Review every release between the current and target version that has a **Breakin
 
 :::warning Use the verified LiteLLM version
 While regular CodeMie upgrades are recommended, keep LiteLLM at the version that has been tested and verified with the deployed CodeMie release.
-The currently tested and verified LiteLLM version is **1.112.0**.
+The currently tested and verified LiteLLM version is **1.113.6**.
 
 Do not upgrade LiteLLM beyond this version until it has been verified with CodeMie. Newer LiteLLM releases are not validated against CodeMie and may be incompatible with it or introduce unexpected bugs that affect platform stability.
 :::
 
 ## December 2026 {#2026-12}
+
+<details className="release" id="v2-78-0">
+<summary><span className="release__version">CodeMie 2.78.0</span><span className="release__date">Upcoming</span><span className="badge badge--warning">Config changes</span><span className="badge badge--info">Component updates</span></summary>
+
+**Release Date:** Upcoming
+
+:::note Placeholder
+This release has not been published yet. The release date and the GitHub tag are added when the release is published.
+:::
+
+<h3>Third-Party Component Updates</h3>
+
+<h4>LiteLLM 1.113.6</h4>
+
+Updated from 1.112.0. For details, see the [LiteLLM 1.113.6 Release Notes ↗](https://github.com/BerriAI/litellm/releases/tag/v1.113.6).
+
+The `litellm` chart now depends on the `litellm-helm` chart 1.110.4, updated from 1.101.6. The features added in the new chart version are disabled by default.
+
+<h3>Configuration Changes</h3>
+
+<h4>LiteLLM Spend Logs Ledger</h4>
+
+1. **`use_spend_logs_ledger: true` added**: the setting is added to `general_settings` in `litellm/config/litellm-<cloud>-config.yaml`. With it, LiteLLM accounts the spend of every request through its spend logs ledger (the `LiteLLM_SpendLogDelivery` table). This is the configuration tested and verified with CodeMie. Without the setting, LiteLLM 1.113.6 uses its spend update queues for regular requests. The table is created by the LiteLLM schema migration job during the upgrade.
+
+   The value must be a YAML boolean. LiteLLM treats the string `"true"` as unset. The setting is read when the proxy starts, so a change takes effect after the LiteLLM proxy pods restart.
+
+**Actions required**
+
+- Only if LiteLLM Proxy is deployed with custom LiteLLM config files: add `use_spend_logs_ledger: true` under `general_settings`.
+
+</details>
 
 <details className="release" id="v2-77-0">
 <summary><span className="release__version">CodeMie 2.77.0</span><span className="release__date">Dec 17, 2026</span><span className="badge badge--secondary">1 hotfix</span></summary>
