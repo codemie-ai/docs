@@ -267,6 +267,45 @@ If the summary shows a count such as **3 not shown**, those findings exceeded th
 storage cap. See [Runtime findings](./configuration/workflow-states.md#runtime-findings) for
 response fields and counting rules.
 
+### MCP Sign-In During Execution
+
+An agent in a workflow can use an [MCP server](../tools_integrations/tools/mcp/adding-an-mcp-server.md) that requires an OAuth2 sign-in. The agent does not have to be the first one in the run: any agent, including one inside a sub-workflow, can start the sign-in. When such an agent is reached before the user has signed in, the execution stops with the **AUTHENTICATION_REQUIRED** status instead of failing, and the execution page offers the sign-in directly. The run does not need to be restarted.
+
+#### Signing In and Continuing the Run
+
+1. Open the stopped execution from **Workflow Execution History**. The **MCP sign-in required** panel lists every MCP server that the run is waiting on. Each server shows the **Action required** badge.
+
+   ![MCP sign-in required panel on the execution page, listing the Team wiki server with a Sign in button](./images/workflows-overview/workflow-mcp-sign-in-required.png)
+
+2. Click **Sign in** next to a server. The row shows the redirect URI of the sign-in flow. Click **Continue** to proceed, or **Cancel** to go back.
+
+   ![Confirmation step with the redirect URI and the Continue and Cancel buttons](./images/workflows-overview/workflow-mcp-sign-in-confirm.png)
+
+3. Complete the sign-in in the window that opens, and approve the access requested by the MCP server.
+
+4. When the sign-in succeeds, the server row changes to **Authenticated**.
+
+   ![Server row with the Authenticated badge after a successful sign-in](./images/workflows-overview/workflow-mcp-authenticated.png)
+
+5. Once every listed server is authenticated, the execution continues automatically from the agent that stopped. Agents that already finished are not run again, and the status changes from **AUTHENTICATION_REQUIRED** to the final status of the run.
+
+   ![Execution that continued after the sign-in and finished with the Succeeded status](./images/workflows-overview/workflow-mcp-run-resumed.png)
+
+The execution keeps its number, input and results. The node list shows the agent that stopped, followed by the same agent completing after the sign-in.
+
+:::info
+When several MCP servers are listed, all of them must be authenticated before the run continues. The **Resume** button on the page is enabled after the last server is authenticated and can be used to continue the run manually if it does not start on its own.
+:::
+
+#### Parallel Branches and Sub-Workflows
+
+- **Parallel and map nodes**: after the sign-in, the node that required it completes and the other nodes of the run continue as usual.
+- **Sub-workflows**: after the sign-in inside a sub-workflow, the sub-workflow completes and the parent workflow continues.
+
+:::note
+The sign-in is stored per user and per MCP server. Each OAuth2 MCP server used by the run is listed and signed in to separately.
+:::
+
 ### Execution Controls
 
 During execution, you can:

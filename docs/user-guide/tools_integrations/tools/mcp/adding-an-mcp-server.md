@@ -348,6 +348,8 @@ Some servers require sign-in while the test is running. In this case the test pa
 | **MCP authentication required** | The MCP server requires an OAuth sign-in        | Click **Authenticate** for the listed server and complete the sign-in. After all servers are authenticated, the test is re-run automatically  |
 | **Authentication required**     | The server is protected by the MCP broker login | Click **Login to MCP Server**, which opens the broker login page in a new browser tab. After signing in, close the tab and run the test again |
 
+For MCP servers used by workflow agents, the sign-in is done on the execution page. See [MCP Sign-In During Execution](../../../workflows/workflows-overview.md#mcp-sign-in-during-execution).
+
 ### Test Results
 
 | Result      | Notification                                               | Meaning                                                                                     |
