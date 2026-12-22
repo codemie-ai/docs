@@ -459,6 +459,7 @@ const sidebars: SidebarsConfig = {
             'user-guide/api/client-secret-access',
             'user-guide/api/user-password-access',
             'user-guide/api/settings-transfer',
+            'user-guide/api/project-budgets',
           ],
         },
         {
