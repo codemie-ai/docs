@@ -35,6 +35,12 @@ Enterprise customers supplied by scripts to create and manage User Password and 
 
 ---
 
+## Project Budgets
+
+The Node.js and Python SDKs read, assign, remove, reset and rebalance a project budget by project name, and change its total with `increase`, `decrease` and `set_total`. See [Project Budgets in the SDKs](./project-budgets.md).
+
+---
+
 ## Making API Requests
 
 Once you obtain a valid token (from either authentication method), include it in the `Authorization` header of your requests.

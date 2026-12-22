@@ -300,3 +300,4 @@ previous key's counter is reset, but historical spend is preserved in platform a
 - [Chargeback and Cost Centers](./chargeback-cost-centers.md) — internal billing and rolling spend up across projects
 - [Project Budget Management](../../admin/configuration/codemie/project-budget-management.md) — platform configuration and background jobs
 - [Projects Management](../project-user-management/projects.md) — creating projects and managing members
+- [Project Budgets in the SDKs](../api/project-budgets.md) — reading, assigning and changing project budgets from the Node.js and Python SDKs
