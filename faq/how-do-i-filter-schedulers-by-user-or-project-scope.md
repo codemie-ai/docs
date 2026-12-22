@@ -6,4 +6,4 @@ Users who can see both scopes get a **Scope** filter in the filter panel with th
 
 ## Sources
 
-- [Unified Schedulers List](https://codemie-ai.github.io/docs/user-guide/schedulers/unified-schedulers-list)
+- [Unified Schedulers List](https://docs.codemie.ai/user-guide/schedulers/unified-schedulers-list)

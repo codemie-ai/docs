@@ -25,9 +25,9 @@ In the main menu, click **Schedulers**. The list contains the following columns:
 | Column              | Description                                                               |
 | ------------------- | ------------------------------------------------------------------------- |
 | **Name**            | The scheduler alias                                                       |
-| **Scope**           | **User** or **Project**                                                   |
 | **Resource**        | The type of resource being triggered (Assistant, Workflow, or Datasource) |
 | **Project**         | The project the scheduler belongs to                                      |
+| **Scope**           | **User** or **Project**                                                   |
 | **Schedule**        | A human-readable description of the cron schedule                         |
 | **Last run**        | Timestamp of the most recent execution                                    |
 | **Last Run Status** | Outcome of the last run (Completed or Failed)                             |
