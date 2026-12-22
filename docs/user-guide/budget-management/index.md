@@ -311,6 +311,9 @@ The column shows:
 
 Use the **Budget** filter and **Search** field to quickly locate users by budget assignment.
 
+To assign budgets to several users at once without overwriting their existing budgets, see
+[Assign Budgets in Bulk](../project-user-management/users.md#assign-budgets-in-bulk).
+
 ### Soft-Limit Notifications
 
 When the soft-limit notification feature is enabled by a platform administrator, each budget can be configured to send an email to a designated owner the first time spending crosses the soft limit in a budget period.
