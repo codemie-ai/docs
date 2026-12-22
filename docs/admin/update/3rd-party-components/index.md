@@ -68,7 +68,7 @@ Upgrade guides for infrastructure and observability components used by the AI/Ru
     iconType="image"
     invertInDarkTheme={false}
     title="Envoy Gateway"
-    description="Migrate the ingress layer from ingress-nginx to Envoy Gateway."
+    description="Upgrade Envoy Gateway and migrate the ingress layer from ingress-nginx to Envoy Gateway."
     link="/admin/update/3rd-party-components/envoy-gateway/"
   />
 </FeatureGrid>

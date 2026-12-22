@@ -33,6 +33,25 @@ Do not upgrade LiteLLM beyond this version until it has been verified with CodeM
 
 ## December 2026 {#2026-12}
 
+<details className="release" id="v2-79-0">
+<summary><span className="release__version">CodeMie 2.79.0</span><span className="release__date">TBD</span><span className="badge badge--info">Component updates</span></summary>
+
+**Release Date:** TBD
+
+<h3>Third-Party Component Updates</h3>
+
+<h4>Envoy Gateway 1.10.1</h4>
+
+- **Envoy Gateway:** 1.10.0 → 1.10.1
+
+**Upgrade instructions:** [Envoy Gateway Upgrade](../3rd-party-components/envoy-gateway/envoy-gateway-upgrade.md)
+
+<h3>Configuration Changes</h3>
+
+No breaking configuration changes were introduced in this release.
+
+</details>
+
 <details className="release" id="v2-78-0">
 <summary><span className="release__version">CodeMie 2.78.0</span><span className="release__date">Dec 22, 2026</span><span className="badge badge--danger">Breaking</span><span className="badge badge--warning">Config changes</span><span className="badge badge--info">Component updates</span></summary>
 
