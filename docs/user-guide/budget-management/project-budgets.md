@@ -207,7 +207,7 @@ The dialog does not list which members are affected.
 **Confirm**
 
 The new setting is stored, member limits are re-applied (see [Rebalance](#rebalance)), and the change
-is recorded in the audit log together with the user who made it. A success message appears and the
+is recorded in the [Audit tab](./budget-audit-trail.md) together with the user who made it. A success message appears and the
 **Member spend limits** field on the project **Overview** shows the new state.
 
 **Cancel**
@@ -260,7 +260,8 @@ A fixed override cannot exceed the project's hard limit for that category.
 ### Rebalance
 
 Rebalance recalculates the distribution among project members and syncs the result with LiteLLM. Run
-it from the **Manage Budget** dropdown.
+it from the **Manage Budget** dropdown. Each rebalance is recorded in the [Audit tab](./budget-audit-trail.md)
+as one action with the number of affected members.
 
 Rebalance runs **automatically** when:
 

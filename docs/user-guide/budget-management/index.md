@@ -484,6 +484,7 @@ The following summarizes known constraints in the current version of the budgeti
 ## See Also
 
 - [Project Budgets](./project-budgets.md) — creating project budgets, tracking spend, and member allocations
+- [Budget Audit Trail](./budget-audit-trail.md) — history of project budget changes, previous and new values, and sync outcomes
 - [Chargeback and Cost Centers](./chargeback-cost-centers.md) — internal billing and rolling spend up across projects
 - [Project Budget Management](../../admin/configuration/codemie/project-budget-management.md) — platform configuration, environment variables, and Helm setup
 - [LiteLLM Budget Configuration](../../admin/configuration/extensions/litellm-proxy/budget-configuration.md) — predefined global budgets and enforcement flags
