@@ -984,6 +984,7 @@ const sidebars: SidebarsConfig = {
                   collapsed: true,
                   items: [
                     'admin/update/3rd-party-components/envoy-gateway/ingress-nginx-to-envoy-gateway-migration',
+                    'admin/update/3rd-party-components/envoy-gateway/envoy-gateway-upgrade',
                   ],
                 },
               ],
