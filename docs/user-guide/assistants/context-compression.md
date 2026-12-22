@@ -154,7 +154,6 @@ The section contains:
 
 - **Headroom Summary** — original, compacted and saved tokens across requests where Headroom reduced the context.
 - **Savings Over Time** — tokens sent after compaction and tokens saved per time window. The full bar is the original size.
-- **Savings by Strategy** — requests and tokens per strategy, with the share of original tokens saved. Requests that combine several strategies, such as workflows with different node settings, are shown as `mixed`.
 
 Savings from workflow executions are included in Analytics together with chat savings.
 
