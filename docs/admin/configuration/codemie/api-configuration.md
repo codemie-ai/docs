@@ -1342,12 +1342,19 @@ For authoring instructions, see [Sub-workflows](../../../user-guide/workflows/su
 
 ### Activity Events
 
-| Parameter                                      | Type        | Default                                                                       | Description                                                                                                                                                  |
-| ---------------------------------------------- | ----------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ACTIVITY_EVENTS_ENABLED`                      | boolean     | `true`                                                                        | Enable recording of platform activity events for audit and analytics purposes                                                                                |
-| `ACTIVITY_EVENTS_RETENTION_DAYS`               | integer     | `90`                                                                          | Retention period in days for events that have no entry in either map below. `0` or a negative value keeps such events forever, but does not disable the maps |
-| `ACTIVITY_EVENTS_RETENTION_DAYS_BY_DOMAIN`     | JSON object | `{"budget_management":2555,"user_management":2555,"project_management":2555}` | Retention period in days per event domain (2555 days is 7 years). `0` keeps the domain's events forever. Negative values are rejected at startup             |
-| `ACTIVITY_EVENTS_RETENTION_DAYS_BY_EVENT_TYPE` | JSON object | `{"user.login":90,"user.logout":90}`                                          | Retention period in days per event type. `0` keeps the event type forever. Negative values are rejected at startup                                           |
+| Parameter                                      | Type        | Default   | Description                                                                                                                                                  |
+| ---------------------------------------------- | ----------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ACTIVITY_EVENTS_ENABLED`                      | boolean     | `true`    | Enable recording of platform activity events for audit and analytics purposes                                                                                |
+| `ACTIVITY_EVENTS_RETENTION_DAYS`               | integer     | `90`      | Retention period in days for events that have no entry in either map below. `0` or a negative value keeps such events forever, but does not disable the maps |
+| `ACTIVITY_EVENTS_RETENTION_DAYS_BY_DOMAIN`     | JSON object | See below | Retention period in days per event domain (2555 days is 7 years). `0` keeps the domain's events forever. Negative values are rejected at startup             |
+| `ACTIVITY_EVENTS_RETENTION_DAYS_BY_EVENT_TYPE` | JSON object | See below | Retention period in days per event type. `0` keeps the event type forever. Negative values are rejected at startup                                           |
+
+Default values of the maps:
+
+```text
+ACTIVITY_EVENTS_RETENTION_DAYS_BY_DOMAIN={"budget_management":2555,"user_management":2555,"project_management":2555}
+ACTIVITY_EVENTS_RETENTION_DAYS_BY_EVENT_TYPE={"user.login":90,"user.logout":90}
+```
 
 The retention period of an event is selected in this order:
 
