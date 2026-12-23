@@ -371,6 +371,7 @@ Configuration examples for these models can be found in the provider-specific se
 | [`claude-sonnet-4-6`](#claude-sonnet-46)        | Claude Sonnet 4.6              |
 | [`claude-sonnet-5`](#claude-sonnet-5)           | Claude Sonnet 5                |
 | [`claude-sonnet-5-5`](#claude-sonnet-55)        | Claude Sonnet 5.5              |
+| [`claude-sonnet-5-6`](#claude-sonnet-56)        | Claude Sonnet 5.6              |
 | [`claude-fable-5`](#claude-fable-5)             | Claude Fable 5                 |
 | [`claude-fable-5-1`](#claude-fable-51)          | Claude Fable 5.1               |
 | [`claude-opus-4-5-20251101`](#claude-opus-45)   | Claude Opus 4.5                |
@@ -378,6 +379,7 @@ Configuration examples for these models can be found in the provider-specific se
 | [`claude-opus-4-7`](#claude-opus-47)            | Claude Opus 4.7                |
 | [`claude-opus-4-8`](#claude-opus-48)            | Claude Opus 4.8                |
 | [`claude-opus-5-5`](#claude-opus-55)            | Claude Opus 5.5                |
+| [`claude-opus-5-6`](#claude-opus-56)            | Claude Opus 5.6                |
 | [`claude-haiku-4-5-20251001`](#claude-haiku-45) | Claude Haiku 4.5               |
 | [`claude-haiku-5-5`](#claude-haiku-55)          | Claude Haiku 5.5               |
 | [`amazon.titan-embed-text-v2:0`](#amazon-titan) | Amazon Titan Embeddings        |
@@ -565,6 +567,37 @@ model_list:
     id: claude-sonnet-5-5-eu-central-1
     base_model: global.anthropic.claude-sonnet-5-5
     label: "Bedrock Claude Sonnet 5.5"
+```
+
+</details>
+
+#### Claude Sonnet 5.6
+
+<details>
+<summary><strong>Claude Sonnet 5.6</strong></summary>
+
+```yaml
+# US Region
+- model_name: claude-sonnet-5-6
+  litellm_params:
+    model: bedrock/us.anthropic.claude-sonnet-5-6
+    litellm_credential_name: default_aws_bedrock_credential
+    aws_region_name: us-east-1
+  model_info:
+    id: claude-sonnet-5-6-us-east-1
+    base_model: us.anthropic.claude-sonnet-5-6
+    label: "Bedrock Claude Sonnet 5.6"
+
+# US Region
+- model_name: claude-sonnet-5-6
+  litellm_params:
+    model: bedrock/us.anthropic.claude-sonnet-5-6
+    litellm_credential_name: default_aws_bedrock_credential
+    aws_region_name: us-west-2
+  model_info:
+    id: claude-sonnet-5-6-us-west-2
+    base_model: us.anthropic.claude-sonnet-5-6
+    label: "Bedrock Claude Sonnet 5.6"
 ```
 
 </details>
@@ -845,6 +878,37 @@ See the [AWS data retention requirement](#claude-fable) above — it applies to 
     id: claude-opus-5-5-us-west-2
     base_model: us.anthropic.claude-opus-5-5
     label: "Bedrock Claude Opus 5.5"
+```
+
+</details>
+
+#### Claude Opus 5.6
+
+<details>
+<summary><strong>Claude Opus 5.6</strong></summary>
+
+```yaml
+# Global routing
+- model_name: claude-opus-5-6
+  litellm_params:
+    model: bedrock/global.anthropic.claude-opus-5-6
+    litellm_credential_name: default_aws_bedrock_credential
+    aws_region_name: eu-central-1
+  model_info:
+    id: claude-opus-5-6-eu-central-1
+    base_model: global.anthropic.claude-opus-5-6
+    label: "Bedrock Claude Opus 5.6"
+
+# US Region
+- model_name: claude-opus-5-6
+  litellm_params:
+    model: bedrock/us.anthropic.claude-opus-5-6
+    litellm_credential_name: default_aws_bedrock_credential
+    aws_region_name: us-west-2
+  model_info:
+    id: claude-opus-5-6-us-west-2
+    base_model: us.anthropic.claude-opus-5-6
+    label: "Bedrock Claude Opus 5.6"
 ```
 
 </details>
