@@ -1342,10 +1342,41 @@ For authoring instructions, see [Sub-workflows](../../../user-guide/workflows/su
 
 ### Activity Events
 
-| Parameter                        | Type    | Default | Description                                                               |
-| -------------------------------- | ------- | ------- | ------------------------------------------------------------------------- |
-| `ACTIVITY_EVENTS_ENABLED`        | boolean | `false` | Enable recording of user activity events for audit and analytics purposes |
-| `ACTIVITY_EVENTS_RETENTION_DAYS` | integer | `90`    | Number of days to retain activity event records before automatic cleanup  |
+| Parameter                                      | Type        | Default   | Description                                                                                                                                                  |
+| ---------------------------------------------- | ----------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ACTIVITY_EVENTS_ENABLED`                      | boolean     | `true`    | Enable recording of platform activity events for audit and analytics purposes                                                                                |
+| `ACTIVITY_EVENTS_RETENTION_DAYS`               | integer     | `90`      | Retention period in days for events that have no entry in either map below. `0` or a negative value keeps such events forever, but does not disable the maps |
+| `ACTIVITY_EVENTS_RETENTION_DAYS_BY_DOMAIN`     | JSON object | See below | Retention period in days per event domain (2555 days is 7 years). `0` keeps the domain's events forever. Negative values are rejected at startup             |
+| `ACTIVITY_EVENTS_RETENTION_DAYS_BY_EVENT_TYPE` | JSON object | See below | Retention period in days per event type. `0` keeps the event type forever. Negative values are rejected at startup                                           |
+
+Default values of the maps:
+
+```text
+ACTIVITY_EVENTS_RETENTION_DAYS_BY_DOMAIN={"budget_management":2555,"user_management":2555,"project_management":2555}
+ACTIVITY_EVENTS_RETENTION_DAYS_BY_EVENT_TYPE={"user.login":90,"user.logout":90}
+```
+
+The retention period of an event is selected in this order:
+
+1. The entry for its event type in `ACTIVITY_EVENTS_RETENTION_DAYS_BY_EVENT_TYPE`.
+2. The entry for its domain in `ACTIVITY_EVENTS_RETENTION_DAYS_BY_DOMAIN`.
+3. `ACTIVITY_EVENTS_RETENTION_DAYS`.
+
+Valid domains are `user_management`, `budget_management`, `project_management`, `customer_config`, `marketplace`, `assistant`, `hosted_application` and `internal_integrations`. Unknown domains and event types are rejected at startup.
+
+:::warning
+A value set through an environment variable replaces the whole map instead of extending it. For example, `ACTIVITY_EVENTS_RETENTION_DAYS_BY_DOMAIN={"budget_management":30}` returns `user_management` and `project_management` events to the `ACTIVITY_EVENTS_RETENTION_DAYS` period. All required entries must be listed.
+:::
+
+:::warning
+Expired events are removed by a cleanup job that runs every night at 02:00 UTC. Deletion is irreversible.
+:::
+
+When `ACTIVITY_EVENTS_ENABLED=false`, new events are not recorded and the cleanup job does not run, so already stored events remain.
+
+To keep all activity events forever, set `ACTIVITY_EVENTS_RETENTION_DAYS=0` and set both maps to `{}`.
+
+When `PROMETHEUS_ENABLED=true`, failures to save `budget_management` events are counted by the `activity_events_save_failures_total` metric, labeled by `domain` and `event_type`. See [Prometheus Configuration](#prometheus-configuration).
 
 ### Trigger Engine
 
