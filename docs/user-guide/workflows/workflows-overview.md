@@ -306,6 +306,10 @@ When several MCP servers are listed, all of them must be authenticated before th
 The sign-in is stored per user and per MCP server. Each OAuth2 MCP server used by the run is listed and signed in to separately.
 :::
 
+:::warning
+Only one sub-workflow per run can wait for sign-in at a time. Editing the workflow after the run has stopped does not change that run: a new run must be started to use the edited workflow.
+:::
+
 ### Execution Controls
 
 During execution, you can:
