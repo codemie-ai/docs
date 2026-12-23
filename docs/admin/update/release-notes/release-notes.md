@@ -34,7 +34,7 @@ Do not upgrade LiteLLM beyond this version until it has been verified with CodeM
 ## December 2026 {#2026-12}
 
 <details className="release" id="v2-78-0">
-<summary><span className="release__version">CodeMie 2.78.0</span><span className="release__date">Dec 22, 2026</span><span className="badge badge--warning">Config changes</span><span className="badge badge--info">Component updates</span></summary>
+<summary><span className="release__version">CodeMie 2.78.0</span><span className="release__date">Dec 22, 2026</span><span className="badge badge--danger">Breaking</span><span className="badge badge--warning">Config changes</span><span className="badge badge--info">Component updates</span></summary>
 
 **Release Date:** December 22, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.78.0)
 
@@ -47,6 +47,14 @@ Updated from 1.112.0. For details, see the [LiteLLM 1.113.6 Release Notes ↗](h
 The `litellm` chart now depends on the `litellm-helm` chart 1.110.4, updated from 1.101.6.
 
 <h3>Configuration Changes</h3>
+
+<h4>LiteLLM Spend Logs</h4>
+
+1. **[BREAKING] `disable_spend_logs: false` added**: the setting is added to `general_settings` in `litellm/config/litellm-<cloud>-config.yaml`. Without it, LiteLLM 1.113.6 applies the value stored in the LiteLLM database. A stored `true` turns spend logs off, and CodeMie spend, budget, and limit figures are then missing.
+
+**Actions required**
+
+- Only if LiteLLM Proxy is deployed with custom LiteLLM config files: add `disable_spend_logs: false` under `general_settings` before upgrading LiteLLM.
 
 <h4>LiteLLM Spend Logs Ledger</h4>
 
