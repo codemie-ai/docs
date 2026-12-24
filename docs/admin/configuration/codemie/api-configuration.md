@@ -596,6 +596,17 @@ SMTP configuration for sending verification and password-reset emails. Only acti
 
 ---
 
+### Cohorts
+
+Cohorts let administrators group users and limit the models each group may use. The feature is switched on with the `features:cohortsEnabled` component in `customer-config.yaml` and is off by default.
+
+| Parameter                         | Type | Default | Description                                                                                                                                               |
+| --------------------------------- | ---- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `COHORT_MAX_SELECTION`            | int  | `10000` | Maximum number of members in one custom cohort. Creating a cohort or adding members beyond the limit is rejected. Minimum: `1`                            |
+| `COHORT_CREATION_TIMEOUT_MINUTES` | int  | `15`    | Time in minutes after which a cohort that is still being created is marked as failed, for example when the API pod restarts during creation. Minimum: `1` |
+
+---
+
 ### Provisioning API
 
 Enterprise feature. Requires `ENABLE_USER_MANAGEMENT=true`. Clients are registered in `provisioning-clients-config.yaml`, located by `PROVISIONING_CLIENTS_CONFIG_DIR` (see [Configuration File Paths](#configuration-file-paths)). See [Provisioning Clients Configuration](./provisioning-clients.md) for setup.
