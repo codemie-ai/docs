@@ -796,6 +796,17 @@ The Atlassian OAuth flow stores state and tokens in Redis. A running Redis insta
 be configured (see [Redis Configuration](#redis-configuration)) before enabling Jira OAuth.
 :::
 
+### Jira Attachment Retrieval
+
+Assistants can download one document attachment (`pptx`, `docx`, `xlsx`, `xlsb`, `pdf`, `csv`) from a
+Jira issue into the conversation workspace and pass it to Stored File Analysis or Code Executor. Two
+limits apply to every download. A value of `0` or less disables the limit.
+
+| Parameter                                | Type    | Default              | Description                                                                                                                                         |
+| ---------------------------------------- | ------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `JIRA_ATTACHMENT_MAX_BYTES`              | integer | `26214400` (25 MB)   | Maximum size of a downloaded attachment, in bytes.                                                                                                  |
+| `JIRA_ATTACHMENT_MAX_UNCOMPRESSED_BYTES` | integer | `104857600` (100 MB) | Maximum uncompressed size of Office archives (`xlsx`, `xlsb`, `docx`, `pptx`), in bytes. Protects against compressed files that expand excessively. |
+
 ### Confluence OAuth
 
 Enable per-user OAuth 2.0 (Atlassian 3LO) sign-in for Confluence integrations. Confluence
