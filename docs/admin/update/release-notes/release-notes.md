@@ -83,7 +83,7 @@ The `litellm` chart now depends on the `litellm-helm` chart 1.110.4, updated fro
 
 **Actions required**
 
-- Only if LiteLLM Proxy is deployed with custom LiteLLM config files: add `use_spend_logs_ledger: true` under `general_settings` before upgrading LiteLLM.
+- Only if LiteLLM Proxy is deployed: make sure `use_spend_logs_ledger: true` is explicitly set under `general_settings` in `litellm/config/litellm-<cloud>-config.yaml` before upgrading LiteLLM.
 
 </details>
 
