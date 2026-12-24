@@ -288,6 +288,8 @@ that member within the project and takes precedence over the project's
 - When a member cannot use the model selected for an assistant or workflow, the platform falls back
   to the member's default model, then to the project default model, and finally to the platform
   default model.
+- For a member whose models are limited by a [cohort](./cohorts.md), the override decides instead of the
+  cohort within the project.
 
 Path: **Profile → Settings → Administration → Projects management → select a project → Members**
 
@@ -416,6 +418,9 @@ Models can also be overridden for an individual member of the project. See
   ruled out, it silently falls back to the project's default model at runtime, without error.
 - When starting a chat from the sidebar without a project-specific context, the model selector
   shows the global model list rather than a single project's restricted list.
+- For users whose models are limited by a [cohort](./cohorts.md#how-limits-work), a custom project
+  configuration decides instead of the cohort within the project. In assistants and workflows published
+  to the Marketplace, the cohort decides for these users.
 
 :::info LiteLLM enforcement
 When [LiteLLM Proxy](../../admin/deployment/extensions/litellm-proxy/index.md) is deployed,

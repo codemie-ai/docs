@@ -166,3 +166,4 @@ This clears the in-memory model cache and re-fetches the model list from the pro
 - [AI Models Integration](./ai-models-integration/index.md) — configure model providers and routing at the deployment level.
 - [LiteLLM Model Configuration](../extensions/litellm-proxy/model-configuration.md) — add and configure models in the LiteLLM Proxy `config.yaml`.
 - [Customer Feature Configuration](./customer-feature-configuration.md) — the `features:projectModelOverride` flag enables a per-project model allow-list and default model selector on project detail pages.
+- [Cohorts Management](../../../user-guide/project-user-management/cohorts.md) — limit the models available to groups of users.

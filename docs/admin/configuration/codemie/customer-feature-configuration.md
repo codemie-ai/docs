@@ -12,7 +12,7 @@ pagination_prev: admin/configuration/index
 Control which features, UI elements, and integrations are available to users in your CodeMie deployment through the `customer-config.yaml` configuration file.
 
 :::tip Runtime changes
-Some components — `banner`, `chatDisclaimer`, `features:webSearch`, and `releaseNotesRecentCount` — can also be changed at runtime from **Settings → Administration → Customer Configuration** without a redeploy. The values in `customer-config.yaml` serve as their deployment defaults. See [Dynamic Customer Configuration](./dynamic-customer-configuration.md).
+Some components — `banner`, `chatDisclaimer`, `features:webSearch`, `features:cohortsEnabled`, and `releaseNotesRecentCount` — can also be changed at runtime from **Settings → Administration → Customer Configuration** without a redeploy. The values in `customer-config.yaml` serve as their deployment defaults. See [Dynamic Customer Configuration](./dynamic-customer-configuration.md).
 :::
 
 ## Component Overview
@@ -40,6 +40,8 @@ Use this table to quickly find where each component appears in the UI.
 | **PLATFORM-MANAGED MODE**                 |                                                                        |                                                                                                 |                                                                                     |                                                                                                                                                                                      |
 | `features:budgetManagement`               | Project detail pages, Settings → Administration                        | Budget columns and budget management section                                                    | Budget tracking UI                                                                  |                                                                                                                                                                                      |
 | `features:projectModelOverride`           | Project detail pages → Models tab                                      | Models tab on project detail page; per-project model allow-list and default model selector      | Models tab hidden; all platform models available in every project                   | Disabled by default; requires Project Admin or Platform Admin to configure                                                                                                           |
+| `features:userModelOverride`              | Project detail pages → Members tab                                     | **Override models** action for a project member                                                 | Action hidden; saved overrides are not applied                                      | Disabled by default. See [Override Models for a Member](../../../user-guide/project-user-management/projects.md#override-models-for-a-member)                                        |
+| `features:cohortsEnabled`                 | Settings → Administration, model selectors, model calls                | Cohorts management page; cohort members use only the models of their cohorts                    | Cohorts management page; cohort limits are not applied                              | Disabled by default; can also be toggled with `FEATURE_COHORTS_ENABLED`. Editable at runtime. See [Cohorts](#cohorts)                                                                |
 | **DYNAMIC TOOLS (Chat Interface)**        |                                                                        |                                                                                                 |                                                                                     |                                                                                                                                                                                      |
 | `features:webSearch`                      | Chat → Dynamic tools settings (gear icon)                              | "Web Search" toggle                                                                             | Web search option                                                                   | If both disabled, entire section hidden. Editable at runtime                                                                                                                         |
 | `features:dynamicCodeInterpreter`         | Chat → Dynamic tools settings (gear icon)                              | "Code Interpreter" toggle                                                                       | Code interpreter option                                                             | If both disabled, entire section hidden                                                                                                                                              |
@@ -397,6 +399,49 @@ components:
       name: "Project Model Override"
       description: "Enable Project model override configuration."
 ```
+
+#### Cohorts {#cohorts}
+
+Controls [cohorts](../../../user-guide/project-user-management/cohorts.md): groups of users with a shared list of allowed models.
+
+**Where it appears:** Settings → Administration → **Cohorts management**, visible to users with the global `admin` role. The limits apply in model selectors, chats, assistants, workflows, and requests through the LLM proxy.
+
+**How it works:**
+
+- **When `enabled: true`** — Administrators can manage cohorts. Members of a cohort with assigned models are limited to these models, except in projects where the project models or a personal override decide.
+- **When `enabled: false`** (default) — The page is hidden and nobody is limited by a cohort. Saved cohorts and their models are kept and apply again when the feature is enabled.
+
+```yaml
+components:
+  # WHERE: Settings → Administration → Cohorts management; model selectors and model calls
+  # ENABLED: Shows the Cohorts management page to Platform Admins and limits cohort members
+  #          to the models assigned to their cohorts
+  # DISABLED: Page is hidden and cohort limits are not applied; saved cohorts are kept
+  # NOTE: Disabled by default
+  - id: "features:cohortsEnabled"
+    settings:
+      enabled: false
+      name: "Cohorts"
+      description: "Cohort management pages and the cohort model limits on every model call and picker."
+```
+
+The feature can be enabled in one of these ways:
+
+- In `customer-config.yaml`, as shown above.
+- With the environment variable `FEATURE_COHORTS_ENABLED=true` on the `codemie-api` service. The variable overrides `enabled` and works only when the component is present in `customer-config.yaml`.
+- At runtime, with **Enable cohorts** on the [Customer Configuration](./dynamic-customer-configuration.md) page. This value takes precedence over the other two.
+
+**Related settings:**
+
+| Setting                                                                                     | Effect on cohorts                                                                                               |
+| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| [`COHORT_MAX_SELECTION`, `COHORT_CREATION_TIMEOUT_MINUTES`](./api-configuration.md#cohorts) | Member limit and creation timeout of custom cohorts                                                             |
+| `features:projectModelOverride`                                                             | When enabled, a project's own model list decides instead of the cohort within that project                      |
+| `features:userModelOverride`                                                                | When enabled, a user's personal override decides instead of the project list and the cohort within that project |
+
+Neither override flag is required. When both are disabled, cohort limits apply in every project.
+
+**User profile data:** predefined cohorts and the attribute filters use the country, job title, primary skill, and job title group stored for each user in the platform database. This data is optional and is loaded by a separate process outside the platform; there is no page for entering it. Without it, custom cohorts can still be created by searching for users.
 
 ### Advanced Features
 
@@ -1512,6 +1557,12 @@ extraObjects:
               enabled: false
               name: "Project Model Override"
               description: "Enable Project model override configuration."
+
+          - id: "features:cohortsEnabled"
+            settings:
+              enabled: false
+              name: "Cohorts"
+              description: "Cohort management pages and the cohort model limits on every model call and picker."
 
           # Banner, Chat Disclaimer and Release Notes
           # NOTE: Can be overridden at runtime in Settings → Administration → Customer Configuration
