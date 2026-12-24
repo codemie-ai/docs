@@ -104,6 +104,65 @@ typing in the **Search** field. To restore the highlight, select **Details** for
 
 Names and emails entered manually in the **Search** field work as before.
 
+## Assign Budgets in Bulk
+
+:::info Requirements
+Assigning budgets is available to **Maintainers** when budget management is
+enabled. Budget management is part of the Enterprise package — see
+[Budget Management](../budget-management/index.md).
+:::
+
+The **Assign Budgets** bulk action sets budgets for several users at once. The dialog contains one
+field for each budget category, such as **Platform**. Every field starts as **No Changes**, so
+only the categories that are explicitly modified are updated, and the existing budgets of the
+selected users are preserved in all other categories.
+
+### Assign Budgets to Selected Users
+
+1. In the users list, select the users to update.
+2. Open **Bulk Actions** and select **Assign Budgets**.
+3. In the dialog, leave **No Changes** in every category that must stay as is.
+4. In each category to update, open the dropdown and select a budget or **No Budget**.
+5. Click **Save**.
+
+The dialog behaves as follows:
+
+- Every category displays **No Changes** when the dialog opens, and **Save** is disabled.
+- The dropdown of a category lists **No Budget** first, followed by the budgets available for that
+  category. **No Changes** is not an option in the dropdown.
+- **Save** is enabled as soon as at least one category has a budget or **No Budget** selected.
+- Clicking the clear (**X**) control in a category returns the category to **No Changes**, not to
+  **No Budget**. When all categories are back to **No Changes**, **Save** is disabled again.
+
+### How Each Selection Is Applied
+
+| Selection                | Result for all selected users                                                                                                      |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| **No Changes** (default) | The category is not included in the update. Each user's existing budget in that category is preserved.                             |
+| A budget                 | The budget is assigned in that category.                                                                                           |
+| **No Budget**            | The current assignment in that category is removed. If a default budget is configured for the category, the user falls back to it. |
+
+Selections in several categories are applied independently of each other. An explicit selection
+applies to every selected user.
+
+:::warning No Budget is applied only when selected
+**No Budget** changes a category only when it is selected explicitly. A category left at
+**No Changes** is never cleared.
+:::
+
+### Example
+
+Three users are selected, and each already has a different budget in the **CLI** category.
+To give all three the same **Platform** budget without touching their other budgets:
+
+1. Open **Bulk Actions → Assign Budgets**.
+2. In **Platform**, select the required budget.
+3. Leave **CLI** and the remaining categories at **No Changes**.
+4. Click **Save**.
+
+All three users receive the selected **Platform** budget. Their existing **CLI** budgets and the
+budgets in the other categories remain unchanged.
+
 ## User Details
 
 Click the **⋮ (Actions)** menu on a user row, or click the user's name, to open the
