@@ -5,7 +5,7 @@ sidebar_label: Projects
 sidebar_position: 2
 pagination_prev: user-guide/project-user-management/index
 pagination_next: null
-description: Create, configure, and manage projects in AI/Run CodeMie. Add project members, assign roles, and import users via CSV.
+description: Create, configure, and manage projects in AI/Run CodeMie. Add project members, assign roles, set the project as a member's default project, and import users via CSV.
 ---
 
 # Projects Management
@@ -324,6 +324,51 @@ The sparkle icon is removed from the member's row, and the member is no longer l
 **Reset to project settings** is disabled for members without custom model settings. The reset is
 saved only after **Apply changes** is clicked; **Cancel** keeps the existing override.
 :::
+
+### Set the Project as a Member's Default Project
+
+:::info Requires Budget Management
+The **Set project budget as default** action is part of [Budget Management](../budget-management/index.md) (Enterprise package). It is shown to Platform Admins and to Project Admins of the project, and only when budget management is enabled and the project has an assigned budget.
+:::
+
+The **default project** decides which project budget is charged for a member's usage that is not tied to a specific project. See [Default Project](./users.md#default-project) and [Default Project in Budget Management](../budget-management/index.md#default-project). Project Admins can make their own project the default for its members without access to **Users management**.
+
+The action always applies to the project that is currently open. There is no project picker, so no other project can be selected as the default. The project's budget and its allocation are not changed; only the default project of the selected members changes.
+
+Path: **Profile → Settings → Administration → Projects management → select a project → Members**
+
+To set the default project for one member:
+
+1. Click the **⋮ (Actions)** menu on the member's row and select **Set project budget as default**.
+
+![Member actions menu with the Set project budget as default option](./images/member-set-default-project-menu.png)
+
+2. The message _"Default project set for 1 user(s)"_ confirms the change.
+
+To set the default project for several members at once:
+
+1. Select the members with the checkboxes in the **Project Members** table.
+2. Click **Bulk Actions** and select **Set project budget as default**.
+
+![Bulk Actions menu with the Set project budget as default option](./images/bulk-actions-set-default-project.png)
+
+3. The message _"Default project set for N user(s)"_ confirms the change, where `N` is the number of selected members, and the selection is cleared.
+
+The project replaces each member's previous default project, which stays an ordinary membership with the same role. A member can have only one default project. The new default applies to the member's subsequent requests within about a minute, and spend already recorded is not moved.
+
+Bulk updates are all-or-nothing. If any selected member cannot be updated, for example because the account is deactivated, an error message is shown, the selection is kept, and no member is changed. A single request accepts at most 100 members.
+
+The action is repeatable: selecting it for a member whose default is already this project succeeds without any change.
+
+If the **Set project budget as default** action is not in the menu, check the following:
+
+| Cause                                                | Resolution                                                                                      |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| The project has no assigned budget                   | Assign a budget to the project. See [Project Budgets](../budget-management/project-budgets.md). |
+| Budget management is not enabled on the deployment   | Ask the platform administrator to enable it.                                                    |
+| The project is a personal project                    | Not supported; personal projects cannot be set as a default through project administration.     |
+| The user is a Maintainer-only user or a plain member | Only Platform Admins and Project Admins of the project see the action.                          |
+| The budgets list has not finished loading            | Reload the page.                                                                                |
 
 ### Remove a Member
 
