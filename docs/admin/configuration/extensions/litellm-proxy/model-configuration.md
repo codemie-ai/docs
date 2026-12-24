@@ -423,21 +423,22 @@ Configuration examples for these models can be found in the provider-specific se
 
 ### Vertex AI Models
 
-| Model Name                                         | Description                            |
-| -------------------------------------------------- | -------------------------------------- |
-| [`gemini-3-flash`](#gemini-3-flash)                | Gemini 3 Flash                         |
-| [`gemini-3.1-pro`](#gemini-31-pro)                 | Gemini 3.1 Pro                         |
-| [`gemini-3.1-flash-image`](#gemini-31-flash-image) | Gemini 3.1 Flash Image (Nano Banana 2) |
-| [`gemini-nano-banana-2.1`](#gemini-nano-banana-21) | Gemini Nano Banana 2.1                 |
-| [`gemini-nano-banana-3`](#gemini-nano-banana-3)    | Gemini Nano Banana 3                   |
-| [`gemini-3.5-flash`](#gemini-35-flash)             | Gemini 3.5 Flash                       |
-| [`gemini-3.7-flash`](#gemini-37-flash)             | Gemini 3.7 Flash                       |
-| [`gemini-3.8-flash`](#gemini-38-flash)             | Gemini 3.8 Flash                       |
-| [`gemini-4-argon`](#gemini-4-argon)                | Gemini 4 Argon                         |
-| [`gemini-4-carbon`](#gemini-4-carbon)              | Gemini 4 Carbon                        |
-| [`gemini-4-hydrogen`](#gemini-4-hydrogen)          | Gemini 4 Hydrogen                      |
-| [`gemini-4-neon`](#gemini-4-neon)                  | Gemini 4 Neon                          |
-| [`text-embedding-005`](#embeddings-for-text)       | Text Embedding                         |
+| Model Name                                                          | Description                            |
+| ------------------------------------------------------------------- | -------------------------------------- |
+| [`gemini-3-flash`](#gemini-3-flash)                                 | Gemini 3 Flash                         |
+| [`gemini-3.1-pro`](#gemini-31-pro)                                  | Gemini 3.1 Pro                         |
+| [`gemini-3.1-flash-image`](#gemini-31-flash-image)                  | Gemini 3.1 Flash Image (Nano Banana 2) |
+| [`gemini-nano-banana-2.1`](#gemini-nano-banana-21)                  | Gemini Nano Banana 2.1                 |
+| [`gemini-nano-banana-3`](#gemini-nano-banana-3)                     | Gemini Nano Banana 3                   |
+| [`gemini-3.5-flash`](#gemini-35-flash)                              | Gemini 3.5 Flash                       |
+| [`gemini-3.7-flash`](#gemini-37-flash)                              | Gemini 3.7 Flash                       |
+| [`gemini-3.8-flash`](#gemini-38-flash)                              | Gemini 3.8 Flash                       |
+| [`gemini-4-argon`](#gemini-4-argon)                                 | Gemini 4 Argon                         |
+| [`gemini-4-carbon`](#gemini-4-carbon)                               | Gemini 4 Carbon                        |
+| [`gemini-4-hydrogen`](#gemini-4-hydrogen)                           | Gemini 4 Hydrogen                      |
+| [`gemini-4-neon`](#gemini-4-neon)                                   | Gemini 4 Neon                          |
+| [`gemini-helium-cyber-permissive`](#gemini-helium-cyber-permissive) | Gemini Helium Cyber Permissive         |
+| [`text-embedding-005`](#embeddings-for-text)                        | Text Embedding                         |
 
 ### GitHub Copilot Models
 
@@ -2072,6 +2073,37 @@ The EU deployment has `order: 1` and the global deployment has `order: 2`. LiteL
     id: gemini-4-neon-global
     base_model: vertex_ai/gemini-4-neon
     label: "Gemini 4 Neon"
+```
+
+</details>
+
+#### Gemini Helium Cyber Permissive
+
+The EU deployment has `order: 1` and the global deployment has `order: 2`. LiteLLM sends requests to the EU endpoint first and falls back to the global endpoint only when the EU deployment is unavailable.
+
+<details>
+<summary><strong>Gemini Helium Cyber Permissive</strong></summary>
+
+```yaml
+- model_name: gemini-helium-cyber-permissive
+  litellm_params:
+    model: vertex_ai/gemini-helium-cyber-permissive
+    vertex_location: "eu"
+    order: 1
+  model_info:
+    id: gemini-helium-cyber-permissive-eu
+    base_model: vertex_ai/gemini-helium-cyber-permissive
+    label: "Gemini Helium Cyber Permissive"
+
+- model_name: gemini-helium-cyber-permissive
+  litellm_params:
+    model: vertex_ai/gemini-helium-cyber-permissive
+    vertex_location: "global"
+    order: 2
+  model_info:
+    id: gemini-helium-cyber-permissive-global
+    base_model: vertex_ai/gemini-helium-cyber-permissive
+    label: "Gemini Helium Cyber Permissive"
 ```
 
 </details>
