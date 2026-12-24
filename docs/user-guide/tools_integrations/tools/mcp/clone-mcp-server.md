@@ -95,7 +95,7 @@ the rest of the Configuration JSON is unchanged.
   manually if they should use the new entry.
 - The clone starts with its own usage count of zero and is active immediately. It appears at the
   top of the list right after saving; after a page refresh, it takes its place in the regular sort
-  order (most-used first, then by name).
+  order (alphabetical by name).
 
 ![MCPs catalog management list with the new clone shown at the top, above the original server](../images/mcp-clone-server-result.png)
 

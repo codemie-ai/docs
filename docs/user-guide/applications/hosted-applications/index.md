@@ -82,15 +82,15 @@ Each card shows the cover (see [Card Cover](./card-cover.md)), the name, the cre
 - **No active version yet**: nobody can open the application until a manager activates a version.
 - **Suspended**: a platform administrator suspended the application.
 
-Managers see a next-step button on the card: **Upload version**, **Activate version**, or **Manage**. The card menu (**⋮**) shows the actions that the current user is allowed to do: **Open**, **Details**, **Edit**, **Upload new version**, **Download live version** (managers only), **Publish to Marketplace** or **Remove from Marketplace**, **Share**, and **Delete**.
+Managers see a next-step button on the card: **Upload version**, **Activate version**, or **Manage**. The card menu (**⋮**) shows the actions that the current user is allowed to do: **Open**, **Details**, **Edit**, **Upload new version**, **Download live version** (managers, and people with download access), **Publish to Marketplace** or **Remove from Marketplace**, **Share**, and **Delete**.
 
 ## Who Can Do What
 
-| Role                                                                                                    | Can do                                                                                                                                           |
-| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Managers**: the creator, the administrators of the application's project, and platform administrators | Edit the application, move it to another project, upload and activate versions, preview any version, share, publish, and delete the application. |
-| **People with access**                                                                                  | Open the active version. They cannot edit or share the application, and they cannot see other versions.                                          |
-| **Platform administrators**                                                                             | In addition to the manager actions, suspend and reinstate any application.                                                                       |
+| Role                                                                                                    | Can do                                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Managers**: the creator, the administrators of the application's project, and platform administrators | Edit the application, move it to another project, upload and activate versions, preview any version, share, publish, and delete the application.                       |
+| **People with access**                                                                                  | Open the active version. They cannot edit or share the application, and they cannot see other versions. With download access, they can also download the live version. |
+| **Platform administrators**                                                                             | In addition to the manager actions, suspend and reinstate any application.                                                                                             |
 
 ## Limits
 

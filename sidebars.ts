@@ -304,7 +304,11 @@ const sidebars: SidebarsConfig = {
             id: 'user-guide/schedulers/schedulers',
           },
           collapsed: true,
-          items: ['user-guide/schedulers/create-scheduler', 'user-guide/schedulers/monitor-runs'],
+          items: [
+            'user-guide/schedulers/unified-schedulers-list',
+            'user-guide/schedulers/create-scheduler',
+            'user-guide/schedulers/monitor-runs',
+          ],
         },
         {
           type: 'category',
@@ -385,7 +389,7 @@ const sidebars: SidebarsConfig = {
             id: 'user-guide/standalone/index',
           },
           collapsed: true,
-          items: ['user-guide/standalone/run-guide'],
+          items: ['user-guide/standalone/run-guide', 'user-guide/standalone/troubleshooting'],
         },
         {
           type: 'category',
@@ -981,6 +985,7 @@ const sidebars: SidebarsConfig = {
                   collapsed: true,
                   items: [
                     'admin/update/3rd-party-components/envoy-gateway/ingress-nginx-to-envoy-gateway-migration',
+                    'admin/update/3rd-party-components/envoy-gateway/envoy-gateway-upgrade',
                   ],
                 },
               ],
