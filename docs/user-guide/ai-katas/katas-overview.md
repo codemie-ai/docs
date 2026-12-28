@@ -19,10 +19,15 @@ AI Katas is a learning platform offering structured exercises designed to help y
 2. Browse the catalog or use filters to find topics that interest you
 3. Click on a Kata to view full details
 4. Follow the step-by-step instructions to complete the exercise
-5. Track your progress and ranking on the leaderboard
+5. Track progress and ranking on the Global Leaderboard
+
+## Project Katas
+
+Project administrators can create Katas for their projects and share them with the project members. Project Katas are visible only to the members of the project, and their progress is tracked on the [Project Progress](./project-progress.md) page, separately from the Global Leaderboard.
 
 ## Next Steps
 
 - Learn [how to work with Katas](./working-with-katas.md) - browse, filter, and complete exercises
-- Check the [Leaderboard](./leaderboard.md) to track your ranking
+- Check the [Global Leaderboard](./leaderboard.md) to track the ranking
+- For project administrators: [Project Progress](./project-progress.md)
 - For admins: [Manage Katas](./manage-katas-admin.md)

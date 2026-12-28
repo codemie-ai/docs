@@ -321,6 +321,7 @@ const sidebars: SidebarsConfig = {
           items: [
             'user-guide/ai-katas/katas-overview',
             'user-guide/ai-katas/working-with-katas',
+            'user-guide/ai-katas/project-progress',
             'user-guide/ai-katas/leaderboard',
             'user-guide/ai-katas/manage-katas-admin',
           ],
