@@ -35,7 +35,7 @@ The viewer header shows the application name and one of these lines:
 The header has these actions:
 
 - **Share**, for managers;
-- the actions menu (**⋮**): **Reload** loads the application again, and **Manage application** or **Application details** opens the details page.
+- the actions menu (**⋮**): **Reload** loads the application again, and **Manage application** or **Application details** opens the details page. Managers also see **Download live version**, which saves the original file of the active version. See [Download a Version](./versions-and-validation.md#download-a-version).
 
 The application can switch itself to full screen. A pop-up window that the application opens after a click, for example a presenter view, opens as a new CodeMie viewer window. It shows the same version.
 

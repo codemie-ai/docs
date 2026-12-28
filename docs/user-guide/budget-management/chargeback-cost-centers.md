@@ -116,7 +116,8 @@ both **Enable chargeback** and **Attribute to a cost center** switched on for it
 
 The cost center detail page includes a read-only **Budget rollup** card that combines the budgets of
 all linked projects in one place. It removes the need to open each project and total the figures
-manually.
+manually. The **Linked projects** table below it shows the same budgets project by project. See
+[Per-Project Budgets](#per-project-budgets).
 
 The rollup is calculated on demand from the projects currently linked to the cost center. Nothing is
 stored: the cost center still has no budget of its own, and the card has no edit controls.
@@ -126,7 +127,7 @@ stored: the cost center still has no budget of its own, and the card has no edit
 Path: **Profile → Settings → Administration → Cost centers management → select a cost center**
 
 The **Budget rollup** section appears between the cost center details and the **Linked projects**
-list. It requires the **Maintainer** or **Admin** role, and is shown only when the budget management
+list. It requires the **Admin**, **Maintainer** or **Auditor** role, and is shown only when the budget management
 UI is enabled. See [Enabling Budget Management UI](../../admin/configuration/codemie/project-budget-management.md#enabling-budget-management-ui).
 No additional configuration is required.
 
@@ -185,6 +186,71 @@ finished syncing with the LLM proxy are likewise left out until the sync complet
 to less than the header figure. The hint next to **Spend** states the difference.
 :::
 
+## Per-Project Budgets
+
+The **Linked projects** table on the cost center detail page shows the budget of every linked
+project next to the rollup. This shows which project drives the combined spend, without opening each
+project. Like the rollup, the view is read-only, requires the **Admin**, **Maintainer** or **Auditor** role, and is shown only when the
+budget management UI is enabled.
+
+![Linked projects table with the Budgets column and a budget tooltip](./images/cost-center-project-budget-tooltip.png)
+
+### Budgets Column
+
+The **Budgets** column summarizes each project's budget at a glance.
+
+| Line                                      | Description                                                               |
+| ----------------------------------------- | ------------------------------------------------------------------------- |
+| **Total**                                 | Project spend against the sum of the hard limits of its categories        |
+| **Platform**, **CLI**, **Premium models** | Spend against the hard limit of each category the project has a budget in |
+
+Amounts are colored by consumption, matching the category cards. A category without a budget is not
+listed. A dash (`-`) is shown when the project has no budget and no recorded spend. A project whose
+budget was removed but that still has known spend shows the spend with no limit, for example
+`$1.20 / -`. Budgets that have not finished syncing with the LLM proxy are left out until the sync
+completes.
+
+Hovering over a category line opens a tooltip with the details for that budget:
+
+| Tooltip field       | Description                                   |
+| ------------------- | --------------------------------------------- |
+| **Spend**           | Amount spent in the category                  |
+| **Soft**            | Soft limit of the budget                      |
+| **Duration**        | Reset period of the budget, for example `30d` |
+| **Members**         | Number of members with an allocation          |
+| **Allocated total** | Total amount allocated to those members       |
+
+### Expanding a Project
+
+The arrow at the start of a row expands the project to show its three category cards: **Platform**,
+**CLI**, and **Premium models**. The cards have the same layout as the category cards on the project
+page and the rollup, and are read-only.
+
+![Expanded project row with the three budget category cards](./images/cost-center-project-budget-expanded.png)
+
+A category without a budget shows `— not assigned —`, or `— pending sync —` while the budget is still
+syncing.
+
+![Expanded project row without a budget](./images/cost-center-project-budget-empty.png)
+
+If the project has spend from budgets that were removed or redistributed, a note below the cards
+states the amount. **View project budget** opens the project's budget page, where limits and member
+allocations can be changed. See [Project Budgets](./project-budgets.md).
+
+Several rows can be expanded at the same time. The expanded state is not kept when the page is
+reloaded. On narrow windows, the table scrolls horizontally.
+
+| Situation                | What the table shows                                                                                                               |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Budgets are loading      | `Loading budgets…` in the expanded row                                                                                             |
+| Budgets cannot be loaded | The message `Failed to load project budgets. Please try again later.` above the table, and `Budget unavailable` in an expanded row |
+
+:::note
+The project figures include budgets with any reset period, while the rollup sums only budgets that
+share one. A project can therefore appear in the table with a budget that the rollup reports as
+`excluded (different reset window)`.
+:::
+
 ## Putting It Together
 
 A typical rollout across a department:
@@ -196,7 +262,8 @@ A typical rollout across a department:
 
 Every project then carries its own enforced limit, while the department receives a single combined
 bill for their AI spend. The combined budget and spend can be reviewed at any time in the
-[Budget Rollup](#budget-rollup) on the cost center page.
+[Budget Rollup](#budget-rollup) on the cost center page, and the figures of each project in
+[Per-Project Budgets](#per-project-budgets).
 
 ## See Also
 

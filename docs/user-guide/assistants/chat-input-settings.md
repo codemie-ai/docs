@@ -11,8 +11,8 @@ pagination_next: user-guide/assistants/chat-notifications
 
 The chat input toolbar provides controls for customizing assistant behavior per
 conversation: **file attachments**, the **Tools Settings** panel, the **LLM model
-selector**, and the **Skills** button. Changes take effect immediately and apply to all
-subsequent messages in the current chat.
+selector**, the **Skills** button, and the **Datasource Context** control. Changes take effect
+immediately and apply to all subsequent messages in the current chat.
 
 ![Tools Settings and LLM model selector in the chat input toolbar](./images/chat-tools-settings.png)
 
@@ -117,3 +117,52 @@ on the button shows how many skills are currently active.
 
 See [Skills in Chat](../skills/skills-in-chat.md) for full details on selecting, managing,
 and removing skills from a conversation.
+
+## Datasource Context
+
+The **Datasource Context** control sets the datasources the assistant searches for the
+current conversation, in place of the datasources configured on the assistant. The control
+is available in two synchronized places:
+
+- **Chat input toolbar**: the **Datasources** button, right after the **Skills** button.
+  It opens the same datasource selection as the Configuration panel.
+- **Configuration panel**: the **Datasource Context** control in the chat Configuration
+  panel. When no custom datasource is selected, it shows a `Default: <datasource-name>`
+  badge.
+
+A change or reset in one place updates the other immediately. When no datasources are
+available to the user, the control is hidden in both places.
+
+![Datasource Context selector in chat](./images/chat-datasource-selector.png)
+
+### Selecting Datasources
+
+The control shows the placeholder **Select Datasource Context**. The dropdown lists every
+datasource the user has access to across all projects, not only the datasources of the
+current project. It works the same way as the Skills selector.
+
+- **Search**: filters the list by datasource name.
+- **Multiselect**: several datasources can be selected at once.
+- **Selected first**: selected datasources appear at the top of the list.
+
+For each request in the conversation, the selected datasources replace the datasources
+configured on the assistant. The selection is kept for the chat in the browser.
+
+### Default Datasources
+
+When no custom datasource is selected, a `Default: <datasource-name>` badge is displayed.
+The badge shows the assistant's default datasources, and these are used for requests. When
+a chat starts, the default datasources apply. Clearing the selection reverts the control to
+the default datasources.
+
+### Multi-Assistant Chats
+
+Tagging a second assistant in a chat clears the datasource selection in both places, and
+the user is notified that the selection was reset. The reset takes place when the assistant
+is tagged, before any message is sent. While more than one assistant is tagged, the
+Datasources button and the Datasource Context control are hidden in both places. Each tagged
+assistant uses its own default datasources.
+
+If the second tagged assistant is removed from the input before a message is sent, the
+Datasources button and the Datasource Context control reappear. Once a message is sent with
+a second assistant tagged, the controls remain hidden for the rest of that conversation.

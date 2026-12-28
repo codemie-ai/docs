@@ -74,6 +74,19 @@ const sidebars: SidebarsConfig = {
                 'user-guide/assistants/copy-table',
                 'user-guide/assistants/chat-input-settings',
                 'user-guide/assistants/chat-notifications',
+                {
+                  type: 'category',
+                  label: 'Agent Workspace',
+                  link: {
+                    type: 'doc',
+                    id: 'user-guide/assistants/agent-workspace/agent-workspace',
+                  },
+                  collapsed: true,
+                  items: [
+                    'user-guide/assistants/agent-workspace/workspace-file-preview',
+                    'user-guide/assistants/agent-workspace/send-to-hosted-applications',
+                  ],
+                },
               ],
             },
           ],
@@ -233,6 +246,7 @@ const sidebars: SidebarsConfig = {
                     'user-guide/tools_integrations/tools/mcp/clone-mcp-server',
                     'user-guide/tools_integrations/tools/mcp/mcp-server-instructions',
                     'user-guide/tools_integrations/tools/mcp/mcp-generated-files',
+                    'user-guide/tools_integrations/tools/mcp/mcp-management',
                   ],
                 },
               ],
@@ -290,7 +304,11 @@ const sidebars: SidebarsConfig = {
             id: 'user-guide/schedulers/schedulers',
           },
           collapsed: true,
-          items: ['user-guide/schedulers/create-scheduler', 'user-guide/schedulers/monitor-runs'],
+          items: [
+            'user-guide/schedulers/unified-schedulers-list',
+            'user-guide/schedulers/create-scheduler',
+            'user-guide/schedulers/monitor-runs',
+          ],
         },
         {
           type: 'category',
@@ -317,6 +335,7 @@ const sidebars: SidebarsConfig = {
           collapsed: true,
           items: [
             'user-guide/codemie-cli/enable-analytics',
+            'user-guide/codemie-cli/analytics-privacy',
             'user-guide/codemie-cli/assistants-integration',
             'user-guide/codemie-cli/skills-integration',
             {
@@ -370,7 +389,7 @@ const sidebars: SidebarsConfig = {
             id: 'user-guide/standalone/index',
           },
           collapsed: true,
-          items: ['user-guide/standalone/run-guide'],
+          items: ['user-guide/standalone/run-guide', 'user-guide/standalone/troubleshooting'],
         },
         {
           type: 'category',
@@ -423,7 +442,10 @@ const sidebars: SidebarsConfig = {
                 'user-guide/applications/hosted-applications/card-cover',
                 'user-guide/applications/hosted-applications/share',
                 'user-guide/applications/hosted-applications/open-and-view',
+                'user-guide/applications/hosted-applications/favorites',
                 'user-guide/applications/hosted-applications/manage',
+                'user-guide/applications/hosted-applications/usage-analytics',
+                'user-guide/applications/hosted-applications/deploy-from-cli',
               ],
             },
             'user-guide/applications/integration-guide',
@@ -468,6 +490,7 @@ const sidebars: SidebarsConfig = {
             'user-guide/budget-management/project-budgets',
             'user-guide/budget-management/chargeback-cost-centers',
             'user-guide/budget-management/budget-attribution',
+            'user-guide/budget-management/budget-audit-trail',
           ],
         },
       ],
@@ -725,6 +748,19 @@ const sidebars: SidebarsConfig = {
                 'admin/configuration/codemie/project-budget-management',
                 'admin/configuration/codemie/provisioning-clients',
                 'admin/configuration/codemie/servicenow-budget-integration',
+                {
+                  type: 'category',
+                  label: 'White-Label Theming',
+                  link: {
+                    type: 'doc',
+                    id: 'admin/configuration/codemie/white-label/white-label-overview',
+                  },
+                  collapsed: true,
+                  items: [
+                    'admin/configuration/codemie/white-label/package-reference',
+                    'admin/configuration/codemie/white-label/keycloak-package-reference',
+                  ],
+                },
               ],
             },
             {
@@ -939,6 +975,19 @@ const sidebars: SidebarsConfig = {
                 'admin/update/3rd-party-components/fluent-bit/fluent-bit-upgrade',
                 'admin/update/3rd-party-components/nats/nats-upgrade',
                 'admin/update/3rd-party-components/oauth2-proxy/oauth2-proxy-upgrade',
+                {
+                  type: 'category',
+                  label: 'Envoy Gateway',
+                  link: {
+                    type: 'doc',
+                    id: 'admin/update/3rd-party-components/envoy-gateway/envoy-gateway',
+                  },
+                  collapsed: true,
+                  items: [
+                    'admin/update/3rd-party-components/envoy-gateway/ingress-nginx-to-envoy-gateway-migration',
+                    'admin/update/3rd-party-components/envoy-gateway/envoy-gateway-upgrade',
+                  ],
+                },
               ],
             },
           ],

@@ -350,7 +350,7 @@ When the state result is a dictionary or object, use a simple key name:
   - If result is a **list**: uses the entire list (key is ignored; `iter_key` must be simply a dot `.`)
   - If result is neither: wraps it as a single-item list `[result]`
 
-**2. JSON Pointer Expression (RFC 6901)**
+**2. JSON Pointer-style expression**
 
 For nested structures or complex data, use JSON Pointer syntax (starts with `/`):
 
@@ -358,6 +358,14 @@ For nested structures or complex data, use JSON Pointer syntax (starts with `/`)
 - Navigates through nested structures using forward slashes
 - Supports array indexing: `/items/0/name`
 - Supports deeply nested paths: `/data/response/items/results`
+
+:::warning Pointer escapes
+The workflow splits the path on `/` and treats each segment literally. It does not decode
+`~0` or `~1`. For example, `/data/a~1b` looks for the literal key `a~1b`, and
+`/data/a~b` can read a key named `a~b`. Rename keys that contain `/` before using them in
+an iterator path. A path through an open object can pass **Check** and still fail at runtime
+if a key is missing.
+:::
 
 #### State Result Formats:
 

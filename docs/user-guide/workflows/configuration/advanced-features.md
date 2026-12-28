@@ -486,6 +486,14 @@ retry_policy:
 - Rate limiting errors
 - Excludes: Authentication errors (401, 403, 404)
 
+:::note
+The node that raises a runtime input or output contract failure never retries it, in any mode,
+regardless of its `retry_policy`. Execution errors follow the retry conditions above. A strict
+contract failure inside a Sub-Workflow also fails the parent's Sub-Workflow node without a retry,
+while ordinary child failures keep the parent's `retry_policy`. See
+[Runtime contract checks](./workflow-states.md#runtime-contract-checks).
+:::
+
 #### Per-State Retry Override:
 
 ```yaml

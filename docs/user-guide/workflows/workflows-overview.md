@@ -34,6 +34,34 @@ Workflows are organized into the following categories:
 
 ![Workflow categories view](./images/workflows-overview/workflow-categories-view.png)
 
+## Filtering Workflows
+
+The **All Workflows** and **My Workflows** lists provide a filter panel for narrowing the list. Filters can be combined, and the selected values are kept in the page address.
+
+| Filter               | Description                                                             |
+| -------------------- | ----------------------------------------------------------------------- |
+| **Categories**       | Workflows assigned to the selected categories                           |
+| **Project**          | Workflows that belong to the selected projects                          |
+| **Integration Type** | Workflows that use the selected integration types                       |
+| **MCP Servers**      | Workflows that use the selected MCP servers                             |
+| **Created by**       | Workflows created by a selected user (**All Workflows** only)           |
+| **Shared**           | All workflows, workflows shared with a project, or workflows not shared |
+
+### MCP Servers Filter
+
+The **MCP Servers** filter shows only workflows that use a selected MCP server:
+
+- Multi-select dropdown with a search field. Typing searches the MCP server catalog by name, and results load after a short delay.
+- Shows workflows that use **any** of the selected servers.
+- A workflow uses an MCP server when the server is attached and enabled on an assistant node or on a tool node in the workflow configuration. A server that is attached only to a separate Assistant referenced by the workflow is not taken into account.
+- Only workflows visible to the current user are listed: own, shared, and marketplace workflows. The count on the **MCPs management** page can be higher, because it includes workflows that are not visible to the current user.
+- Pre-selected when opened from the **Workflows** count on the **MCPs management** page. See [MCP Management](../tools_integrations/tools/mcp/mcp-management.md#workflows-filtered-by-mcp-server).
+- A server selected through the page address is shown by name even if it is not on the first page of search results.
+
+If no MCP server matches the text typed in the filter search, the dropdown shows `No results found` and the list is not changed. If the page is opened from an address with the `mcp_config_ids` parameter and the MCP server was deleted or does not exist, the list shows the message `This MCP server could not be found.` instead of the generic `No workflows found.` message.
+
+**Clear all** removes the MCP server together with the other filters. The **MCP Servers** filter is not available in **Templates** and **Marketplace**.
+
 ## Managing Workflows
 
 ### Workflow Actions
@@ -133,15 +161,17 @@ The top of the panel displays workflow metadata:
 
 ## Starting Workflow in Chat Mode
 
-Launch workflows within a chat interface, preserving conversational context and minimizing context switching. Your chat prompt serves as the initial input for the workflow.
+Launch workflows within a chat interface, preserving conversational context and minimizing context switching. The chat prompt serves as the initial input for the workflow.
 
 1. Click the **Start Chat** button on the workflow card
 
    ![Workflow in chat mode](./images/workflows-overview/workflow-chat-interface.png)
 
-2. Enter the prompt in the chat interface and send it
+2. Enter the prompt in the chat interface and send it. If the workflow has [conversation starters](./create-workflow.md#conversation-starters), they are shown under the greeting. Click a starter to copy its text to the prompt field, edit the text if needed and send it.
 
-3. The workflow executes with your message as the initial input
+   ![New workflow chat with three conversation starters under the greeting](./images/workflows-overview/workflow-chat-conversation-starters.png)
+
+3. The workflow executes with the message as the initial input
 
 4. Monitor progress and view results in the chat. The response shows the executed states and the workflow result. The highlighted **Open execution page** icon in the message action bar below the response opens the execution page (see the next section).
 
@@ -215,6 +245,28 @@ After an execution starts, the Workflow Details page opens with the new executio
 
 ![Workflow Execution page](./images/workflows-overview/workflow-execution-page.png)
 
+#### Inspecting runtime contract findings
+
+When [runtime checks](./configuration/workflow-states.md#runtime-contract-checks) are enabled,
+open an execution from **Execution History** or the
+[workflow chat](#opening-the-execution-page-from-chat).
+
+1. Select the contract findings summary to jump to the first node with a finding. The execution
+   graph and state list also show counts next to affected nodes. Select a node to open its details.
+2. Read **Input contract** and **Output contract** in the execution drawer. Expand an iterator
+   row to inspect findings for each item.
+3. Use the provenance in a missing-input finding to see the expected producers, the node that
+   removed the field, or the sources checked. Select a linked source to open that node's details.
+
+In this run, `review-topic` is missing the required `topic` field. The finding links to
+`prepare-topic` as its expected producer.
+
+![Execution graph and findings drawer showing the missing topic and its linked expected producer](./images/workflows-overview/runtime-findings-provenance.jpg)
+
+If the summary shows a count such as **3 not shown**, those findings exceeded the per-execution
+storage cap. See [Runtime findings](./configuration/workflow-states.md#runtime-findings) for
+response fields and counting rules.
+
 ### Execution Controls
 
 During execution, you can:
@@ -239,7 +291,7 @@ All workflow executions are saved in the execution history. Switch between past 
 
 ## Marking Workflows as Favorites
 
-Any workflow can be marked as a favorite for quick access. Click the star icon (**Add to favorites**) on a workflow card to save it. All favorite workflows are listed under **Favorites** in the workflow categories on the left. To remove a workflow from favorites, click the filled star and confirm with **Remove**.
+Any workflow can be marked as a favorite for quick access. Click the star icon (**Add to favorites**) on a workflow card to save it. All favorite workflows are listed under **Favorites** in the workflow categories on the left. To remove a workflow from favorites, click the filled star and confirm with **Remove**. Hosted applications can be starred as well. See [Favorite Hosted Applications](../applications/hosted-applications/favorites.md).
 
 See [Favorites](../assistants/favorites.md) for full details.
 

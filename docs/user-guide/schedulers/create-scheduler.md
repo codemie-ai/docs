@@ -9,25 +9,24 @@ pagination_next: user-guide/schedulers/monitor-runs
 
 # Creating a Scheduler
 
-Schedulers can be created directly from the Schedulers page using the **+ Create** button in the top-right corner.
-
-## User and Project Schedulers
-
-The **Scheduler Type** switch distinguishes two kinds of schedulers:
-
-- **User schedulers** — owned by and visible only to the creating user; available to all users.
-- **Project schedulers** — shared across the project; available to project administrators and platform administrators only.
-
-The **+ Create** button behavior depends on the current user's role:
-
-- **Regular users** — clicking **+ Create** opens the creation form immediately, set to User scheduler type.
-- **Administrators** — clicking **+ Create** opens a dropdown offering **Create User Scheduler** or **Create Project Scheduler**.
+Schedulers can be created directly from the Schedulers page using the **+ Create** button in the top-right corner. The button opens the creation form directly for all users. The kind of scheduler is chosen in the **Scope** field of the form.
 
 ## Scheduler Creation Form
 
 ![New User Scheduler form](./images/scheduler-creation-form.png)
 
 The form contains the following fields:
+
+### Scope
+
+Defines who owns and can see the scheduler:
+
+- **User** — owned by and visible only to the creating user. Available to all users.
+- **Project** — shared across the project. Available to project administrators and platform administrators only. The option is disabled for users who do not administer a project.
+
+:::note
+**Scope** cannot be changed when an existing scheduler is edited.
+:::
 
 ### Project
 
@@ -90,12 +89,20 @@ The type of resource to trigger on each execution. Available options:
 - **Workflow** — triggers a workflow execution, optionally with a starting prompt.
 - **Datasource** — triggers a data source reindex.
 
-### Resource ID
+### Resource
 
-The identifier of the specific resource to trigger. After selecting a Resource Type, enter the ID of the target assistant, workflow, or data source.
+The specific resource to trigger. The **Resource** field is a searchable single-select dropdown that becomes available after a Resource Type is selected. Entering a resource ID manually is not supported.
+
+To select a resource:
+
+1. Select a **Resource Type**.
+2. Start typing the resource name in the **Resource** field. The search starts after the first character is entered, and the input has no maximum length.
+3. Select one resource from the results list.
+
+The results include only resources of the selected Resource Type. The list is scrollable and is not paginated. The selected resource is applied to the scheduler configuration, so there is no need to leave the form to look up an ID. When the Resource Type is changed, the resource must be selected again.
 
 :::note
-Sensitive information in the Resource ID field is encrypted and displayed in masked format. Non-sensitive fields do not need to be re-entered when editing.
+Datasources of the `knowledge-base-file` type cannot be triggered by a schedule and are rejected when the scheduler is saved.
 :::
 
 ## Saving the Scheduler

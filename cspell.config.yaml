@@ -22,16 +22,25 @@ ignorePaths:
 
 # Custom dictionary - project-specific words that are correct
 words:
+  # Contract validation API field
+  - analysed
+  - pgvector
   # Project/Brand names
   - HMAC
+  - apng
   - dbuser
   - serviceaccount
   - codemie
+  - Cowork
+  - pullrequest
+  - pullrequests
   - passwordless
   - tojson
   - SAMEORIGIN
   - AI/Run
   - airun
+  - envoyproxy
+  - getenv
   - docusaurus
   - easyops
   - AICE
@@ -319,6 +328,7 @@ words:
   - readonly
   - stateful
   - stateless
+  - strikethrough
   - multimodal
   - uncontradictory
   - reindexing
@@ -383,6 +393,15 @@ words:
   - ONCPU
   - LOOKBACK
   - vbscript
+  # White-label theming words
+  - Fira
+  - rrggbb
+  - kc.sh
+  - keycloak-themes
+  - childTheme
+  - binaryData
+  - mktemp
+  - unzip
 
 # Ignore RegExp patterns (for things like URLs, version numbers, etc.)
 ignoreRegExpList:

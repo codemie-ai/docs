@@ -181,8 +181,12 @@ and IDP-claims mode — see [Budget Attribution](./budget-attribution.md).
   next request is attributed using the personal-project and first-project-by-name fallbacks.
 
 :::note
-The default project is controlled by administrators only. Users cannot choose the billing
-project per chat or per conversation, and the charged project is not shown to users in the chat.
+The default project is controlled by administrators only: Platform Admins and Maintainers set it
+in **Users Management**, and Project Admins can set their own project as the default of its
+members. See
+[Set the Project as a Member's Default Project](../project-user-management/projects.md#set-the-project-as-a-members-default-project).
+Users cannot choose the billing project per chat or per conversation, and the charged project is
+not shown to users in the chat.
 :::
 
 ### Viewing Budgets
@@ -202,6 +206,12 @@ The **Created By** value is resolved as follows:
 | Creator is no longer available (for example, a deleted user) | **—**                              |
 
 The creator is recorded when the budget is created and does not change when the budget is edited.
+
+#### Users Column
+
+The budget list includes a **Users** column. It is shown to users with the **Admin** or **Maintainer** role (not **Auditor**). The column shows a badge with a user icon and the number of users assigned to the budget in that row. A budget with no assigned users shows **0**.
+
+Click the badge to open [Users Management](../project-user-management/users.md) filtered by that budget. The list then contains exactly the users assigned to the budget: filters from your previous visit to the Users page are not applied.
 
 ### Personal Budgets
 
@@ -451,7 +461,7 @@ This is not a bug. Enforcement precision is bounded by `LITELLM_CUSTOMER_CACHE_T
 | Goal                                                  | Recommendation                                                                                                                                                                                                                                                                                                          |
 | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Getting started                                       | Create default budgets for all three categories (Platform, CLI, Premium) — otherwise users without a personal budget will be blocked in uncovered categories                                                                                                                                                            |
-| Users working across several projects                 | Assign each user a [default project](#default-project) in **Users Management** — usage that is not tied to a specific project is then charged to that project's budget instead of the personal budget                                                                                                                   |
+| Users working across several projects                 | Assign each user a [default project](#default-project) in **Users Management**, or let Project Admins set it from the project's **Members** tab — usage that is not tied to a specific project is then charged to that project's budget instead of the personal budget                                                  |
 | Team cost control without blocking individual members | Create a project budget with **Enforce member spend limits = Disabled** — the overall limit is controlled at the team level without blocking individual members                                                                                                                                                         |
 | Strict per-user control within a project              | Enable **Enforce member spend limits** — each member receives a fixed quota with blocking on overspend                                                                                                                                                                                                                  |
 | Architects / Team leads                               | Use Override with **Enforce member spend limits** enabled to individually increase a specific member's quota                                                                                                                                                                                                            |
@@ -478,6 +488,7 @@ The following summarizes known constraints in the current version of the budgeti
 ## See Also
 
 - [Project Budgets](./project-budgets.md) — creating project budgets, tracking spend, and member allocations
+- [Budget Audit Trail](./budget-audit-trail.md) — history of project budget changes, previous and new values, and sync outcomes
 - [Chargeback and Cost Centers](./chargeback-cost-centers.md) — internal billing and rolling spend up across projects
 - [Project Budget Management](../../admin/configuration/codemie/project-budget-management.md) — platform configuration, environment variables, and Helm setup
 - [LiteLLM Budget Configuration](../../admin/configuration/extensions/litellm-proxy/budget-configuration.md) — predefined global budgets and enforcement flags

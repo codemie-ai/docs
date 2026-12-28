@@ -24,15 +24,15 @@ For automated installation, see [Automated Deployment](../../automated/kubernete
 
 Components must be installed in the following order to satisfy dependencies:
 
-| Step | Component                                            | Purpose                                   |
-| ---- | ---------------------------------------------------- | ----------------------------------------- |
-| 1    | [Kubernetes Components](./k8s-components.mdx)        | Storage Class + Nginx Ingress Controller  |
-| 2    | [Data Layer](./data-layer.mdx)                       | Elasticsearch + PostgreSQL connection     |
-| 3    | [Security and Identity](./security-and-identity.mdx) | Keycloak Operator, Keycloak, OAuth2 Proxy |
-| 4    | [Platform Configuration](./platform-config.mdx)      | Platform Config                           |
-| 5    | [Plugin Engine](./plugin-engine.mdx)                 | NATS, NATS Auth Callout                   |
-| 6    | [Core Components](./core-components.mdx)             | CodeMie API, UI, MCP Connect, Mermaid     |
-| 7    | [Observability](./observability.mdx)                 | Fluent Bit, Kibana, Kibana Dashboards     |
+| Step | Component                                            | Purpose                                                          |
+| ---- | ---------------------------------------------------- | ---------------------------------------------------------------- |
+| 1    | [Kubernetes Components](./k8s-components.mdx)        | Storage Class + Nginx Ingress Controller, optional Envoy Gateway |
+| 2    | [Data Layer](./data-layer.mdx)                       | Elasticsearch + PostgreSQL connection                            |
+| 3    | [Security and Identity](./security-and-identity.mdx) | Keycloak Operator, Keycloak, OAuth2 Proxy                        |
+| 4    | [Platform Configuration](./platform-config.mdx)      | Platform Config                                                  |
+| 5    | [Plugin Engine](./plugin-engine.mdx)                 | NATS, NATS Auth Callout                                          |
+| 6    | [Core Components](./core-components.mdx)             | CodeMie API, UI, MCP Connect, Mermaid                            |
+| 7    | [Observability](./observability.mdx)                 | Fluent Bit, Kibana, Kibana Dashboards                            |
 
 :::warning Respect Installation Order
 Installing components out of order will cause deployment failures. Always follow the numbered sequence to ensure dependencies are satisfied.

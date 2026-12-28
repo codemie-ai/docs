@@ -341,6 +341,71 @@ codemie sdk skills publish <id> --categories development,testing
 codemie sdk skills unpublish <id>
 ```
 
+## Hosted Apps
+
+```bash
+codemie sdk hosted-apps list [--scope mine|project|marketplace|shared] [--search <text>] [--project <name>] [--json]
+codemie sdk hosted-apps get <app-id> [--version <version-id>] [--json]
+codemie sdk hosted-apps deploy <path> [--app <app-id>] [--name <name> --description <text> --project <name>] [--spa | --no-spa] [--site-root <dir>] [--entry <file>] [--version <version-id>] [--activate] [--dry-run] [--timeout <seconds>] [--json]
+codemie sdk hosted-apps activate <app-id> <version-id>
+codemie sdk hosted-apps download <app-id> [--version <version-id>] [--output <path>] [--force]
+codemie sdk hosted-apps update <app-id> [--name <name>] [--description <text>] [--etag <etag>]
+codemie sdk hosted-apps delete <app-id>
+codemie sdk hosted-apps cancel <app-id> <version-id>
+codemie sdk hosted-apps uploads [--app <app-id>]
+```
+
+**`deploy` path formats**: `.html`/`.htm` file, `.zip` archive, or a local folder (CodeMie Code packs it at the ZIP root). `--name`, `--description`, and `--project` are required when creating a new application; they cannot be passed together with `--app`.
+
+**Validation statuses** (returned under `status` in `--json` output and in `get`):
+
+| Status                    | Meaning                                                                                                                                       |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `accepted`                | Passed. Use `activate` to make the version live.                                                                                              |
+| `failed` / `rejected`     | Refused. Run `get <app-id> --version <version-id>` for the full report.                                                                       |
+| `awaiting_configuration`  | Multiple roots or entry pages detected. Re-run `deploy` with `--site-root` and `--entry`, passing the same `--version` — no re-upload needed. |
+| `upload_failed`           | Upload interrupted. Run `uploads --app <app-id>`, then deploy again with `--app`.                                                             |
+| `refused`                 | A platform limit or rule was violated before upload. The output names the limit.                                                              |
+| `timeout` / `interrupted` | Outcome unclear. Run `get <app-id>` before deploying again.                                                                                   |
+
+**`list` scopes:**
+
+| Scope         | Returns                                                   |
+| ------------- | --------------------------------------------------------- |
+| `mine`        | Applications created by the current user                  |
+| `project`     | Applications shared with the user's projects              |
+| `marketplace` | Applications published for the whole organization         |
+| `shared`      | Applications shared with the current user by name or link |
+
+**Deploy example (new application):**
+
+```bash
+codemie sdk hosted-apps deploy ./report.html \
+  --name "Q3 Summary" \
+  --description "Quarterly metrics for the Engineering team" \
+  --project "Engineering" \
+  --timeout 300 \
+  --json
+```
+
+**Deploy example (new version, activate immediately):**
+
+```bash
+codemie sdk hosted-apps deploy ./report-v2.html --app <app-id> --activate --json
+```
+
+**Download example:**
+
+```bash
+# Live version
+codemie sdk hosted-apps download <app-id>
+
+# Specific version, saved to a named file
+codemie sdk hosted-apps download <app-id> --version <version-id> --output ./backup.html --force
+```
+
+For a step-by-step deployment workflow, see [Deploy from the Command Line](../../applications/hosted-applications/deploy-from-cli.md).
+
 ## LLM Models
 
 List available language and embedding models. Use the `base_name` field when setting

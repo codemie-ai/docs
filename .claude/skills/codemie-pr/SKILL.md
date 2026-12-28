@@ -75,6 +75,11 @@ EOF
 
 Read the template file and fill all sections based on commits and changes.
 
+**Voice**: PR titles, PR bodies and commit messages must be impersonal. Never use "you", "your",
+"yours" or "yourself". Refer to the component, the file or the role instead, or use a passive
+construction. Re-read the text and rephrase any second-person wording before running
+`gh pr create`.
+
 ## Commit Format
 
 **Pattern**: `<type>(<scope>): <subject>`

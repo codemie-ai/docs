@@ -37,6 +37,7 @@ This documentation is organized into the following sections:
    - Agent State Configuration
    - Tool State Configuration
    - Custom Node State Configuration
+   - [Runtime contract checks](./workflow-states.md#runtime-contract-checks)
 
 4. **[State Transitions](./state-transitions.md)**
    - Simple Transitions
@@ -83,6 +84,7 @@ This documentation is organized into the following sections:
     - Code Review Workflow
     - Document Processing Pipeline
     - Multi-Branch Processing
+    - Workflow with Input and Output Contracts
 
 11. **[Troubleshooting](./troubleshooting.md)**
     - Common Issues
