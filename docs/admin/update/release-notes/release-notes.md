@@ -33,8 +33,27 @@ Do not upgrade LiteLLM beyond this version until it has been verified with CodeM
 
 ## December 2026 {#2026-12}
 
+<details className="release" id="v2-79-0">
+<summary><span className="release__version">CodeMie 2.79.0</span><span className="release__date">TBD</span><span className="badge badge--info">Component updates</span></summary>
+
+**Release Date:** TBD
+
+<h3>Third-Party Component Updates</h3>
+
+<h4>Envoy Gateway 1.10.1</h4>
+
+- **Envoy Gateway:** 1.10.0 → 1.10.1
+
+**Upgrade instructions:** [Envoy Gateway Upgrade](../3rd-party-components/envoy-gateway/envoy-gateway-upgrade.md)
+
+<h3>Configuration Changes</h3>
+
+No breaking configuration changes were introduced in this release.
+
+</details>
+
 <details className="release" id="v2-78-0">
-<summary><span className="release__version">CodeMie 2.78.0</span><span className="release__date">Dec 22, 2026</span><span className="badge badge--warning">Config changes</span><span className="badge badge--info">Component updates</span></summary>
+<summary><span className="release__version">CodeMie 2.78.0</span><span className="release__date">Dec 22, 2026</span><span className="badge badge--danger">Breaking</span><span className="badge badge--warning">Config changes</span><span className="badge badge--info">Component updates</span></summary>
 
 **Release Date:** December 22, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.78.0)
 
@@ -48,6 +67,14 @@ The `litellm` chart now depends on the `litellm-helm` chart 1.110.4, updated fro
 
 <h3>Configuration Changes</h3>
 
+<h4>LiteLLM Spend Logs</h4>
+
+1. **[BREAKING] `disable_spend_logs: false` added**: the setting is added to `general_settings` in `litellm/config/litellm-<cloud>-config.yaml`. Without it, LiteLLM 1.113.6 applies the value stored in the LiteLLM database. A stored `true` turns spend logs off, and CodeMie spend, budget, and limit figures are then missing.
+
+**Actions required**
+
+- Only if LiteLLM Proxy is deployed: make sure `disable_spend_logs: false` is explicitly set under `general_settings` in `litellm/config/litellm-<cloud>-config.yaml` before upgrading LiteLLM.
+
 <h4>LiteLLM Spend Logs Ledger</h4>
 
 1. **`use_spend_logs_ledger: true` added**: the setting is added to `general_settings` in `litellm/config/litellm-<cloud>-config.yaml`. With it, LiteLLM accounts the spend of every request through its spend logs ledger. This is the configuration tested and verified with CodeMie. Without the setting, LiteLLM 1.113.6 uses its spend update queues for regular requests, and spend still pending in the ledger from LiteLLM 1.112.0 may not be added to key, team, and user totals.
@@ -56,7 +83,7 @@ The `litellm` chart now depends on the `litellm-helm` chart 1.110.4, updated fro
 
 **Actions required**
 
-- Only if LiteLLM Proxy is deployed with custom LiteLLM config files: add `use_spend_logs_ledger: true` under `general_settings` before upgrading LiteLLM.
+- Only if LiteLLM Proxy is deployed: make sure `use_spend_logs_ledger: true` is explicitly set under `general_settings` in `litellm/config/litellm-<cloud>-config.yaml` before upgrading LiteLLM.
 
 </details>
 

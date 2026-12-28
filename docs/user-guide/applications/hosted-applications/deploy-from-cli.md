@@ -137,7 +137,7 @@ codemie sdk hosted-apps download <app-id> --version <version-id> --output ./back
 
 `--output` accepts a file path or a directory. `--force` overwrites an existing target. The downloaded file is the original upload, not the processed files the platform serves after validation.
 
-Only versions that passed validation can be downloaded. Rejected, failed, and canceled versions cannot — see [Versions and Validation](./versions-and-validation.md).
+Only versions that passed validation can be downloaded. Rejected, failed, and canceled versions cannot — see [Versions and Validation](./versions-and-validation.md). A person with download access can download only the live version, with the command and no `--version`; download access is granted in the CodeMie UI, see [Download Access](./share.md#download-access).
 
 To update an application whose source is not in the local workspace:
 

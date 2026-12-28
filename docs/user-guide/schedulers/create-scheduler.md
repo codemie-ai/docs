@@ -9,25 +9,24 @@ pagination_next: user-guide/schedulers/monitor-runs
 
 # Creating a Scheduler
 
-Schedulers can be created directly from the Schedulers page using the **+ Create** button in the top-right corner.
-
-## User and Project Schedulers
-
-The **Scheduler Type** switch distinguishes two kinds of schedulers:
-
-- **User schedulers** — owned by and visible only to the creating user; available to all users.
-- **Project schedulers** — shared across the project; available to project administrators and platform administrators only.
-
-The **+ Create** button behavior depends on the current user's role:
-
-- **Regular users** — clicking **+ Create** opens the creation form immediately, set to User scheduler type.
-- **Administrators** — clicking **+ Create** opens a dropdown offering **Create User Scheduler** or **Create Project Scheduler**.
+Schedulers can be created directly from the Schedulers page using the **+ Create** button in the top-right corner. The button opens the creation form directly for all users. The kind of scheduler is chosen in the **Scope** field of the form.
 
 ## Scheduler Creation Form
 
 ![New User Scheduler form](./images/scheduler-creation-form.png)
 
 The form contains the following fields:
+
+### Scope
+
+Defines who owns and can see the scheduler:
+
+- **User** — owned by and visible only to the creating user. Available to all users.
+- **Project** — shared across the project. Available to project administrators and platform administrators only. The option is disabled for users who do not administer a project.
+
+:::note
+**Scope** cannot be changed when an existing scheduler is edited.
+:::
 
 ### Project
 
