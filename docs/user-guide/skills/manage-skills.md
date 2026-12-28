@@ -113,7 +113,7 @@ On the edit page, you can modify:
 5. Click **Save Changes**
 
 :::tip
-When you update a skill, all assistants using that skill immediately inherit the changes.
+All assistants using a skill immediately inherit saved changes. Changes to skill content are recorded as numbered versions that can be compared and restored. See [Skill Version History](./skill-version-history.md).
 :::
 
 ### Update Required Tools
@@ -193,7 +193,7 @@ Deleting a skill is permanent and cannot be undone.
 
 **Effects:**
 
-- Skill is permanently removed
+- Skill is permanently removed, together with its [version history](./skill-version-history.md)
 - Assistants using this skill lose access
 - Skill is removed from all assistants
 - Inherited tools may be removed from assistants (if not manually added)

@@ -165,7 +165,7 @@ To update a marketplace skill you published:
 Changes are reflected in the marketplace immediately.
 
 :::warning Marketplace Updates
-Updates to published skills affect all users who are using the skill. Make changes carefully and consider versioning strategies.
+Updates to published skills affect all users who are using the skill, because assistants and chats always use the current version. An unwanted change can be undone by restoring an earlier version from [Skill Version History](./skill-version-history.md).
 :::
 
 ### Unpublishing Skills

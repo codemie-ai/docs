@@ -23,7 +23,7 @@ Learn how to dynamically attach and use skills during conversations without modi
 1. In the **Attach Skills** modal, browse and search for skills:
    - **Project Skills** - Your personal skills
    - **Marketplace Skills** - Community-shared skills
-2. Select one or more skills from the list
+2. Select one or more skills from the list. Each skill shows its current [version number and last-changed time](./skill-version-history.md#version-number-and-last-changed-time)
 
 ![Attach Skills Modal](./images/attach-skills-in-chat.png)
 

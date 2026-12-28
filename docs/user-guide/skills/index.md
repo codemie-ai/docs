@@ -21,6 +21,7 @@ Learn the basics of creating and managing skills:
 - [Skills Overview](./skills-overview.md) - Introduction to skills and their capabilities
 - [Create Skill](./create-skill.md) - Build a skill from scratch or import from file
 - [Manage Skills](./manage-skills.md) - Edit, export, and delete skills
+- [Version History](./skill-version-history.md) - Compare and restore earlier versions of a skill
 
 ## Using Skills
 
