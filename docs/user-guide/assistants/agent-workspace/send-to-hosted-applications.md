@@ -124,11 +124,50 @@ The send uses the limits of hosted applications: [Limits](../../applications/hos
 - When a send fails after it started, the unfinished version is cancelled, so it does not occupy one of the 4 upload slots. An application created by the same send is removed.
 - When such an application cannot be removed, the message names it, and the dialog shows **The application was created. Open it** with a link to the application.
 
+## Publish from an Assistant
+
+An assistant can publish the files it wrote in the workspace without the **Agent workspace** dialog. The **Hosted Applications** toolkit offers two tools:
+
+| Tool                   | Result                                                                                                                           |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Create Hosted App      | Creates a hosted application from a workspace HTML file or folder. The file or folder becomes the first version.                 |
+| Add Hosted App Version | Adds a version from a workspace HTML file or folder to an application that the user manages. The active version does not change. |
+
+The toolkit is offered only when hosted applications are enabled and the user can create them. When the feature is off, the toolkit is not listed in Tools Configuration. An assistant that already has the toolkit gets no hosted application tools.
+
+### Add the Toolkit to an Assistant
+
+1. Open the assistant in the editor and select the **Hosted Applications** toolkit in **Tools Configuration**. The toolkit offers two tools: **Create Hosted App** and **Add Hosted App Version**.
+2. Save the assistant.
+3. Start a chat and ask the assistant to build the page and publish it, for example "Build a dashboard page and publish it as a new application."
+
+![Tools Configuration with the Hosted Applications toolkit offering the Create Hosted App and Add Hosted App Version tools](./images/hosted-apps-management-assistant-tools.png)
+
+### Choose the Project and the Application
+
+- **Create Hosted App** uses the project that the user names. When no project is named, the project of the chat's assistant is used if the user has access to it. Otherwise the assistant lists the projects that the user can access and asks for one.
+- **Add Hosted App Version** takes an application that the user manages. The application is identified by the link to its page, its identifier, or an application created earlier in the same chat or workflow run. The tools do not search applications by name.
+
+### Confirmation Before Publishing
+
+The write tools follow the **Tool Calls** policy of the assistant. With **Manual** or **Guarded**, the call waits for **Allow** or **Deny** in the chat. When the user denies it, nothing is created or uploaded. With **Auto**, the tools run without asking.
+
+Nothing goes live from the tools. The reply contains the link to the application page and the status of the version. The version is checked, the site root and entry file are chosen, and the version is activated on the application page, as described in [Versions and Validation](../../applications/hosted-applications/versions-and-validation.md).
+
+### Workflows and Scheduled Runs
+
+A workflow step that uses the toolkit publishes as the user who started the run. A scheduled or triggered run publishes as the owner of the trigger. The publishing user must still be active and must still have the rights that the write needs. Otherwise the step is refused with the reason and nothing is uploaded.
+
+### Repeated Calls and Refusals
+
+- A repeated call with the same target, the same workspace path, and the same file content within the same chat or workflow run returns the existing application or version. No second one is created.
+- When a limit is exceeded, the tool returns the limit in words that the assistant passes to the user. Nothing is uploaded. The limits are listed in [Limits and Refusals](#limits-and-refusals).
+
 ## Not Included
 
-- The assistant does not send files on its own. The send is always started by the user in the **Agent workspace** dialog.
 - The HTML page is not rendered in the workspace preview. The result is checked on the application page before the version is activated.
 - A ready-made `.zip` file from the workspace cannot be sent as a site. Sending the folder with its content covers this case.
+- The tools do not make a version live, roll back a version, delete applications, or change sharing.
 
 ## Next Steps
 

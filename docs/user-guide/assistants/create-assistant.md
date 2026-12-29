@@ -183,6 +183,10 @@ other tool, for example to keep **Get Repository File Tree** from loading the wh
 repository. See [Default Datasource Tools](../tools_integrations/tools/codebase-tools.md#default-datasource-tools).
 :::
 
+:::info Hosted Applications Toolkit
+The **Hosted Applications** toolkit is listed only when hosted applications are enabled. It lets the assistant publish a workspace HTML file or folder as a new application or as a new version. See [Publish from an Assistant](./agent-workspace/send-to-hosted-applications.md#publish-from-an-assistant).
+:::
+
 :::info Integration Required
 Most tools require prior integration setup before they can be used. When you save the
 assistant, the platform automatically validates that all required integrations are

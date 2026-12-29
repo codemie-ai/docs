@@ -732,6 +732,7 @@ Customer-level toggle gating whether tool-call confirmation is enforced, plus a 
 - **When `enabled: true`** - the effective policy resolves in this order: request override → conversation policy → assistant config. If the assistant sets `allow_override: false`, request and conversation overrides are ignored and only the assistant config applies.
 - `min_tool_call_policy` sets a customer-wide floor - the resolved policy is clamped to be at least as strict as this value (`manual` > `guarded` > `auto`).
 - The same rules apply to the tool calls of sub-assistants. The floor applies to every sub-assistant call, and the confirmation is shown inside the sub-assistant's step.
+- The write tools of the Hosted Applications toolkit (Create Hosted App, Add Hosted App Version) follow the same policy. With `enabled: false` they run without asking, and nothing goes live from them. See [Publish from an Assistant](../../../user-guide/assistants/agent-workspace/send-to-hosted-applications.md#publish-from-an-assistant).
 
 **Fields used in this section:**
 
