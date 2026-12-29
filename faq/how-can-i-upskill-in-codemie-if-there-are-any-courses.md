@@ -22,7 +22,7 @@ When providing the platform to a client, it is recommended to include the **Onbo
 
 Create, edit, publish, clone, and archive AI Katas.
 
-This functionality is only available to users with the isAdmin role. Platform Administrators have full access to create, edit, publish, and manage all Kata content.
+Platform Administrators (the isAdmin role) have full access to create, edit, publish, and manage all Kata content. Project administrators can create Katas for the projects they administer and manage the Katas they created.
 
 ## Sources
 
