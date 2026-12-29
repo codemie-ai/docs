@@ -4,7 +4,7 @@ title: Response Ready Notifications
 sidebar_label: Response Ready Notifications
 sidebar_position: 21
 pagination_prev: user-guide/assistants/chat-input-settings
-pagination_next: null
+pagination_next: user-guide/assistants/retry-failed-response
 ---
 
 # Response Ready Notifications

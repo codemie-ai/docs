@@ -74,6 +74,7 @@ const sidebars: SidebarsConfig = {
                 'user-guide/assistants/copy-table',
                 'user-guide/assistants/chat-input-settings',
                 'user-guide/assistants/chat-notifications',
+                'user-guide/assistants/retry-failed-response',
                 {
                   type: 'category',
                   label: 'Agent Workspace',
