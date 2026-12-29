@@ -237,6 +237,73 @@ Both options can be combined or used independently:
 Image text extraction uses a vision model and incurs additional processing cost. Only request it when the extracted content is needed.
 :::
 
+## 6. Retrieve and Analyze Document Attachments
+
+The assistant can download one named document attachment from a Jira issue and analyze its content in the same conversation, for example to summarize an Excel report attached to a ticket. Retrieval is **opt-in**: reading or searching an issue never downloads files, and the assistant fetches an attachment only when asked to analyze it.
+
+### Supported file types
+
+| Extension | Document type           |
+| --------- | ----------------------- |
+| `.xlsx`   | Excel workbook          |
+| `.xlsb`   | Excel binary workbook   |
+| `.docx`   | Word document           |
+| `.pptx`   | PowerPoint presentation |
+| `.pdf`    | PDF document            |
+| `.csv`    | Comma-separated values  |
+
+The file type is determined by the file extension of the attachment. Other formats are refused, including legacy `.xls`, executables such as `.exe`, and HTML or Markdown files. Images (PNG, JPEG, GIF, WebP) are handled by the image recognition flow and are not part of this feature.
+
+### How it works
+
+1. The assistant reads the issue and identifies the attachment from the issue metadata (file name and attachment ID).
+2. The assistant downloads the attachment through the Jira tool, using the same Jira integration and permissions as the signed-in user. Browser cookies and SSO sessions are not involved.
+3. The file is saved to the conversation workspace under `attachments/<attachment-id>/<file-name>`, and the assistant receives only a reference to the stored file (name, workspace path and size). The file content is never placed into the chat context.
+4. The assistant passes the stored file to a tool that can read it:
+   - **Stored File Analysis** returns the content as bounded text: sheets, column headers and cell values for workbooks, text for documents, slides and PDFs, and the first rows for CSV files. A query can narrow the analysis to specific information.
+   - **Code Executor** receives the workspace path of the file and can process it with code, for example to calculate totals or produce a converted file. See [FileSystem](./filesystem.md) for Code Executor details.
+
+The downloaded file remains in the conversation workspace and can be browsed there. See [Agent Workspace](../../assistants/agent-workspace/index.md).
+
+### Example prompts
+
+> "Get PROJ-123 and summarize the Excel attachment `budget.xlsx`"
+
+> "Download the CSV attached to PROJ-456 and calculate the total per category with Code Executor"
+
+When an issue has several attachments with the same name, the assistant refers to the attachment by its ID.
+
+### Requirements
+
+- The assistant has the **Generic Jira** tool enabled (see [Create Assistant with Jira Tool](#3-create-assistant-with-jira-tool)).
+- For analysis, the assistant has the tool that reads stored files enabled: Stored File Analysis, Code Executor (part of the **FileSystem** toolkit), or both.
+- The Jira integration user has permission to view the issue and its attachments.
+- The conversation has an active workspace to store the file.
+
+### Limits and security
+
+- Only one attachment is downloaded per request, and only from the connected Jira instance. Redirects to another host are not followed.
+- The attachment size is limited to 25 MB by default. Office files (`.xlsx`, `.xlsb`, `.docx`, `.pptx`) are also checked against an uncompressed size limit of 100 MB by default. Administrators can change both limits. See [Jira Attachment Retrieval](../../../admin/configuration/codemie/api-configuration.md#jira-attachment-retrieval).
+- Stored attachments are binary files. The workspace text tools refuse to read, write, edit or delete them, so the content never reaches the language model as text.
+- Access control is preserved: an attachment is retrieved only when the Jira integration is authorized to open it.
+
+### Error messages
+
+If retrieval fails, nothing is stored and the assistant explains the reason:
+
+| Situation                       | Message                                                                                          |
+| ------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Credentials rejected or expired | Jira authentication failed: the credentials were rejected or have expired.                       |
+| No permission                   | Jira access denied: the integration is not allowed to open this issue or attachment.             |
+| Unsupported file type           | Unsupported attachment: only pptx, docx, xlsx, xlsb, pdf and csv files can be retrieved.         |
+| File over the size limit        | Attachment too large: it exceeds the configured size limit.                                      |
+| Network or Jira error           | Attachment retrieval failed: the file could not be fetched completely from Jira.                 |
+| Attachment not found            | The attachment was not found on the issue. The attachment ID or the exact file name is required. |
+
+:::note
+Issue metadata retrieval is not affected by this feature. If an attachment cannot be downloaded, the assistant can still read the issue itself.
+:::
+
 ## Use Cases
 
 ### Project Management
@@ -266,6 +333,16 @@ Speed up ticket creation workflows by:
 - Keeping full traceability between source and target tickets
 
 Both attachment copy and image OCR are opt-in. See [Create Issue with Attachment Transfer](#5-create-issue-with-attachment-transfer) for details.
+
+### Attachment Analysis
+
+Analyze documents attached to Jira issues by:
+
+- Summarizing Excel, Word, PowerPoint, PDF and CSV attachments
+- Processing spreadsheet data with Code Executor
+- Combining issue details and attachment content in a single answer
+
+See [Retrieve and Analyze Document Attachments](#6-retrieve-and-analyze-document-attachments) for details.
 
 ### Workflow Automation
 
