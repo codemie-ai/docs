@@ -94,7 +94,7 @@ When the switch is off, comments are not retrieved, processed, or indexed.
 
 ### Attachments
 
-When **Include attachments** is on, files attached to work items are downloaded, text is extracted, and the result is indexed. Attachments larger than 20 MB, or with an unknown size, are skipped. Supported file types:
+When **Include attachments** is on, files attached to work items are downloaded, text is extracted, and the result is indexed. An attachment that Azure DevOps reports as larger than 20 MB is skipped; one with an unknown size is downloaded and skipped as soon as it passes 20 MB. An Office file that would unpack to more than 100 MB is skipped, and so is an attachment whose link, or a redirect from it, leads away from the Azure DevOps organization host. Supported file types:
 
 | File Type                         | Extraction Method                                      |
 | --------------------------------- | ------------------------------------------------------ |
