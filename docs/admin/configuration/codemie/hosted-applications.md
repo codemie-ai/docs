@@ -380,7 +380,7 @@ Use `reinstate` instead of `suspend` to clear a suspension. Reinstating needs an
 A leaked share link can be revoked without a suspension: open the **Share** dialog of the application and select **Revoke link**.
 
 :::note Audit
-Renames, publications, suspensions, and launches are recorded in the hosted audit table and kept for 180 days. Sharing and link changes are recorded only as platform activity events, which are off by default. Set `ACTIVITY_EVENTS_ENABLED=true` if an audit trail of sharing is required.
+Renames, publications, suspensions, and launches are recorded in the hosted audit table and kept for 180 days. Sharing and link changes are recorded only as platform activity events, which are enabled by default and kept for 90 days (`ACTIVITY_EVENTS_RETENTION_DAYS`). When `ACTIVITY_EVENTS_ENABLED=false`, sharing and link changes are not recorded. See [Activity Events](./api-configuration.md#activity-events) for retention settings.
 :::
 
 ## More Information
