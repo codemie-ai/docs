@@ -113,7 +113,7 @@ Click the **+ Create** button to create the Jira data source. Indexing will begi
 
 The **Include attachments** and **Include comments** switches are independent and are available when creating and editing a Jira data source. Both are off by default, so issue comments and attachments are not indexed unless a switch is turned on.
 
-- **Include comments**: each comment becomes its own searchable document.
+- **Include comments**: each comment becomes its own searchable document. Comments restricted to a Jira group or project role, and internal Jira Service Management replies, are skipped.
 - **Include attachments**: the extracted text of each attachment becomes its own document. Attachments larger than 20 MB, or with an unknown size, are skipped. An Office file that would unpack to more than 100 MB is skipped, and so is an attachment whose download Jira redirects away from the Jira URL of the integration. Supported file types are PDF, DOCX, XLSX, XLS, XLSB, PPTX, Outlook MSG, HTML, and images (JPG, PNG, GIF, BMP, WebP). Text in images is extracted with the chat model. Other file types are skipped.
 
 Excluding comments and attachments keeps the index smaller and indexing faster. Including them makes their content searchable by assistants.
