@@ -50,6 +50,10 @@ The link has no expiry date. To stop it, select **Revoke link** and confirm in t
 - the next **Copy share link** creates a new link.
 
 :::note
+The share link always opens the start page of the application. To point a colleague to a specific page, copy the browser address while that page is open. See [Page Addresses and Navigation](./open-and-view.md#page-addresses-and-navigation). That address does not grant access, so a colleague without access needs the share link first.
+:::
+
+:::note
 The **Application link** on the details page is a different link. It is the permanent address of the application. Copying it does not give anybody access.
 :::
 
