@@ -68,7 +68,7 @@ Public skills can be discovered and attached from the Skills Marketplace.
 
 ```
 User: "I need an assistant that answers questions about our Jira tickets"
-→ Skill offers the user's default project and asks what is missing
+→ Skill asks which project to use (the default one or another) and what is missing
 → Skill shows a draft: name, model, toolkits, datasources
 → User approves the creation prompt
 → Assistant is created and the skill reports where to find it
@@ -77,6 +77,7 @@ User: "I need an assistant that answers questions about our Jira tickets"
 **Good to know**
 
 - **Approval** - Nothing is created until the user approves the creation prompt. On request, the skill sends one test message to the new assistant, also after approval.
+- **Project** - If the user names no project, the skill asks whether to use the default project or another one before it shows a draft. The draft names the target project.
 - **Private by default** - The new assistant is shared with the project only on request.
 - **Only available parts** - The draft includes only models, toolkits and datasources available to the user in the project. The skill names anything it had to leave out.
 - **Credentials** - If a selected toolkit has no integration credentials in the project, the assistant is not created and the skill lists the toolkits to set up.
