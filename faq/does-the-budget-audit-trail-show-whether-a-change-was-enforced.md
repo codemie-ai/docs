@@ -1,8 +1,8 @@
 # Does the budget audit trail show whether a change was enforced?
 
-Yes, changes sent to the enforcement provider carry a **Sync outcome** row in the **Values** column of the **Audit** tab. The value `ok` means the change was synced and is enforced. The values `failed` and `pending` mean the recorded and the enforced values may differ. The value `noop` means no enforcement provider is registered.
+Yes, budget changes carry a **Sync status** line in the **Values** column of the **Audit** tab. **Successful** means the enforcement provider reported that the change was applied. **Failed** and **Result Unknown** mean the recorded and the enforced values may differ. **Not applicable** means the change required no sync, for example because no enforcement provider is registered.
 
-The tab does not filter events by sync outcome and does not add a separate label to divergent events. The current enforced limit is shown on the project page.
+The **Divergent only** filter shows only the actions where the sync failed or its result is unknown, including the results of individual members. The current enforced limit is shown on the project page.
 
 ## Sources
 

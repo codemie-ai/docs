@@ -13,7 +13,7 @@ import EnterpriseFeature from '@site/src/components/EnterpriseFeature';
 
 <EnterpriseFeature />
 
-The **Audit** tab on the project details page lists the budget changes made to a project. Each entry shows what changed, the previous and new values, who made the change, and, for changes sent to the enforcement provider, the sync outcome. Administrators and maintainers use the tab to establish what a project budget or member allocation was at a given time when they investigate a budget or spend dispute.
+The **Audit** tab on the project details page lists the budget changes made to a project. Each entry shows what changed, the previous and new values, who made the change, and, for budget changes, the sync status reported by the enforcement provider. Administrators and maintainers use the tab to establish what a project budget or member allocation was at a given time when they investigate a budget or spend dispute.
 
 ## Access
 
@@ -57,62 +57,69 @@ Other event types show the label defined by the platform for that event.
 
 ## Actions That Affect Several Members
 
-A rebalance or a reset of a budget or budget group is recorded as one row. The **Action** badge shows the number of affected members, for example **12 members**. Click the badge to open the **Affected members** list. The list shows one row for each member and its effect:
+A rebalance or a reset of a budget or budget group is recorded as one row. The link below the **Action** badge shows the number of affected members and the number of failures, for example **12 members · 2 failures**. When the event has member details but no change could be confirmed, the link is **View details**. Click the link to open the **Affected members** list. The list shows one row for each member and its effect:
 
 ![Affected members list opened from the Audit tab](./images/affected-members-popup.png)
 
-| Column              | Content                                                         |
-| ------------------- | --------------------------------------------------------------- |
-| **Member**          | Name and email of the member                                    |
-| **Budget category** | Platform, CLI or Premium Models                                 |
-| **Field**           | Changed field                                                   |
-| **Values**          | Previous and new value of the field                             |
-| **Sync status**     | Sync outcome for this member. See [Sync Outcome](#sync-outcome) |
+| Column              | Content                                                      |
+| ------------------- | ------------------------------------------------------------ |
+| **Member**          | Name and email of the member                                 |
+| **Budget category** | Platform, CLI or Premium models                              |
+| **Values**          | Changed fields, each with the previous and new value         |
+| **Sync status**     | Sync status for this member. See [Sync Status](#sync-status) |
 
-Members whose allocation did not change are not listed.
+Members whose allocation did not change are not listed. After a reset, the list also includes the members whose reset failed or whose spend could not be read. These members are not counted as affected.
+
+When an action is recorded in the project only as changes of individual members, for example a bulk action across several projects, these changes are also grouped into one row. The row shows the project as its subject and does not list the changed values, which are available in the **Affected members** list. If a sync failed or its result is unknown, the **Sync status** line shows **Failed for at least one member** or **Result Unknown for at least one member**.
 
 ## Reading the Values Column
 
 - Each changed field appears as **Field: previous → new**. The previous value is shown in red and the new value in green.
 - The first three changes are shown inline. Click **+N more** to show the rest, and **Show less** to collapse them.
-- **Unavailable** is shown for a previous or new value that was not recorded. Events recorded before values were captured show **Unavailable** for every value. No value is inferred.
+- **Unavailable** is shown for a previous or new value of a changed field that was not recorded. No value is inferred.
+- **—** is shown for a previous or new value that was recorded as empty, for example a cleared description.
+- Amounts are shown in dollars and cents. More decimal places are shown when rounding to cents would misreport the recorded amount, for example `$300.099`.
 - **Description changed** and **Category allocation changed** are shown instead of values for budget group changes that record only the name of the changed field.
-- For project budget events, the first line of the column is **Category**, with the budget category, for example `premium_models`.
+- The first line of the column is **Sync status**, when the event has one. See [Sync Status](#sync-status).
+- For project budget events, the **Category** line shows the budget category: **Platform**, **CLI** or **Premium models**.
+- For budget group events, category fields are shown with the category name, for example **CLI share (%)**. A budget group reset also shows the sync status of each category, for example **CLI sync status**.
 - Additional details of the event follow the changes. **Domain** is shown only when it differs from the **Area**. **Actor ID** and other event attributes, for example **Project role**, are also shown. Technical attributes such as the correlation ID, the currency and the unit are not shown.
-- A **Sync outcome** row is shown for changes sent to the enforcement provider. See [Sync Outcome](#sync-outcome).
 
-## Sync Outcome
+## Sync Status
 
-A change to a project budget or a member allocation is sent to the enforcement provider, which applies the limit. The **Sync outcome** row in the **Values** column, and the **Sync status** column in the **Affected members** list, show the result of that sync:
+A change to a project budget or a member allocation is sent to the enforcement provider, which applies the limit. The **Sync status** line in the **Values** column, and the **Sync status** column in the **Affected members** list, show the result of that sync:
 
-| Value     | Meaning                                                                                                                |
-| --------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `ok`      | The change was synced to the enforcement provider and is enforced                                                      |
-| `noop`    | No enforcement provider is registered. Nothing was synced, and the outcome is neither success nor failure              |
-| `pending` | The sync result is not confirmed. The recorded and the enforced values may differ                                      |
-| `failed`  | The change was saved, but the sync to the enforcement provider failed. The recorded and the enforced values may differ |
+| Status             | Meaning                                                                                                                              |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| **Successful**     | The enforcement provider reported that the change was applied                                                                        |
+| **Failed**         | The change was saved, but the sync to the enforcement provider failed. The recorded and the enforced values may differ               |
+| **Result Unknown** | The sync result was not known when the event was recorded. The recorded and the enforced values may differ                           |
+| **Not applicable** | The change required no sync, for example because no enforcement provider is registered. The status means neither success nor failure |
+
+When a budget group action covers several categories, a failed sync in any of them is shown as **Failed** for the whole action. Failures of individual members are shown in the link below the **Action** badge and in the **Affected members** list. A status is not shown for events recorded before sync results were captured.
 
 The current enforced limit is shown on the project page, in the budget and member allocation views. Use the project page to check the present limit.
 
 ## Filters, Sorting and Pagination
 
-| Control             | Purpose                                                                      |
-| ------------------- | ---------------------------------------------------------------------------- |
-| **Area**            | Shows only the selected areas                                                |
-| **Action**          | Shows only the selected actions                                              |
-| **Actor**           | Shows only the changes made by the selected user. **Anyone** shows all users |
-| **From** and **To** | Limit the events to a date and time range                                    |
-| **Clear filters**   | Removes all filters and restores the default order                           |
-| **When**            | Sorts the events by date and time                                            |
+| Control             | Purpose                                                                                                            |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| **Area**            | Shows only the selected areas                                                                                      |
+| **Action**          | Shows only the selected actions                                                                                    |
+| **Actor**           | Shows only the changes made by the selected user. **Anyone** shows all users                                       |
+| **From** and **To** | Limit the events to a date and time range                                                                          |
+| **Divergent only**  | Shows only the actions where the sync failed or its result is unknown, including the results of individual members |
+| **Clear filters**   | Removes all filters and restores the default order                                                                 |
+| **When**            | Sorts the events by date and time                                                                                  |
 
 Filtering, sorting, counting and pagination are performed on the server. The table shows the total number of events and the page size can be changed below the table.
 
 ## Recording Limits
 
-- Only changes recorded after the audit values were introduced show previous and new values. Earlier changes show **Unavailable**.
-- A project budget reset records that the reset happened. The erased spend amount is not recorded for project budget resets.
+- Only changes recorded after the audit values were introduced show previous and new values. Earlier changes show only the details that were recorded at that time.
+- A project budget reset records that the reset happened. The **Affected members** list does not show the erased spend amount.
 - A personal budget spend reset is recorded in the global activity log, not in the project Audit tab.
-- The tab records divergence between the saved and the enforced values, but it does not resolve it, and it does not offer a filter for divergent events.
+- The tab shows a possible divergence between the saved and the enforced values, but it does not resolve it. A recorded status is not updated when a later sync succeeds.
 - When activity recording is disabled for the project, the tab shows **Activity recording is disabled for this project.** instead of the events.
 
 ## See Also

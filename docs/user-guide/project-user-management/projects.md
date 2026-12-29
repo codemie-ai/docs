@@ -519,24 +519,25 @@ The tab is hidden for Auditors, regular users, and personal projects. Opening th
 
 The table contains one row per recorded event and has the following columns:
 
-| Column      | Description                                                                                                                                           |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **When**    | Date and time of the event, with the date on the first line and the time on the second line. Sortable.                                                |
-| **Who**     | Name of the user who triggered the event, with the email below it. Shows the email alone if the name is absent, and `system` if neither is available. |
-| **Area**    | Category of the event.                                                                                                                                |
-| **Subject** | The affected entity: entity type and entity name, or `—` if the event has no subject.                                                                 |
-| **Action**  | Action badge, for example **Budget updated**, **Role updated**, or **Project updated**. Events that changed fields also show the number of changes.   |
-| **Values**  | Field-level changes of the event. See [Values Column](#values-column).                                                                                |
+| Column      | Description                                                                                                                                                          |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **When**    | Date and time of the event, with the date on the first line and the time on the second line. Sortable.                                                               |
+| **Who**     | Name of the user who triggered the event, with the email below it. Shows the email alone if the name is absent, and `system` if neither is available.                |
+| **Area**    | Category of the event.                                                                                                                                               |
+| **Subject** | The affected entity: entity type and entity name, or `—` if the event has no subject.                                                                                |
+| **Action**  | Action badge, for example **Budget updated**, **Role updated**, or **Project updated**. Events that affected several members also show a link to the member details. |
+| **Values**  | Field-level changes of the event. See [Values Column](#values-column).                                                                                               |
 
-The color of the **Action** badge depends on the event type: created and added events, deleted and removed events, and updated events use different colors, and any other event type uses a neutral badge. For events that changed fields, a line under the badge shows `1 change` or `N changes`.
+The color of the **Action** badge depends on the event type: created and added events, deleted and removed events, and updated events use different colors, and any other event type uses a neutral badge. For events that affected several members, a link under the badge shows the number of members and failures and opens the member list. See [Actions That Affect Several Members](../budget-management/budget-audit-trail.md#actions-that-affect-several-members).
 
 ### Values Column
 
 Each change is shown as the field name followed by the previous value, an arrow, and the new value. The previous value is highlighted in the danger color and the new value in the success color.
 
-- For project budget category events, the cell starts with the **Category** label and the category name below it, for example `premium_models`. It is shown above the field changes and the additional details. Project budget group events and events of other areas have no **Category** line.
+- For budget events, the cell starts with the **Sync status** line, which shows whether the enforcement provider applied the change. See [Sync Status](../budget-management/budget-audit-trail.md#sync-status).
+- For project budget category events, the **Category** label with the category name below it, for example **Premium models**, is shown above the field changes and the additional details. Project budget group events and events of other areas have no **Category** line.
 - Some fields are reported by name only, without the previous and the new value. For such a field the cell shows a single line instead of the previous value, the arrow, and the new value: **Description changed** for the `description` field, **Category allocation changed** for the `categories` field of a project budget group, and **Notification owner email changed** for the `notification_owner_email` field of a budget or a project budget group. If the event does record a value for the field, it is shown as a regular change.
-- For any other field, if the previous or the new value was not recorded for an event, `Unavailable` is shown in its place. The recorded values are never reconstructed.
+- For any other field, if the previous or the new value was not recorded for an event, `Unavailable` is shown in its place. The recorded values are never reconstructed. A value that was recorded as empty is shown as `—`.
 - Below the field changes, or on their own if the event has no field changes, the cell lists additional event details as a label and value pair:
   - **Domain**, only if it differs from the **Area** of the event.
   - Other recorded attributes of the event, for example **Project role** and **Is project admin**. Which attributes are listed depends on the event type.
@@ -549,13 +550,14 @@ A limited number of rows is visible by default. When more rows exist, the **+N m
 
 The following filters are located above the table:
 
-| Filter     | Description                                                                |
-| ---------- | -------------------------------------------------------------------------- |
-| **Area**   | Multi-select of event categories. The placeholder is `Any area`.           |
-| **Action** | Multi-select of actions. The placeholder is `Any action`.                  |
-| **Actor**  | Selector of the user who triggered the event. The placeholder is `Anyone`. |
-| **From**   | Start date and time of the period.                                         |
-| **To**     | End date and time of the period.                                           |
+| Filter             | Description                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------ |
+| **Area**           | Multi-select of event categories. The placeholder is `Any area`.                                             |
+| **Action**         | Multi-select of actions. The placeholder is `Any action`.                                                    |
+| **Actor**          | Selector of the user who triggered the event. The placeholder is `Anyone`.                                   |
+| **From**           | Start date and time of the period.                                                                           |
+| **To**             | End date and time of the period.                                                                             |
+| **Divergent only** | Checkbox. Shows only the actions where the sync to the enforcement provider failed or its result is unknown. |
 
 Filters are combined. Filtering, sorting, and pagination are processed on the server. Every filter change returns the table to the first page. The **Clear filters** button appears when at least one filter is set, and resets all filters and the sort order.
 
