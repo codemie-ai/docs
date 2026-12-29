@@ -26,7 +26,7 @@ Review every release between the current and target version that has a **Breakin
 
 :::warning Use the verified LiteLLM version
 While regular CodeMie upgrades are recommended, keep LiteLLM at the version that has been tested and verified with the deployed CodeMie release.
-The currently tested and verified LiteLLM version is **1.113.6**.
+The currently tested and verified LiteLLM version is **1.113.7**.
 
 Do not upgrade LiteLLM beyond this version until it has been verified with CodeMie. Newer LiteLLM releases are not validated against CodeMie and may be incompatible with it or introduce unexpected bugs that affect platform stability.
 :::
@@ -39,6 +39,10 @@ Do not upgrade LiteLLM beyond this version until it has been verified with CodeM
 **Release Date:** December 29, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.79.0)
 
 <h3>Third-Party Component Updates</h3>
+
+<h4>LiteLLM 1.113.7</h4>
+
+Updated from 1.113.6. For details, see the [LiteLLM 1.113.7 Release Notes ↗](https://github.com/BerriAI/litellm/releases/tag/v1.113.7).
 
 <h4>Envoy Gateway 1.10.1</h4>
 
