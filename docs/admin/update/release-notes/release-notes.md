@@ -34,9 +34,9 @@ Do not upgrade LiteLLM beyond this version until it has been verified with CodeM
 ## December 2026 {#2026-12}
 
 <details className="release" id="v2-79-0">
-<summary><span className="release__version">CodeMie 2.79.0</span><span className="release__date">TBD</span><span className="badge badge--info">Component updates</span></summary>
+<summary><span className="release__version">CodeMie 2.79.0</span><span className="release__date">Dec 29, 2026</span><span className="badge badge--info">Component updates</span></summary>
 
-**Release Date:** TBD
+**Release Date:** December 29, 2026 · [GitHub Tag ↗](https://github.com/codemie-ai/codemie/releases/tag/2.79.0)
 
 <h3>Third-Party Component Updates</h3>
 
