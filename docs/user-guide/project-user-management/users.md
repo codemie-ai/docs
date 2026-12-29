@@ -5,7 +5,7 @@ sidebar_label: Users
 sidebar_position: 3
 pagination_prev: user-guide/project-user-management/index
 pagination_next: null
-description: View and manage all platform users in AI/Run CodeMie. Inspect user details, manage project assignments, and deactivate or reactivate users.
+description: View and manage all platform users in AI/Run CodeMie. Inspect user details, manage project assignments, deactivate or reactivate users, and export users to CSV.
 ---
 
 # Users Management
@@ -14,6 +14,8 @@ description: View and manage all platform users in AI/Run CodeMie. Inspect user 
 **Platform Admins and Maintainers** can view user details, manage project assignments, and assign platform roles including the Auditor flag.
 
 **Auditors** have read-only access — all user details and budget spend data are visible, but create, edit, deactivate, and role-change controls are not available.
+
+**Platform Admins** who are not also Maintainers or Auditors can [export users to a CSV file](#export-users-to-csv). The export is not available to Maintainers, Auditors, or Project Admins.
 
 Regular users manage project members from the [Projects Management](./projects.md) page.
 :::
@@ -103,6 +105,48 @@ typing in the **Search** field. To restore the highlight, select **Details** for
 **Members** tab again.
 
 Names and emails entered manually in the **Search** field work as before.
+
+## Export Users to CSV
+
+Platform Admins can download the selected users as a CSV file that opens in a spreadsheet application. The export is available only to Platform Admins who are not also Maintainers or Auditors.
+
+### Export Selected Users
+
+1. Open **Settings → Administration → Users management**.
+2. Apply the filters and search if needed, then select the users. **Select All** selects every user that matches the active filters and search, across all pages. With no filters applied, this is the complete user list, including deactivated and deleted users.
+3. Click **Bulk Actions → Export Selected as CSV**.
+
+   ![Bulk Actions menu with the Export Selected as CSV option](./images/users-export-bulk-actions-menu.png)
+
+4. In the **Export Selected as CSV** dialog, review the number of selected users and the current filters.
+
+   ![Export Selected as CSV dialog with the file name field and column checkboxes](./images/users-export-csv-dialog.png)
+
+5. Optionally enter a **File name**. The `.csv` extension is added automatically. When the field is empty, the file is named `users-export-<date>.csv`, where the date is the current date in UTC.
+6. Select the columns to include: **Name**, **Email**, **User Type**, **Projects**. All columns are selected by default, and at least one must stay selected.
+7. Click **Export**. The browser downloads the file.
+
+:::warning Filtered exports are not the complete list
+The export contains only the selected users. An export taken with filters or search applied is not the complete list of platform users. To export every user, clear all filters and the search before using **Select All**.
+:::
+
+### CSV File Format
+
+| Column        | Content                                                                                      |
+| ------------- | -------------------------------------------------------------------------------------------- |
+| **Status**    | Always included, always first. `Active`, or `Inactive` for deactivated and deleted users     |
+| **Name**      | Display name. Optional                                                                       |
+| **Email**     | Email address. Optional                                                                      |
+| **User Type** | `regular`, `external`, or `service_account`. Optional                                        |
+| **Projects**  | All projects of the user, personal projects included, separated by `;` in one cell. Optional |
+
+- The columns always appear in this order, regardless of the order in which the checkboxes were selected.
+- The file has one header row and one row per selected user, in the order of the selection.
+- A text cell that starts with `=`, `+`, `-`, or `@` is prefixed with an apostrophe (`'`), so that a spreadsheet application does not run it as a formula.
+
+### Export Errors
+
+If the export fails, the dialog stays open and displays an error, and no file is downloaded. The export can be retried.
 
 ## User Details
 
