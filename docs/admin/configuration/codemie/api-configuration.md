@@ -596,6 +596,17 @@ SMTP configuration for sending verification and password-reset emails. Only acti
 
 ---
 
+### Cohorts
+
+Limits for custom [cohorts](../../../user-guide/project-user-management/cohorts.md). The feature is off by default and is enabled with the `features:cohortsEnabled` component, see [Cohorts](./customer-feature-configuration.md#cohorts). Both parameters are read at startup; changing them requires a restart of the `codemie-api` service.
+
+| Parameter                         | Type | Default | Description                                                                                                                                                                                                              |
+| --------------------------------- | ---- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `COHORT_MAX_SELECTION`            | int  | `10000` | Maximum number of members in one custom cohort. Creating a cohort or adding members beyond the limit is rejected. If the limit is lowered, larger cohorts keep working and can still be renamed or reduced. Minimum: `1` |
+| `COHORT_CREATION_TIMEOUT_MINUTES` | int  | `15`    | Time in minutes after which a cohort that is still being created is marked as **Failed**, for example when the API pod restarts during creation. Minimum: `1`                                                            |
+
+---
+
 ### Provisioning API
 
 Enterprise feature. Requires `ENABLE_USER_MANAGEMENT=true`. Clients are registered in `provisioning-clients-config.yaml`, located by `PROVISIONING_CLIENTS_CONFIG_DIR` (see [Configuration File Paths](#configuration-file-paths)). See [Provisioning Clients Configuration](./provisioning-clients.md) for setup.
