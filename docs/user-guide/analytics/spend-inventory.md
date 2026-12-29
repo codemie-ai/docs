@@ -31,6 +31,7 @@ For a session-level view of CLI usage, see [AI Attribution](./ai-attribution.md)
 - **Token volume**: input, output, cache read, and cache creation tokens.
 - **Adoption**: daily and monthly active users, plus invocation counts for assistants,
   workflows, CLI, MCP servers, webhooks, and skills.
+- **CLI**: when CLI analytics is enabled, a separate group shows the CLI usage overview.
 
 ## Spending Over Time
 
@@ -38,7 +39,8 @@ For a session-level view of CLI usage, see [AI Attribution](./ai-attribution.md)
 
 ![Spending Over Time](./images/spend-inventory-spending-over-time.jpg)
 
-- Spend per 3-hour window, stacked by source: assistants, workflows, data sources, and CLI.
+- Spend per 3-hour window in one chart with a switch: **Platform / CLI** shows two series
+  (platform and CLI), **By source** shows four (assistants, workflows, data sources, and CLI).
 - Spikes point to the source and time to investigate.
 
 ## Money Spent Breakdown
@@ -57,9 +59,19 @@ For a session-level view of CLI usage, see [AI Attribution](./ai-attribution.md)
 
 ![LLM Usage](./images/spend-inventory-llm-usage.jpg)
 
-- Requests by model across the platform, and CLI requests by model.
+- **Requests by Model** with a switch: **All** requests, **Platform** requests only (assistants
+  and workflows), or **CLI** requests.
+- **Top LLMs by Cost**: the models with the highest spend.
 - When model routing is enabled, the [Routing Analytics](./routing-analytics.md) section follows,
   with routing cost and estimated savings.
+
+## Users
+
+**Who uses the platform and the CLI.**
+
+- **Platform Users**: users with activity in the selected period, with their projects and
+  platform usage.
+- **CLI Users**: CLI users sorted by cost. Select a name to open the user's CLI details.
 
 ## Platform Activity
 
@@ -69,4 +81,4 @@ For a session-level view of CLI usage, see [AI Attribution](./ai-attribution.md)
 
 - The most used assistants and workflows, with invocations, cost, and unique users.
 - Chat and workflow execution metrics, including error rates and cost per operation.
-- Power users, marketplace publications, and webhook invocations per user.
+- Assistants published to the marketplace, per user.

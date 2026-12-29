@@ -93,7 +93,7 @@ unchanged.
 
 | Section              | Auditor access                                                                                                   |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| **Analytics**        | All tabs (Insights, CLI Insights, AI/Run Adoption, Leaderboard), cross-user filter, full Summary Metrics         |
+| **Analytics**        | All tabs (Insights, AI/Run Adoption, Leaderboard), cross-user filter, full Summary Metrics                       |
 | **Projects**         | Read-only view of all platform projects and their spending data                                                  |
 | **Users**            | Read-only view of all users, full user details, and per-user budget spend                                        |
 | **Budgets**          | Read-only view of all global and project budgets with current spend platform-wide                                |
