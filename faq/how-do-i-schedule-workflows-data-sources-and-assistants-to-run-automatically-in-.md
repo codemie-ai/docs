@@ -26,7 +26,7 @@ Prerequisites
    - Use the "Need help?" link for cron expression guidance
 4. **Configure Resource Settings**
    - **Resource Type:** Select **Workflow** (can also be Assistant or Datasource)
-   - **Resource ID:** Enter the ID of your workflow
+   - **Resource:** Search for the workflow by name and select it from the dropdown
 
 5. **Add Starting Prompt (Optional)**
    - In the integrations setup, you can specify a starting prompt

@@ -179,7 +179,19 @@ If screenshot files are found:
    - What UI element, feature, or step it shows
    - Which section of the platform it relates to
    - Whether it matches the feature/topic being documented
-3. **Build a "pending screenshots" list** — original filename + inferred content description.
+3. **Check each screenshot against the Screenshot Guidelines below** and add any violations to the pending list.
+4. **Build a "pending screenshots" list** — original filename + inferred content description + guideline violations (if any).
+
+#### Screenshot Guidelines
+
+- **Show the full application window** — screenshots must not be cropped; the entire application page (the whole app viewport) should be visible, so the reader sees where in the application they are, which page or section is open, and what surrounds the feature — not just an isolated fragment of the UI.
+- **Blur sensitive data** — names, surnames, email addresses, usernames, IP addresses, hostnames, internal URLs, API endpoints, tokens, or any other credentials must be blurred before publishing.
+- **No browser or PC interface elements** — no browser navigation panel (address bar, tabs, bookmarks bar, extensions, toolbar) and no elements of the computer: OS menu bar, dock/taskbar, desktop, other open windows, notifications, or system tray. Only the application's content area.
+- **100% zoom** — no browser or OS display zoom when taking screenshots.
+- **Standard aspect ratios** — 4:3, 16:9, or 16:10. No ultrawide formats (21:9, 43:18, etc.).
+- **Highlights** — borders or outlines that mark UI elements use a **2px** stroke; accent color is `#f6823d`.
+
+If a screenshot violates any of these (e.g. visible browser address bar, unblurred email, ultrawide ratio), do not silently use it: flag it to the user in the Phase 3 approach proposal and ask for a corrected version.
 
 This context feeds directly into your approach proposal: you'll know which steps or features have visual coverage, and can plan where each screenshot will appear in the documentation.
 
@@ -571,6 +583,7 @@ For each pending screenshot:
 ### QA Checklist (Complete Before Proceeding to Phase 7)
 
 - [ ] All screenshots moved from `screenshots/` to the correct `images/` folder and referenced in docs
+- [ ] All screenshots comply with the Screenshot Guidelines (Phase 2.5): full app window, no browser/OS elements, sensitive data blurred, 100% zoom, standard aspect ratio
 - [ ] All front matter fields present and correct
 - [ ] Document ID is clean (no numbers), matches sidebars.ts reference
 - [ ] Images stored locally in `images/` with relative paths

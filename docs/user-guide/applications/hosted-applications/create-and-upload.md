@@ -49,6 +49,10 @@ The new version is checked for security first. People with access keep seeing th
 To change an existing application, download the original file of a version, edit it, and upload the result as a new version. See [Download a Version](./versions-and-validation.md#download-a-version).
 :::
 
+## Send Files from a Chat Workspace
+
+An HTML page or a static site that an assistant created in a chat can be sent to hosted applications without downloading it. In the **Agent workspace** dialog, the **Send to hosted applications** button creates a new application or adds a new version to an application that the person manages. The checks and the activation work as for any other upload. See [Send Workspace Files to Hosted Applications](../../assistants/agent-workspace/send-to-hosted-applications.md).
+
 ## Interrupted Uploads
 
 An upload can take up to 15 minutes. While it runs, the cancel button reads **Stop and close**. Stopping keeps the private application and its other versions.
