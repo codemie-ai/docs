@@ -64,7 +64,7 @@ Public skills can be discovered and attached from the Skills Marketplace.
 
 ## Marking Skills as Favorites
 
-You can mark any skill as a favorite for quick access. Click the **Favorite** button (star icon) on a skill card to save it. All favorite skills are available on the **Favorites** page in the left navigation panel, alongside favorite assistants and workflows.
+You can mark any skill as a favorite for quick access. Click the **Favorite** button (star icon) on a skill card to save it. All favorite skills are available on the **Favorites** page in the left navigation panel, alongside favorite assistants, workflows, and hosted applications.
 
 See [Favorites](../assistants/favorites.md) for full details.
 

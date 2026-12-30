@@ -16,7 +16,7 @@ After an application is created, its managers maintain it on the details page: t
 
 Select **Details** in the card menu (**⋮**). The **Application details** page has:
 
-- a header with the name, the publisher, the last update, and the **Open** and **Edit** buttons. The menu (**⋮**) has the other actions, including **Download live version** for managers. See [Download a Version](./versions-and-validation.md#download-a-version);
+- a header with the name, the publisher, the last update, and the **Open** and **Edit** buttons. The menu (**⋮**) has the other actions, including **Download live version** for managers and for people with download access. See [Download a Version](./versions-and-validation.md#download-a-version);
 - **About**: the description;
 - **Versions**: managers only. See [Versions and Validation](./versions-and-validation.md);
 - **Preview**: the card cover;
@@ -58,7 +58,7 @@ While an application is suspended:
 
 - it stops serving visitors, and its card shows **Suspended**;
 - only its creator, the administrators of its project, and platform administrators see it;
-- it cannot be activated, published, moved to another project, or shared with more people. Managers can still remove access;
+- it cannot be activated, published, moved to another project, or shared with more people, and download access cannot be allowed. Managers can still remove access and stop download. People with download access cannot download the application;
 - its sharing is kept and applies again after reinstatement.
 
-To clear the suspension, a platform administrator selects **Reinstate**, enters a **Reason**, and confirms. The application becomes available to visitors again. The creator of the application cannot reinstate it, even if the creator is a platform administrator.
+To clear the suspension, a platform administrator selects **Reinstate**, enters a **Reason**, and confirms. The application becomes available to visitors again. The reinstatement window also states who has download access. The creator of the application cannot reinstate it, even if the creator is a platform administrator.

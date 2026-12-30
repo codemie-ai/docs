@@ -5,7 +5,7 @@ sidebar_label: ✨ MCP Management
 sidebar_position: 6
 pagination_prev: user-guide/tools_integrations/tools/mcp/mcp
 pagination_next: null
-description: Review how many Assistants, Skills, and Workflows use each MCP server in the catalog, sort the catalog by usage, open the matching asset lists, and delete servers safely.
+description: Search the MCP catalog by name or description, sort it by name or usage, review how many Assistants, Skills, and Workflows use each MCP server, open the matching asset lists, and delete servers safely.
 ---
 
 import EnterpriseFeature from '@site/src/components/EnterpriseFeature';
@@ -14,7 +14,7 @@ import EnterpriseFeature from '@site/src/components/EnterpriseFeature';
 
 <EnterpriseFeature />
 
-The **MCPs management** page in **Settings** → **Administration** is the catalog of MCP servers available on the platform. The **Assignments** column shows how many Assistants, Skills, and Workflows use each MCP server. Each count opens the matching asset list already filtered to that server, and the column can be used to sort the catalog by usage.
+The **MCPs management** page in **Settings** → **Administration** is the catalog of MCP servers available on the platform. The **Assignments** column shows how many Assistants, Skills, and Workflows use each MCP server. Each count opens the matching asset list already filtered to that server. The catalog opens in alphabetical order by name, and the **Name** and **Assignments** column headers sort it by name or by usage.
 
 The platform stores every use of an MCP server by an Assistant, Skill, or Workflow as a link to the catalog entry. Counts, filters, sorting, and the delete check all read these links, so they always agree with each other.
 
@@ -59,6 +59,39 @@ The counts can differ from the numbers shown in earlier releases. The previous *
 Only administrators and maintainers receive counts. For other users, the counts are not returned and the list stays sorted by name.
 :::
 
+## Search the Catalog
+
+The **Search** field above the catalog table finds MCP servers by name or description.
+
+1. Open **Settings** → **Administration** → **MCPs management**.
+2. Type part of a name or description in the **Search** field. The list updates shortly after typing stops.
+3. Review the matching rows. Use the page navigation to move through the results.
+4. Click the clear button (×) in the **Search** field to restore the full list.
+
+The search has these rules:
+
+- Matching is case-insensitive and finds any part of the text.
+- The search covers the servers shown in the list. By default, the list shows only public and active MCP servers, so private and inactive servers are not found by search.
+- Leading and trailing spaces are ignored. Text that contains only spaces shows the full list.
+- A new search returns the list to the first page. The current sort order is kept, and the search is kept when the page or sort changes.
+- When no server matches, the table shows "No MCP servers match this search." When the catalog itself is empty, it shows "No MCP servers have been added yet."
+- If the list cannot be loaded, an error message with a **Retry** button is shown instead of the no-match text.
+- The search affects only this page. The server lists in Assistants, Skills, and Workflows are not changed.
+
+## Sort the Catalog by Name
+
+The catalog opens in ascending alphabetical order by name (A to Z). The **Name** column header changes the order on demand.
+
+1. Open **Settings** → **Administration** → **MCPs management**. The list is sorted A to Z.
+2. Click the **Name** header once to sort in descending order (Z to A).
+3. Click it again to remove the sorting. The list returns to the default alphabetical order (A to Z).
+
+The name sorting has these rules:
+
+- Sorting is case-insensitive. Names that differ only in letter case are ordered together.
+- Sorting is applied across all pages of the catalog, not only the visible page, so the pages follow each other without gaps or repeated servers.
+- The sorting is combined with the **Search** field and is kept when the page is changed. See [Search the Catalog](#search-the-catalog).
+
 ## Sort the Catalog by Usage
 
 The **Assignments** column header sorts the catalog by the total of the three counts (Assistants, Skills, and Workflows). Servers with the same total are ordered by name.
@@ -66,7 +99,7 @@ The **Assignments** column header sorts the catalog by the total of the three co
 1. Click the **Assignments** header once to sort in ascending order, with the least used servers first.
 2. Click it again to sort in descending order, with the most used servers first.
 3. Click it a third time to remove the sorting.
-4. Click the **Name** header to return to the default alphabetical order.
+4. Click the **Name** header to sort by name instead. See [Sort the Catalog by Name](#sort-the-catalog-by-name).
 
 The sorting is applied across all pages of the catalog, not only the visible page, and it is kept when the page is changed or refreshed. Changing the sorting returns the list to the first page.
 

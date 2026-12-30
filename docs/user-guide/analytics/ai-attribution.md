@@ -29,6 +29,12 @@ For projects that must not store prompt text, an administrator can turn on
 ticket keys and MR/PR references from prompts, and replaces other content before storage.
 :::
 
+:::tip Find projects with AI Attribution enabled
+The projects list in **Settings → Administration → Projects management** shows an AI Attribution
+status for each project and can be filtered to enabled projects. See
+[AI Attribution Status and Filter](../project-user-management/projects.md#ai-attribution-status-and-filter).
+:::
+
 :::info Estimated costs
 Costs are estimated from token counts and model prices, before any invoice. Models without a
 configured price count as $0 and are listed in a notice above the figures.

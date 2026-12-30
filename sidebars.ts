@@ -82,7 +82,10 @@ const sidebars: SidebarsConfig = {
                     id: 'user-guide/assistants/agent-workspace/agent-workspace',
                   },
                   collapsed: true,
-                  items: ['user-guide/assistants/agent-workspace/workspace-file-preview'],
+                  items: [
+                    'user-guide/assistants/agent-workspace/workspace-file-preview',
+                    'user-guide/assistants/agent-workspace/send-to-hosted-applications',
+                  ],
                 },
               ],
             },
@@ -301,7 +304,11 @@ const sidebars: SidebarsConfig = {
             id: 'user-guide/schedulers/schedulers',
           },
           collapsed: true,
-          items: ['user-guide/schedulers/create-scheduler', 'user-guide/schedulers/monitor-runs'],
+          items: [
+            'user-guide/schedulers/unified-schedulers-list',
+            'user-guide/schedulers/create-scheduler',
+            'user-guide/schedulers/monitor-runs',
+          ],
         },
         {
           type: 'category',
@@ -382,7 +389,7 @@ const sidebars: SidebarsConfig = {
             id: 'user-guide/standalone/index',
           },
           collapsed: true,
-          items: ['user-guide/standalone/run-guide'],
+          items: ['user-guide/standalone/run-guide', 'user-guide/standalone/troubleshooting'],
         },
         {
           type: 'category',
@@ -436,6 +443,7 @@ const sidebars: SidebarsConfig = {
                 'user-guide/applications/hosted-applications/card-cover',
                 'user-guide/applications/hosted-applications/share',
                 'user-guide/applications/hosted-applications/open-and-view',
+                'user-guide/applications/hosted-applications/favorites',
                 'user-guide/applications/hosted-applications/manage',
                 'user-guide/applications/hosted-applications/usage-analytics',
                 'user-guide/applications/hosted-applications/deploy-from-cli',
@@ -483,6 +491,7 @@ const sidebars: SidebarsConfig = {
             'user-guide/budget-management/project-budgets',
             'user-guide/budget-management/chargeback-cost-centers',
             'user-guide/budget-management/budget-attribution',
+            'user-guide/budget-management/budget-audit-trail',
           ],
         },
       ],
@@ -977,6 +986,7 @@ const sidebars: SidebarsConfig = {
                   collapsed: true,
                   items: [
                     'admin/update/3rd-party-components/envoy-gateway/ingress-nginx-to-envoy-gateway-migration',
+                    'admin/update/3rd-party-components/envoy-gateway/envoy-gateway-upgrade',
                   ],
                 },
               ],
