@@ -19,7 +19,9 @@ the work signal from each session: which command or skill ran, on which ticket a
 request, with which model and tools, and what it cost. Every other piece of content is replaced
 before it is written to the analytics database.
 
-The setting is off by default. With it off, AI Attribution data is stored as received.
+The setting is off by default. With it off, AI Attribution data is stored as received. In the project
+settings the switch is named **Disable prompt storage**. It is available only after the feature is
+[enabled for the deployment](#enable-the-feature-for-the-deployment).
 
 ## How it relates to CLI analytics privacy
 
@@ -114,6 +116,43 @@ A branch keeps every ticket key it contains. It is stored unchanged only when th
 exactly `main`, `master`, `develop`, `dev`, `qa`, `test`, `testing`, `perf`, `stage`, `staging` or
 `prod`.
 
+## Enable the feature for the deployment
+
+Prompt sanitization is controlled at two levels: a feature flag makes it available on the
+deployment, and the project switch turns it on for one project. The flag alone sanitizes nothing.
+
+The flag is the `features:cliAnalyticsHidePrompts` component in `customer-config.yaml`. It is disabled
+by default, and a missing component also counts as disabled. To make the switch available:
+
+1. Set `CLI_ANALYTICS_LOG_HMAC_KEY` for the CodeMie API. See
+   [API Configuration](../../admin/configuration/codemie/api-configuration.md#cli-analytics).
+2. Set `enabled: true` for the component:
+
+   ```yaml
+   components:
+     - id: "features:cliAnalyticsHidePrompts"
+       settings:
+         enabled: true
+         name: "Hide prompts in AI Attribution"
+         description: "Per-project setting that reduces CLI analytics to command and skill names, ticket keys and MR/PR references before storage. Needs CLI_ANALYTICS_LOG_HMAC_KEY."
+         availableForExternal: false
+   ```
+
+3. Apply the configuration as described in
+   [Customer Feature Configuration](../../admin/configuration/codemie/customer-feature-configuration.md#deployment).
+
+| Behavior                     | Flag disabled                                               | Flag enabled                                                |
+| ---------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------- |
+| Project settings             | The switch and its **Overview** row are hidden              | The switch and the row are shown while AI Attribution is on |
+| New AI Attribution data      | Stored as received for every project                        | Sanitized for the projects that have the switch on          |
+| `cli_analytics_hide_prompts` | Absent from responses; requests that contain it are refused | Returned and accepted according to the [role](#project-api) |
+
+:::warning Disabling the flag stops sanitization
+When the flag is disabled again, new data of every project is stored as received, including projects
+that have the switch on. The value saved for each project is kept and applies again once the flag is
+enabled.
+:::
+
 ## Turn prompt sanitization on
 
 Only a global **Admin** or **Maintainer** can change the setting. A Project Admin sees its state on
@@ -123,17 +162,20 @@ the project page but cannot change it. The setting is not available for personal
 2. Click **Edit Project**.
 3. Make sure **Enable AI Attribution** is on. The sanitization switch is shown only while AI
    Attribution is enabled.
-4. Turn on **Enable prompts sanitization**. Hover over the info icon next to it for a short summary
+4. Turn on **Disable prompt storage**. Hover over the info icon next to it for a short summary
    of what is stored.
 5. Click **Save**.
 
-![Edit Project dialog with the Enable prompts sanitization switch and its hint](./images/prompt-sanitization-toggle.png)
+![Edit Project dialog with the prompt sanitization switch and its hint](./images/prompt-sanitization-toggle.png)
 
-The project's **Overview** tab then shows **Enable prompts sanitization: Enabled**. To turn the
+The project's **Overview** tab then shows **Disable prompt storage: Enabled**. To turn the
 setting off, clear the switch and save.
 
 When **Enable AI Attribution** is turned off, the sanitization setting is kept and shows again when
 AI Attribution is turned back on.
+
+If the switch is missing while AI Attribution is on, check that the project is not personal and that
+the feature is [enabled for the deployment](#enable-the-feature-for-the-deployment).
 
 :::warning Set the HMAC key before turning it on
 The deployment must have `CLI_ANALYTICS_LOG_HMAC_KEY` set before any project turns prompt
@@ -203,6 +245,10 @@ and on the project responses. It follows the same access rules as `cli_analytics
 - a request that contains the key from any other user is refused with `403`, even when the value is
   `null` or unchanged;
 - turning it on for a personal project is refused with `400`.
+
+While the `features:cliAnalyticsHidePrompts` flag is disabled, the key is absent from every project
+response, for all roles. A create or update request that contains it is refused with `400` for global
+Admins and Maintainers, whatever the value, and with `403` for everyone else.
 
 ## Related
 

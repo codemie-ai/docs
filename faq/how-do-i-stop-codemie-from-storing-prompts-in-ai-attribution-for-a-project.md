@@ -2,9 +2,13 @@
 
 A global Admin or Maintainer turns on prompt sanitization for the project. Open
 **Settings → Administration → Projects management**, select the project, click **Edit Project**,
-make sure **Enable AI Attribution** is on, turn on **Enable prompts sanitization** and click
+make sure **Enable AI Attribution** is on, turn on **Disable prompt storage** and click
 **Save**. The setting is not available for personal projects, and the deployment must have
 `CLI_ANALYTICS_LOG_HMAC_KEY` set before it is turned on.
+
+The switch is shown only when the `features:cliAnalyticsHidePrompts` component is enabled in
+`customer-config.yaml`. It is disabled by default. While it is disabled, nothing is sanitized, even
+for a project that had the switch on before.
 
 With it on, CodeMie keeps only command and skill names, ticket keys and MR/PR references from
 prompts, and replaces all other prompt text, tool input and output, file paths, error messages and
