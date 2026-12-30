@@ -176,6 +176,7 @@ source indexing, and CLI, broken down by source, project, user, and model. See
 The **AI Attribution** tab breaks down AI coding sessions by user, repository, model, and tool:
 what each session cost, how efficiently it used context, and whether it changed any code.
 See [AI Attribution](./ai-attribution.md) for a walkthrough of each screen.
+For projects that must not store prompt text, see [Prompt Sanitization](./prompt-sanitization.md).
 
 ## AI Champions Leaderboard
 

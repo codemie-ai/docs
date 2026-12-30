@@ -23,6 +23,12 @@ AI Attribution shows the sessions that developers' tools send through the CodeMi
 on for Claude Code and GitHub Copilot, see [Enable AI Analytics](../codemie-cli/enable-analytics.md).
 :::
 
+:::info Hide prompts for a project
+For projects that must not store prompt text, an administrator can turn on
+[Prompt Sanitization](./prompt-sanitization.md). CodeMie then keeps only command and skill names,
+ticket keys and MR/PR references from prompts, and replaces other content before storage.
+:::
+
 :::tip Find projects with AI Attribution enabled
 The projects list in **Settings → Administration → Projects management** shows an AI Attribution
 status for each project and can be filtered to enabled projects. See

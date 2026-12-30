@@ -189,6 +189,8 @@ Analytics carries prompt text, tool input and output, file paths and branch name
 projects whose rules forbid sharing project content, turn on **analytics privacy** in the last step
 of `codemie setup`, globally or for one project. Analytics then keeps only command, skill and agent
 names, ticket and MR numbers and metrics. See [Analytics Privacy](./analytics-privacy.md).
+To enforce the same rules for every session of a project, an administrator can turn on
+[Prompt Sanitization](../analytics/prompt-sanitization.md) in the project settings.
 
 ## Personal Claude subscriptions: work-folder consent
 
