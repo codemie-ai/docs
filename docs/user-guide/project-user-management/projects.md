@@ -59,27 +59,35 @@ AI Attribution data can be found without opening each one.
 
 ![Projects list with the AI Attribution column and filter](./images/projects-list-ai-attribution.png)
 
-| Column value | Meaning                                                                                                                     |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| **Enabled**  | AI Attribution is switched on for the project.                                                                              |
-| **Disabled** | AI Attribution is switched off for the project.                                                                             |
-| **N/A**      | The setting is not visible to the current user for this project. The tooltip reads _You don't have access to this setting_. |
+| Column value | Meaning                                                                                                    |
+| ------------ | ---------------------------------------------------------------------------------------------------------- |
+| **Enabled**  | AI Attribution is switched on for the project.                                                             |
+| **Disabled** | AI Attribution is switched off for the project.                                                            |
+| **N/A**      | The setting does not apply to the project or is not visible to the current user. The tooltip states which. |
 
-**N/A** never means **Disabled**. The status of a project is visible to Platform Admins and
-Maintainers on every project, and to Project Admins on the projects they administer.
+**N/A** never means **Disabled**. It appears in two cases:
 
-To list only the projects with AI Attribution enabled:
+- **Personal projects** — AI Attribution does not apply to them, so every personal project shows
+  **N/A**. The tooltip reads _This setting does not apply to personal projects_.
+- **No access** — the tooltip reads _You don't have access to this setting_. The status of a project
+  is visible to Platform Admins and Maintainers on every project, and to Project Admins on the
+  projects they administer.
+
+The project **Overview** tab shows the same status in the **AI Attribution** field to users who have
+access to the setting.
+
+To filter the list by AI Attribution status:
 
 1. Open the **AI Attribution** filter above the table.
-2. Select **AI Attribution enabled**.
+2. Select **Enabled** or **Disabled**.
 
-The list returns to the first page and shows only projects with the status **Enabled**. The filter
-combines with the search and the other filters, and the page count matches the filtered result. If
-no project matches, the list shows the empty-results message. To restore the full list, select
-**All projects** in the same filter. The selection is remembered between visits, and **Clear All**
-resets only the search.
+The list returns to the first page and shows only projects with the selected status. Personal
+projects appear in neither result. The filter combines with the search and the other filters, and
+the page count matches the filtered result. If no project matches, the list shows the empty-results
+message. To restore the full list, select **All projects** in the same filter. The selection is
+remembered between visits, and **Clear All** resets only the search.
 
-![Projects list filtered to projects with AI Attribution enabled](./images/projects-list-ai-attribution-filter.png)
+![Projects list filtered to projects with AI Attribution disabled](./images/projects-list-ai-attribution-filter.png)
 
 :::note Availability
 The column and the filter are shown only when the `features:cliAnalytics` feature is enabled for the
@@ -93,9 +101,9 @@ Auditors and project members without the Project Admin role see neither.
 
 The same filter is available in `GET /v1/projects` as the optional `cli_analytics_enabled` query
 parameter. When the parameter is omitted, no AI Attribution restriction applies. `true` returns
-only projects with the setting enabled, and `false` only projects with it disabled. Results are
-limited to the projects whose setting the caller may see, so the filter never reveals the status
-of hidden projects.
+only projects with the setting enabled, and `false` only non-personal projects with it disabled.
+Results are limited to the projects whose setting the caller may see, so the filter never reveals
+the status of hidden projects.
 
 The Python and Node.js SDKs expose the parameter on the list-projects call:
 
